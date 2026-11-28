@@ -399,6 +399,30 @@ local function synergyLines(snap)
             if nextUse then
                 when = " " .. L["» Enchanting eats it at %d-%d (%s)"]:format(nextUse.from, nextUse.to, ns.SpellName(nextUse.spell, nextUse.name))
             end
+            -- Enchanting already has all of it? Then say what the Disenchant tab says
+            -- (vendor / sell / disenchant for gold), not "Enchanting eats it".
+            local need, have = 0, 0
+            if e then
+                need = ns.RemainingNeed("enchanting", e.skill, de.reagent)
+                have = ns.Count(de.reagent)
+                if need <= have and ns.DESellChoice then
+                    local pred = ns.PredictDE(feeder.out)
+                    local v = pred and ns.DESellChoice(feeder.out, nil, pred, false, snap)
+                    if v and v.best ~= "progress" then
+                        local verdict = (v.best == "vendor" and ns.Color("warn", L["vendor them"]))
+                            or (v.best == "gold" and ns.Color("good", L["disenchant them and sell the dust"]))
+                            or (v.best == "ah" and ns.Color("gold", L["sell them on the AH"]))
+                            or L["scan the AH to decide"]
+                        if need > 0 then
+                            when = " " .. L["» Enchanting already has the %s it needs (you have %d): %s"]
+                                :format(ns.ItemName(de.reagent), have, verdict)
+                        else
+                            when = " " .. L["» your Enchanting doesn't use %s any more: %s"]
+                                :format(ns.ItemName(de.reagent), verdict)
+                        end
+                    end
+                end
+            end
             local crafts = (feeder == step) and (choice.crafts or ns.RemainingCrafts(feeder, t.skill)) or feeder.count
             local about = (feeder == step and choice.about) and (L["about"] .. " ") or ""
             local count = ns.Color("gold", about .. crafts)
@@ -411,9 +435,7 @@ local function synergyLines(snap)
                     feeder.from, count, ns.ItemText(feeder.out), gets, when))
             end
             if e then
-                local need = ns.RemainingNeed("enchanting", e.skill, de.reagent)
-                local have = ns.Count(de.reagent)
-                if need > 0 and nextUse and e.skill < nextUse.from then
+                if need > have and nextUse and e.skill < nextUse.from then
                     table.insert(lines, L["Bank it! You'll need %d %s later (you have %d). Don't sell it now."]
                         :format(need, ns.ItemName(de.reagent), have))
                 end

@@ -592,4 +592,10 @@ ns.LOCALES.deDE = {
     ["%d for this step, %d to the cap (you have %d)"] = "%d für diesen Schritt, %d bis zur Obergrenze (du hast %d)",
     ["%d for this step (you have %d)"] = "%d für diesen Schritt (du hast %d)",
     ["%d for later steps (you have %d)"] = "%d für spätere Schritte (du hast %d)",
+    ["» Enchanting already has the %s it needs (you have %d): %s"] = "» Verzauberkunst hat schon genug %s (du hast %d): %s",
+    ["» your Enchanting doesn't use %s any more: %s"] = "» deine Verzauberkunst braucht kein %s mehr: %s",
+    ["vendor them"] = "verkaufe sie beim Händler",
+    ["disenchant them and sell the dust"] = "entzaubere sie und verkaufe den Staub",
+    ["sell them on the AH"] = "verkaufe sie im AH",
+    ["scan the AH to decide"] = "scanne das AH, um zu entscheiden",
 }

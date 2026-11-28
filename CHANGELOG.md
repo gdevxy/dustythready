@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix: *Thread & Dust* said "Enchanting eats it" even when your Enchanting already had all the
+  dust it needs, while the Disenchant tab said to vendor the items. It now says *Enchanting already
+  has the Vision Dust it needs (you have 51): vendor them*, the same advice as the Disenchant tab.
+  *Bank it!* only shows when you're actually short.
+
 ## v1.3.0
 
 - **Buy what your next steps need at the vendor.** Open a trade supplies (or any) vendor: a panel
