@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0
 
 - **Buy what your next steps need at the vendor.** Open a trade supplies (or any) vendor: a panel
   next to it lists the supplies it sells that your steps up to the trainer cap still need, minus
