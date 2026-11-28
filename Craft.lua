@@ -301,6 +301,32 @@ function ns.CraftState(prof, step, crafts, snap)
     return st
 end
 
+-- Sewing the bolts a Tailoring step needs from the cloth in your bags (Today's
+-- "Sew N bolts" button). Works at the trainer cap too: bolts are mats, not
+-- skill. Returns nil when the step uses no bolt, you have enough (bags + bank),
+-- there's no cloth in your bags or you don't know the bolt recipe; else
+-- { bolt, cloth, n (bolts to sew now), short, step (for ns.DoCraft), st }.
+function ns.BoltAction(step, crafts)
+    if not (step and step.mats) then return nil end
+    for _, m in ipairs(step.mats) do
+        for _, b in ipairs(ns.BOLTS or {}) do
+            if b.bolt == m[1] and b.spell then
+                local short = m[2] * (crafts or 1) - ns.Count(b.bolt)
+                if short <= 0 then return nil end
+                local ok, cloth = pcall(GetItemCount, b.cloth)
+                cloth = (ok and ns.clean(cloth)) or 0
+                local can = math.floor(cloth / b.n)
+                if can <= 0 or knownState("tailoring", b.spell) == false then return nil end
+                local n = math.min(short, can)
+                return { bolt = b.bolt, cloth = b.cloth, n = n, short = short,
+                         step = { spell = b.spell, out = b.bolt, mats = { { b.cloth, b.n } } },
+                         st = { enabled = not InCombatLockdown(), n = n } }
+            end
+        end
+    end
+    return nil
+end
+
 -- Sets up a recipe icon (UI.ItemButton) for linking, and its tooltip hint.
 -- Shift-click: the crafted item (the recipe for enchants).
 -- Shift-right-click: the pattern/formula you buy, or the recipe if it's trainer-taught.

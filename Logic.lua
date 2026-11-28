@@ -160,7 +160,7 @@ function ns.PredictDE(item)
 
     local ev, known = 0, true
     for _, o in ipairs(outcomes) do
-        local p = ns.Price(o.id)
+        local p = ns.AHPrice(o.id) -- AH only: reagents sell to vendors for ~1c, which made vendoring look right
         if p then ev = ev + p * o.chance * (o.lo + o.hi) / 2
         elseif o.chance >= 0.1 then known = false end
     end
@@ -328,6 +328,21 @@ ns.DIFF_HEX = { orange = "ff8040", yellow = "ffff00", green = "40bf40", grey = "
 function ns.DiffText(color, text)
     if not (color and ns.DIFF_HEX[color]) then return text or "" end
     return "|cff" .. ns.DIFF_HEX[color] .. (text or L[color]) .. "|r"
+end
+
+-- A recipe's name in its difficulty colour, like the profession window (the
+-- item quality stays on the icon border and in the tooltip). Without a colour:
+-- plain text colour, so a green item never reads as a green recipe.
+function ns.RecipeText(step, color)
+    local name = step.out and ns.ItemName(step.out) or ns.SpellName(step.spell, step.name)
+    if color and ns.DIFF_HEX[color] then return "|cff" .. ns.DIFF_HEX[color] .. name .. "|r" end
+    return name
+end
+
+-- "Recipe colour: yellow" for icon tooltips (the word, for anyone who can't tell the colours apart).
+function ns.RecipeColorLine(color)
+    if not (color and ns.DIFF_HEX[color]) then return nil end
+    return L["Recipe colour: %s"]:format(ns.DiffText(color, L[color]))
 end
 
 -- Which path uses a recipe spell: "tailoring" | "enchanting" | nil (alternatives included).

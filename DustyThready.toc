@@ -51,4 +51,5 @@ UI\TabEndgame.lua
 UI\Tooltip.lua
 UI\Minimap.lua
 UI\Trade.lua
+UI\Vendor.lua
 UI\ZoneHint.lua

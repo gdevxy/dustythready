@@ -30,7 +30,7 @@ for debugging (`/dump DustyThready.Snapshot()`).
     Places.lua          ns.TRAINERS, ns.RECIPE_SOURCES, ns.SUPPLIES, ns.CLOTH_FARMS,
                         ns.ZONE_MAPS (English zone name -> UiMapID)
     Coords.lua          GENERATED ns.NPC_COORDS (name -> UiMapID, x, y) by tools\extract-npc-coords.ps1
-    Gold.lua            ns.GOLD_CRAFTS (crafts with live profit), ns.BOLTS (bolt vs cloth)
+    Gold.lua            ns.GOLD_CRAFTS (crafts with live profit), ns.BOLTS (bolt vs cloth, bolt recipe for ns.BoltAction: "Sew N bolts" on Today)
     EnchantService.lua  ns.SERVICE_ENCHANTS: order of the enchants offered in the trade window
     EnchantSlots.lua    ns.ENCHANT_SLOT: enchant spell ID -> slot key ("Bracer", "2H Weapon"...)
     RecipeSkill.lua     ns.RECIPE_SKILL: recipe spell -> { orange, yellow, green, grey } (Forever values;
@@ -64,6 +64,8 @@ for debugging (`/dump DustyThready.Snapshot()`).
     Tooltip.lua         item tooltip lines (TooltipDataProcessor)
     Minimap.lua         minimap button (LibDataBroker launcher + LibDBIcon)
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
+    Vendor.lua          "For your next steps" panel docked to the vendor window: supplies your steps
+                        need up to the cap (ns.CapNeeds) with Buy all, path recipes with their own Buy
     ZoneHint.lua        one chat line per zone when its cloth farm fits your level (ns.db.zoneHints)
   Media/
     icon.tga            128x128 32-bit TGA used in game
@@ -99,7 +101,7 @@ A **step** (in `ns.TAILORING` / `ns.ENCHANTING`):
 | `ns.RemainingCrafts(step, skill)` | crafts left, scaled linearly inside the range |
 | `ns.Mats(step, crafts)` | `{ id, need, have, ok }` list (bags + bank) |
 | `ns.TrainingNeed(prof, snap)` | rank to train now (or the level you need), or nil |
-| `ns.PredictDE(itemOrLink)` | outcomes with odds and quantities, expected value, vendor price |
+| `ns.PredictDE(itemOrLink)` | outcomes with odds and quantities, expected value (AH prices only), vendor price |
 | `ns.StepDE(step)` | what a tailoring step's output disenchants into, per craft and total |
 | `ns.EnchantStepsUsing(id)` / `ns.TailoringSourcesOf(id)` | the synergy links in both directions |
 | `ns.RemainingNeed(prof, skill, id)` | how many of an item the rest of the path still uses |

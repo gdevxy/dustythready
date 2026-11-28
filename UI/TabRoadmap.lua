@@ -153,13 +153,16 @@ local function fillRow(r, prof, step, snap, isAlt, width, choice)
     r:SetWidth(width - (isAlt and 40 or 0))
     r.range:SetText((isAlt and "|cff" .. ns.HEX.muted .. L["or"] .. "|r\n" or "") .. step.from .. "-" .. step.to)
     ns.SetupRecipeIcon(r.icon, prof, step)
-    local name = step.out and ns.ItemText(step.out) or ns.SpellName(step.spell, step.name)
     local crafts, about, color = step.count, false, nil
     if status == "now" then crafts, about, color = ns.EstimateCrafts(prof, step, skill) end
+    -- Name in the recipe's colour (like the profession window); the item's
+    -- quality stays on the icon border.
+    local name = ns.RecipeText(step, color)
+    local colorLine = ns.RecipeColorLine(color)
+    if colorLine then r.icon.extra = colorLine .. "\n" .. r.icon.extra end
     local left = ""
     if status == "now" then
         left = (" |cff%s(%s)|r"):format(ns.HEX.muted, (about and L["about %d left"] or L["%d left"]):format(crafts))
-        if color then left = left .. "  " .. ns.DiffText(color) end
     end
     r.title:SetText(("%s  |cff%s×%d|r%s"):format(name, ns.HEX.gold, step.count, left))
     local textW = r:GetWidth() - 74 - 28 - 8 - 32

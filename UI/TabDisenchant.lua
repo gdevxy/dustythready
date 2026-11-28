@@ -391,6 +391,27 @@ local function sellItem(bag, slot, id)
     pcall(C_Container.UseContainerItem, bag, slot)
 end
 
+-- Sells a list of { bag, slot, id }, one every 0.2 s (the vendor needs a
+-- moment between sales). Stops when the vendor window closes.
+local selling = false
+local function sellAll(items)
+    if selling or InCombatLockdown() or not merchantOpen() or #items == 0 then return end
+    selling = true
+    local i = 0
+    local function step()
+        i = i + 1
+        local e = items[i]
+        if not e or not merchantOpen() or InCombatLockdown() then
+            selling = false
+            ns:RequestRefresh()
+            return
+        end
+        sellItem(e.bag, e.slot, e.id)
+        C_Timer.After(0.2, step)
+    end
+    step()
+end
+
 local function verdict(v)
     if not v.best then return ns.Color("muted", L["no price data"]) end
     return ns.DE_BEST_LABEL[v.best]
@@ -422,6 +443,10 @@ local function buildBags(page)
     v.summary.text:SetPoint("TOPLEFT", 12, -10)
     v.summary.text:SetPoint("RIGHT", -12, 0)
     v.summary.text:SetSpacing(3)
+    -- "Sell 5 greens (1g 20s)": every green the advice says to vendor, while a vendor is open.
+    v.sellAll = UI.Button(v.summary, L["Sell"], 150, 24, nil, "primary")
+    v.sellAll:SetPoint("TOPRIGHT", -10, -10)
+    v.sellAll:Hide()
     v.scroll = UI.Scroll(v)
     v.scroll:SetPoint("TOPLEFT", v.summary, "BOTTOMLEFT", 0, -8)
     v.scroll:SetPoint("BOTTOMRIGHT", -8, 0)
@@ -443,6 +468,7 @@ end
 local function refreshBags(v, snap)
     if InCombatLockdown() then
         v.summary.text:SetText(ns.Color("warn", L["In combat. The list will update when you're out of combat."]))
+        v.sellAll:Hide()
         pendingAfterCombat = true
         return
     end
@@ -491,6 +517,7 @@ local function refreshBags(v, snap)
         r:SetPoint("TOPLEFT", 0, -y)
         r:SetWidth(w)
         r.item:SetItem(e.id, e.link)
+        r.item:SetBagSlot(e.bag, e.slot)
         r.name:SetText(ns.ItemText(e.id))
         r.why:SetText(ns.DEReason(e.value))
         local outs = {}
@@ -535,6 +562,7 @@ local function refreshBags(v, snap)
         v.empty:SetText(L["Nothing to disenchant right now."] .. "\n\n" ..
             L["%sGreen and blue armor or weapons|r you loot or sew will show up here, with what they'll turn into."]:format("|cff" .. ns.HEX.gold))
         v.empty:Show()
+        v.sellAll:Hide()
         v.summary.text:SetText(ns.Color("muted", L["Your bags are clean."]))
         v.summary:SetHeight(54)
         return
@@ -588,7 +616,33 @@ local function refreshBags(v, snap)
                 ns.Color("muted", " " .. L["(Options > Keybindings > AddOns > DustyThready) and just press it after crafting."]))
         end
     end
-    v.summary.text:SetWidth(v.summary:GetWidth() - 24)
+    -- One click for the vendor rows, greens only (a blue may be an upgrade you
+    -- want to keep: those stay one by one).
+    local greens, total = {}, 0
+    for _, e in ipairs(groups.vendor and groups.vendor.items or {}) do
+        if e.pred.quality == 2 and not e.locked then
+            table.insert(greens, { bag = e.bag, slot = e.slot, id = e.id })
+            total = total + (e.value.vendor or 0)
+        end
+    end
+    local showSell = #greens > 0 and merchantOpen()
+    v.sellAll:SetShown(showSell)
+    if showSell then
+        v.sellAll:SetLabel(#greens == 1 and L["Sell 1 green (%s)"]:format(money(total))
+            or L["Sell %d greens (%s)"]:format(#greens, money(total)))
+        v.sellAll:SetWidth(math.max(150, v.sellAll.text:GetStringWidth() + 24))
+        v.sellAll.tip = L["Sells every green in the Sell to a vendor group to this vendor. Blues stay: sell them one by one."]
+        v.sellAll:SetScript("OnClick", function() sellAll(greens) end)
+    end
+    v.summary.text:ClearAllPoints()
+    v.summary.text:SetPoint("TOPLEFT", 12, -10)
+    if showSell then
+        v.summary.text:SetPoint("RIGHT", v.sellAll, "LEFT", -10, 0)
+        v.summary.text:SetWidth(v.summary:GetWidth() - 24 - v.sellAll:GetWidth() - 10)
+    else
+        v.summary.text:SetPoint("RIGHT", -12, 0)
+        v.summary.text:SetWidth(v.summary:GetWidth() - 24)
+    end
     v.summary.text:SetText(table.concat(lines, "\n"))
     v.summary:SetHeight(math.max(54, v.summary.text:GetStringHeight() + 20))
 end

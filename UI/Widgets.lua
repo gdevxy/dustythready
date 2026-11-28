@@ -139,7 +139,17 @@ function UI.ItemButton(parent, size)
     b:SetScript("OnEnter", function(self)
         if not self.itemID and not self.link then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        if self.link then GameTooltip:SetHyperlink(self.link) else GameTooltip:SetItemByID(self.itemID) end
+        -- A bag item shows its real state (Soulbound, durability...); a link only the generic one.
+        local shown = false
+        if self.bag and self.slot and C_Container and C_Container.GetContainerItemID then
+            local ok, cur = pcall(C_Container.GetContainerItemID, self.bag, self.slot)
+            if ok and ns.clean(cur) == self.itemID then
+                shown = pcall(GameTooltip.SetBagItem, GameTooltip, self.bag, self.slot)
+            end
+        end
+        if not shown then
+            if self.link then GameTooltip:SetHyperlink(self.link) else GameTooltip:SetItemByID(self.itemID) end
+        end
         if self.extra then GameTooltip:AddLine(" ") GameTooltip:AddLine(self.extra, 1, 1, 1, true) end
         -- extraLines = { { left, right }, ... } (right optional): e.g. counts on other characters
         if type(self.extraLines) == "table" and #self.extraLines > 0 then
@@ -176,6 +186,7 @@ function UI.ItemButton(parent, size)
     end)
     function b:SetItem(id, link)
         self.itemID, self.link = id, link
+        self.bag, self.slot = nil, nil
         self.icon:SetTexture(id and ns.ItemIcon(id) or 134400)
         local info = id and ns.ItemInfo(id)
         local q = info and info.quality
@@ -185,9 +196,12 @@ function UI.ItemButton(parent, size)
     end
     function b:SetSpellIcon(spellID)
         self.itemID, self.link = nil, nil
+        self.bag, self.slot = nil, nil
         local icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spellID)
         self.icon:SetTexture(icon or 136244)
     end
+    -- After SetItem: the copy in this bag slot (its tooltip then says Soulbound when it is).
+    function b:SetBagSlot(bag, slot) self.bag, self.slot = bag, slot end
     return b
 end
 

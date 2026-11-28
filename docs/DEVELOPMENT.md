@@ -38,8 +38,10 @@ Run through this before each release:
    Recipe icon (Today and Roadmap): shift-click links the crafted item (enchants: the recipe),
    shift-right-click the pattern/formula, or the recipe if it's trainer-taught. With chat closed,
    chat opens with the link. Shift-click a mat chip still links the item.
-   Recipe colour shows next to the skill on Today ("yellow", "about N" crafts) and on the current
-   Roadmap row; it comes from `Data/RecipeSkill.lua` (the client reports none).
+   The recipe name on Today and on the current Roadmap row is written in its recipe colour
+   (orange / yellow / green / grey, like the profession window; "about N" crafts once it turns
+   yellow); the icon border keeps the item quality and the icon tooltip names the colour. It comes
+   from `Data/RecipeSkill.lua` (the client reports none).
    Craft a few of the Today recipe: its line shows *Last N crafts: +M skill* (counts each
    successful cast, also from the batch Craft button; +0 in warn colour once it stops paying).
 5. **Disenchant**: put greens in bags; rows are grouped by advice (*Disenchant: your Enchanting
@@ -61,6 +63,15 @@ Run through this before each release:
    shows *still needs N*; a pattern/formula says known / needed at N / not on your path; toggle in
    Settings.
 9. `/dusty minimap`, `/dusty reset`, drag the minimap button.
+9b. **Vendor**: open a trade supplies vendor with a step that needs thread: the *For your next
+    steps* panel docks to the right, counts match the Today chips (minus bags + bank), **Buy all**
+    buys exactly the listed amounts (check bags), the panel then disappears or shrinks. A pattern
+    vendor on your path shows the pattern with its own **Buy**. **x** hides it until the next visit.
+    Disenchant tab with greens advised *Sell to a vendor*: **Sell N greens** shows only while a
+    vendor is open and sells only those greens.
+    **Sew bolts**: Tailoring step that uses bolts, short of them, cloth in bags: Today shows
+    *Sew N Bolt of ...* next to Craft (bright if Craft is disabled); the first click may open
+    Tailoring, the next sews N; shift-click sews one. No button with the cloth only in the bank.
 10. **Trade** (needs an alt or a friend): open a trade, they put an item in *Will not be traded*;
     the panel next to the trade window lists fitting enchants with mats and a tip; **Enchant**
     applies it (watch for "action blocked"); *Post my menu* opens a whisper (right-click: `/2`).

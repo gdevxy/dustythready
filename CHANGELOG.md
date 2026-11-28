@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- **Buy what your next steps need at the vendor.** Open a trade supplies (or any) vendor: a panel
+  next to it lists the supplies it sells that your steps up to the trainer cap still need, minus
+  what's in your bags and bank and what you'll sew yourself, with one **Buy all** button. Patterns
+  and formulas on your path that it sells get their own **Buy** button (never part of Buy all).
+- **Sell N greens** on the Disenchant tab: with a vendor open, sells every green advised *Sell to a
+  vendor* in one click. Blues stay one by one (they may be upgrades).
+- **Sew bolts from the Today card.** When your Tailoring step uses bolts you're short of and you
+  carry the cloth, a **Sew 31 Bolt of Mageweave** button sits next to Craft (bright when Craft can't
+  craft yet). It works at the trainer cap too.
+- Fix: items were advised *Sell to a vendor* when Auctionator had no price for their reagents (the
+  reagents' vendor price, ~1c, was used instead). Reagents are now valued at AH prices only;
+  without one, the item shows under *Not sure yet: scan the Auction House*.
+- Fix: hovering an item on the Disenchant tab showed the generic tooltip (*Binds when equipped*)
+  instead of your copy (*Soulbound*). It now shows the item in your bag.
+- **Recipe names in their recipe colour**, like the profession window: *Black Mageweave Leggings*
+  is written in yellow on Today and on your current Roadmap row, instead of the word "yellow"
+  after it. The item quality stays on the icon border and in its tooltip, which also names the
+  colour.
+- Thread & Dust says *about 25* when the Tailoring card does.
+
 ## v1.2.2
 
 - Fix: material chips never showed *(+N alts)* or *(+N mail)*. WoW Forever has no realm name (only

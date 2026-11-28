@@ -42,6 +42,12 @@ Also:
   left, and suggest a better recipe you know or can make from your bags.
 - **Disenchant next key**: bind it in Options > Keybindings > AddOns > DustyThready and press it to
   disenchant your greens one by one. Items worth more on the AH are skipped.
+- **At the vendor**: a panel next to the vendor window lists the thread, vials and dyes your next steps
+  still need (minus your bags, bank and what you'll sew), with one **Buy all** button, and the patterns
+  or formulas on your path it sells. On the Disenchant tab, **Sell N greens** vendors every green
+  advised for the vendor in one click.
+- **Sew bolts**: when your Tailoring step needs bolts and you carry the cloth, Today shows a
+  **Sew N bolts** button next to Craft.
 - **Enchanting for others**: open a trade and a panel lists the enchants you can put on the customer's
   item, the mats they should bring, a fair tip, and a *Post my menu* button.
 - **Alts and mailbox**: material chips show what your other characters and your mailbox hold.

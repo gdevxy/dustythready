@@ -136,7 +136,7 @@ local function addLines(tooltip, id, link, data)
         if v and v.best then
             local vals = {}
             if v.ah then table.insert(vals, L["AH"] .. " " .. ns.Money(v.ah, true)) end
-            table.insert(vals, L["DE ~"] .. " " .. ns.Money(v.de, true))
+            if v.de then table.insert(vals, L["DE ~"] .. " " .. ns.Money(v.de, true)) end
             table.insert(vals, L["vendor"] .. " " .. ns.Money(v.vendor, true))
             tooltip:AddLine("   " .. table.concat(vals, "  ·  "))
             tooltip:AddLine("   " .. (ns.DE_BEST_LABEL[v.best] or "") .. "  " .. ns.Color("muted", ns.DEReason(v)), 1, 1, 1, true)

@@ -28,9 +28,10 @@ ns.SOURCES[11291] = { "Trade supply vendors", vendor = true }
 ns.ITEM_NAMES[11289] = ns.ITEM_NAMES[11289] or "Lesser Mystic Wand"
 
 -- Bolt vs. raw cloth: sometimes bolts sell for more than the cloth in them
--- (people level tailoring), sometimes less. Checked live.
+-- (people level tailoring), sometimes less. Checked live. spell = the bolt
+-- recipe (Today's "Sew N bolts" button).
 ns.BOLTS = {
-    { bolt = 2996, cloth = 2589, n = 2 }, { bolt = 2997, cloth = 2592, n = 3 },
-    { bolt = 4305, cloth = 4306, n = 4 }, { bolt = 4339, cloth = 4338, n = 5 },
-    { bolt = 14048, cloth = 14047, n = 5 },
+    { bolt = 2996, cloth = 2589, n = 2, spell = 2963 }, { bolt = 2997, cloth = 2592, n = 3, spell = 2964 },
+    { bolt = 4305, cloth = 4306, n = 4, spell = 3839 }, { bolt = 4339, cloth = 4338, n = 5, spell = 3865 },
+    { bolt = 14048, cloth = 14047, n = 5, spell = 18401 },
 }

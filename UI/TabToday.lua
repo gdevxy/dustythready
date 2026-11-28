@@ -96,6 +96,18 @@ local function makeProfCard(parent, prof)
     card.matsBox = CreateFrame("Frame", nil, card)
     card.chips = UI.Pool(UI.MatChipFactory(card.matsBox))
     card.craft = UI.CraftControl(card, true)
+    -- "Sew 31 Bolt of Mageweave": the bolts this step needs, from the cloth in your bags.
+    -- Bright when it's the thing to do now (the Craft button can't craft), else quiet.
+    local function boltButton(style)
+        local b = UI.Button(card, "", 150, 22, nil, style)
+        b:RegisterForClicks("LeftButtonUp")
+        b:SetScript("OnClick", function(self)
+            if self.action then ns.DoCraft("tailoring", self.action.step, self.action.st, IsShiftKeyDown()) end
+        end)
+        b:Hide()
+        return b
+    end
+    card.boltMain, card.boltAlt = boltButton("primary"), boltButton("ghost")
     card.tip = UI.Text(card, 11, C.muted)
     card.tip:SetPoint("RIGHT", card, "RIGHT", -12, 0)
     -- Budget to the trainer cap (Auctionator prices only)
@@ -269,14 +281,15 @@ local function layoutCard(card, snap)
     card.recipe:ClearAllPoints()
     card.recipe:SetPoint("TOPLEFT", 12, -y)
     ns.SetupRecipeIcon(card.recipe, prof, pick)
+    local colorLine = ns.RecipeColorLine(choice.color)
+    if colorLine then card.recipe.extra = colorLine .. "\n" .. card.recipe.extra end
     card.recipeName:ClearAllPoints()
     card.recipeName:SetPoint("TOPLEFT", card.recipe, "TOPRIGHT", 8, -1)
     card.recipeName:SetPoint("RIGHT", card, "RIGHT", -12, 0)
 
     local crafts = choice.crafts or ns.RemainingCrafts(pick, p.skill)
-    card.recipeName:SetText(("%s  |cff%s%s×%d|r"):format(stepName(pick), ns.HEX.gold, choice.about and (L["about"] .. " ") or "", crafts))
+    card.recipeName:SetText(("%s  |cff%s%s×%d|r"):format(ns.RecipeText(pick, choice.color), ns.HEX.gold, choice.about and (L["about"] .. " ") or "", crafts))
     local sub = L["skill %d » %d"]:format(math.max(pick.from, p.skill), pick.to)
-    if choice.color then sub = sub .. "  ·  " .. ns.DiffText(choice.color, L[choice.color]) end
     local de = prof == "tailoring" and ns.StepDE(pick)
     if de then
         sub = sub .. "  ·  " .. ns.Color("violet", L["disenchants » ~%d %s"]:format(math.floor(de.perCraft * crafts + 0.5), ns.ItemName(de.reagent)))
@@ -314,6 +327,21 @@ local function layoutCard(card, snap)
     card.craft:SetPoint("TOPLEFT", 12, -y)
     card.craft:SetWidth(width)
     card.craft:Update(prof, pick, crafts, snap)
+    card.boltMain:Hide() card.boltAlt:Hide()
+    local bolt = prof == "tailoring" and ns.BoltAction(pick, crafts) or nil
+    if bolt then
+        local b = (card.craft.state and card.craft.state.enabled) and card.boltAlt or card.boltMain
+        b.action = bolt
+        b:SetLabel(L["Sew %d %s"]:format(bolt.n, ns.ItemName(bolt.bolt)))
+        b:SetWidth(math.min(width - 104, b.text:GetStringWidth() + 20))
+        b.tip = L["Turns %s from your bags into %d %s: this step is %d short."]:format(ns.ItemName(bolt.cloth),
+            bolt.n, ns.ItemName(bolt.bolt), bolt.short) .. "\n" .. L["Shift-click: craft just one."]
+        b:SetEnabled(bolt.st.enabled)
+        b:SetAlpha(bolt.st.enabled and 1 or 0.55)
+        b:ClearAllPoints()
+        b:SetPoint("LEFT", card.craft.btn, "RIGHT", 8, 0)
+        b:Show()
+    end
     card.craft:Show()
     y = y + card.craft:GetHeight() + 8
 
@@ -372,7 +400,8 @@ local function synergyLines(snap)
                 when = " " .. L["» Enchanting eats it at %d-%d (%s)"]:format(nextUse.from, nextUse.to, ns.SpellName(nextUse.spell, nextUse.name))
             end
             local crafts = (feeder == step) and (choice.crafts or ns.RemainingCrafts(feeder, t.skill)) or feeder.count
-            local count = ns.Color("gold", crafts)
+            local about = (feeder == step and choice.about) and (L["about"] .. " ") or ""
+            local count = ns.Color("gold", about .. crafts)
             local gets = ns.Color("violet", math.floor(de.perCraft * crafts + 0.5) .. " " .. ns.ItemName(de.reagent))
             if feeder == step then
                 table.insert(lines, L["Your next %s %s disenchant into ~%s%s."]:format(
