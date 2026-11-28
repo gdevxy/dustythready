@@ -59,10 +59,17 @@ local PROF_LABEL = { tailoring = "Tailoring", enchanting = "Enchanting" }
 local function shoppingList(snap, sold)
     local totals, produced, order, capText = {}, {}, {}, {}
     local recipes, seenRecipe = {}, {}
+    local stepNeed = {}
     for _, prof in ipairs({ "tailoring", "enchanting" }) do
         local p = snap[prof]
         if p then
             local t, o, cap, pr = ns.CapNeeds(prof, snap)
+            -- What the step Today shows needs (the cheap "Buy for this step").
+            local ch = ns.ChooseStep(prof, p.skill)
+            if ch and ch.step then
+                local crafts = ch.crafts or ns.RemainingCrafts(ch.step, p.skill)
+                for _, m in ipairs(ch.step.mats) do stepNeed[m[1]] = (stepNeed[m[1]] or 0) + m[2] * crafts end
+            end
             table.insert(capText, L["%s to %d"]:format(L[PROF_LABEL[prof]], cap))
             for _, id in ipairs(o) do
                 if not totals[id] then totals[id] = 0 table.insert(order, id) end
@@ -82,19 +89,28 @@ local function shoppingList(snap, sold)
             end
         end
     end
-    local supplies = {}
+    local supplies, forStep = {}, {}
     for _, id in ipairs(order) do
         local m = sold[id]
         if m and m.avail < 0 then -- unlimited stock only
             local missing = ns.CapMissing(totals, produced, id)
             if missing > 0 then
                 local buys = math.ceil(missing / m.stack)
-                table.insert(supplies, { id = id, index = m.index, stack = m.stack, n = buys * m.stack, missing = missing,
-                    buys = buys, cost = buys * m.price })
+                local e = { id = id, index = m.index, stack = m.stack, n = buys * m.stack, missing = missing,
+                    buys = buys, cost = buys * m.price }
+                -- This step's share (never more than the cap's).
+                local now = math.min(missing, math.max(0, (stepNeed[id] or 0) - ns.Count(id)))
+                e.now = now
+                if now > 0 then
+                    local sb = math.ceil(now / m.stack)
+                    table.insert(forStep, { id = id, index = m.index, stack = m.stack, n = sb * m.stack,
+                        buys = sb, cost = sb * m.price })
+                end
+                table.insert(supplies, e)
             end
         end
     end
-    return supplies, recipes, table.concat(capText, ", ")
+    return supplies, recipes, table.concat(capText, ", "), forStep
 end
 
 ---------------------------------------------------------------------------
@@ -201,7 +217,8 @@ local function build()
     p.caps:SetPoint("TOPLEFT", PAD, -27)
     p.caps:SetWidth(W - 2 * PAD)
 
-    p.all = UI.Button(p, L["Buy all"], W - 2 * PAD, 26, nil, "primary")
+    p.step = UI.Button(p, L["Buy for this step"], W - 2 * PAD, 26, nil, "primary")
+    p.all = UI.Button(p, L["Buy all"], W - 2 * PAD, 22, nil, "ghost")
     p.note = UI.Text(p, 10, C.muted)
     p.note:SetWidth(W - 2 * PAD)
     p.note:SetSpacing(2)
@@ -218,7 +235,7 @@ end
 -- Fills the panel; returns false when there is nothing to buy here.
 local function fill(p)
     local snap = ns.Snapshot()
-    local supplies, recipes, caps = shoppingList(snap, merchantItems())
+    local supplies, recipes, caps, forStep = shoppingList(snap, merchantItems())
     if #supplies == 0 and #recipes == 0 then return false end
 
     p.rows:Release()
@@ -232,28 +249,54 @@ local function fill(p)
         r:SetPoint("TOPLEFT", PAD, -y)
         r.icon:SetItem(e.id)
         r.name:SetText(ns.ItemText(e.id))
-        r.sub:SetText(L["%d more needed (you have %d)"]:format(e.missing, ns.Count(e.id)))
+        if e.now > 0 and e.now < e.missing then
+            r.sub:SetText(L["%d for this step, %d to the cap (you have %d)"]:format(e.now, e.missing, ns.Count(e.id)))
+        elseif e.now > 0 then
+            r.sub:SetText(L["%d for this step (you have %d)"]:format(e.now, ns.Count(e.id)))
+        else
+            r.sub:SetText(L["%d for later steps (you have %d)"]:format(e.missing, ns.Count(e.id)))
+        end
         r.cost:SetText("x" .. e.n .. "  " .. ns.Money(e.cost, true))
         r.btn:Hide()
         r.cost:SetPoint("RIGHT", r, "RIGHT", 0, 0)
+        r.cost:SetWidth(0) -- sizes to its text: "x75  3g 38s" is never cut
         total = total + e.cost
         y = y + ROW_H + 2
     end
 
+    -- Bright: just what the current step needs (cheap). Quiet: everything up to the cap.
+    p.step:Hide()
+    p.all:Hide()
     if #supplies > 0 then
         y = y + 4
-        p.all:ClearAllPoints()
-        p.all:SetPoint("TOPLEFT", PAD, -y)
-        p.all:Show()
-        local afford = total <= money
-        p.all:SetLabel(L["Buy all (%s)"]:format(ns.Money(total, true)))
-        p.all.tip = afford and L["Buys everything listed above from this vendor."]
-            or L["You have %s: not enough for all of it."]:format(ns.Money(money, true))
-        setEnabledLook(p.all, afford and not buying)
-        p.all:SetScript("OnClick", function() buyList(supplies) end)
-        y = y + 26 + 10
-    else
-        p.all:Hide()
+        local stepTotal = 0
+        for _, e in ipairs(forStep) do stepTotal = stepTotal + e.cost end
+        if #forStep > 0 then
+            p.step:ClearAllPoints()
+            p.step:SetPoint("TOPLEFT", PAD, -y)
+            p.step:Show()
+            local ok = stepTotal <= money
+            p.step:SetLabel(L["Buy for this step (%s)"]:format(ns.Money(stepTotal, true)))
+            p.step.tip = ok and L["Buys only what your current step needs."]
+                or L["You have %s: not enough for all of it."]:format(ns.Money(money, true))
+            setEnabledLook(p.step, ok and not buying)
+            p.step:SetScript("OnClick", function() buyList(forStep) end)
+            y = y + 26 + 4
+        end
+        -- Same as "this step"? Then one button is enough.
+        if math.abs(total - stepTotal) > 0 then
+            p.all:ClearAllPoints()
+            p.all:SetPoint("TOPLEFT", PAD, -y)
+            p.all:Show()
+            local afford = total <= money
+            p.all:SetLabel(L["Everything to the cap (%s)"]:format(ns.Money(total, true)))
+            p.all.tip = afford and L["Buys everything listed above from this vendor."]
+                or L["You have %s: not enough for all of it."]:format(ns.Money(money, true))
+            setEnabledLook(p.all, afford and not buying)
+            p.all:SetScript("OnClick", function() buyList(supplies) end)
+            y = y + 22 + 4
+        end
+        y = y + 6
     end
 
     for _, e in ipairs(recipes) do
@@ -263,6 +306,7 @@ local function fill(p)
         r.name:SetText(ns.ItemText(e.id))
         r.sub:SetText(e.label .. (e.limited and ("  ·  " .. ns.Color("warn", L["limited stock"])) or ""))
         r.cost:SetPoint("RIGHT", r.btn, "LEFT", -6, 0)
+        r.cost:SetWidth(0)
         r.cost:SetText(ns.Money(e.cost, true))
         r.btn:Show()
         r.btn.tip = L["Buys this recipe (you learn it from your bags)."]

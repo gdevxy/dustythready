@@ -64,8 +64,9 @@ Run through this before each release:
    Settings.
 9. `/dusty minimap`, `/dusty reset`, drag the minimap button.
 9b. **Vendor**: open a trade supplies vendor with a step that needs thread: the *For your next
-    steps* panel docks to the right, counts match the Today chips (minus bags + bank), **Buy all**
-    buys exactly the listed amounts (check bags), the panel then disappears or shrinks. A pattern
+    steps* panel docks to the right, counts match the Today chips (minus bags + bank); each row says how many
+    are for this step; **Buy for this step** buys only those, **Everything to the cap** the listed
+    amounts (check bags), the panel then disappears or shrinks. A pattern
     vendor on your path shows the pattern with its own **Buy**. **x** hides it until the next visit.
     Disenchant tab with greens advised *Sell to a vendor*: **Sell N greens** shows only while a
     vendor is open and sells only those greens.

@@ -65,7 +65,7 @@ for debugging (`/dump DustyThready.Snapshot()`).
     Minimap.lua         minimap button (LibDataBroker launcher + LibDBIcon)
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
     Vendor.lua          "For your next steps" panel docked to the vendor window: supplies your steps
-                        need up to the cap (ns.CapNeeds) with Buy all, path recipes with their own Buy
+                        need for this step and up to the cap (ns.CapNeeds) with two Buy buttons, path recipes with their own Buy
     ZoneHint.lua        one chat line per zone when its cloth farm fits your level (ns.db.zoneHints)
   Media/
     icon.tga            128x128 32-bit TGA used in game

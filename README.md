@@ -43,7 +43,8 @@ Also:
 - **Disenchant next key**: bind it in Options > Keybindings > AddOns > DustyThready and press it to
   disenchant your greens one by one. Items worth more on the AH are skipped.
 - **At the vendor**: a panel next to the vendor window lists the thread, vials and dyes your next steps
-  still need (minus your bags, bank and what you'll sew), with one **Buy all** button, and the patterns
+  still need (minus your bags, bank and what you'll sew), with **Buy for this step** (or everything up to
+  your trainer cap), and the patterns
   or formulas on your path it sells. On the Disenchant tab, **Sell N greens** vendors every green
   advised for the vendor in one click.
 - **Sew bolts**: when your Tailoring step needs bolts and you carry the cloth, Today shows a

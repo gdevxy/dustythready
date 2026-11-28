@@ -4,8 +4,9 @@
 
 - **Buy what your next steps need at the vendor.** Open a trade supplies (or any) vendor: a panel
   next to it lists the supplies it sells that your steps up to the trainer cap still need, minus
-  what's in your bags and bank and what you'll sew yourself, with one **Buy all** button. Patterns
-  and formulas on your path that it sells get their own **Buy** button (never part of Buy all).
+  what's in your bags and bank and what you'll sew yourself, with **Buy for this step** (only what
+  your current step needs, the cheap one) and a quiet **Everything to the cap**. Patterns and
+  formulas on your path that it sells get their own **Buy** button (never bought in bulk).
 - **Sell N greens** on the Disenchant tab: with a vendor open, sells every green advised *Sell to a
   vendor* in one click. Blues stay one by one (they may be upgrades).
 - **Sew bolts from the Today card.** When your Tailoring step uses bolts you're short of and you
