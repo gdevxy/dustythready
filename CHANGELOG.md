@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.1
 
 - Fix: *Thread & Dust* said "Enchanting eats it" even when your Enchanting already had all the
   dust it needs, while the Disenchant tab said to vendor the items. It now says *Enchanting already
