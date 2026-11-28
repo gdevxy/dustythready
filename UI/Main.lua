@@ -233,11 +233,27 @@ function Main:Refresh()
         if n > 0 then deBtn.badge:SetLabel(tostring(n), C.warn) deBtn.badge:Show() else deBtn.badge:Hide() end
     end
 
+    -- Prices older than 2 days: say how old, in the warn colour.
+    local age, weeks
+    if ns.HasAuctionator() then age, weeks = ns.PricesAge() end
+    local oldShort, oldLong
+    if age and age > ns.PRICE_OLD_DAYS then
+        if weeks then
+            oldShort = ns.Color("warn", L["Prices: weeks old"])
+            oldLong = ns.Color("warn", L["Prices: weeks old (open the Auction House to refresh)"])
+        else
+            oldShort = ns.Color("warn", L["Prices: %d days old"]:format(age))
+            oldLong = ns.Color("warn", L["Prices: %d days old (open the Auction House to refresh)"]:format(age))
+        end
+    end
+
     local session = ns.Session and ns.Session.FooterText()
     if session then
         -- Session progress first; keep the price note short so it fits on one line.
-        self.footer:SetText(session .. "  ·  " .. (ns.HasAuctionator() and L["Prices: Auctionator's last AH scan"]
-            or L["Install Auctionator for AH prices"]) .. "  ·  /dusty")
+        self.footer:SetText(session .. "  ·  " .. (oldShort or (ns.HasAuctionator() and L["Prices: Auctionator's last AH scan"]
+            or L["Install Auctionator for AH prices"])) .. "  ·  /dusty")
+    elseif oldLong then
+        self.footer:SetText(oldLong .. "  ·  /dusty  ·  " .. L["Shift-click any icon to link it"])
     elseif ns.HasAuctionator() then
         self.footer:SetText(L["Prices: Auctionator's last AH scan (open the Auction House to refresh them)."] ..
             "  ·  /dusty  ·  " .. L["Shift-click any icon to link it"])

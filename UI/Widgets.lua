@@ -367,6 +367,15 @@ local function elsewhere(id, have, need)
     return suffix, lines
 end
 
+-- How many of "have" (bags + bank) sit in the bank: Craft only uses the bags.
+local ItemCount = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
+local function inBank(id, have)
+    if not ItemCount then return 0 end
+    local ok, bags = pcall(ItemCount, id)
+    bags = (ok and ns.clean(bags)) or 0
+    return math.max(0, have - bags)
+end
+
 -- A row of "have/need" reagent chips, wrapping inside width. Returns height.
 function UI.LayoutMats(container, pool, mats, width, x0, y0)
     local x, y = x0 or 0, y0 or 0
@@ -380,6 +389,12 @@ function UI.LayoutMats(container, pool, mats, width, x0, y0)
         local col = ok and ns.HEX.good or ns.HEX.warn
         local more, lines = "", nil
         if not ok then more, lines = elsewhere(m.id, m.have, need) end
+        local banked = inBank(m.id, m.have)
+        if banked > 0 then
+            more = (" |cff%s(%s)|r"):format(ns.HEX.muted, L["%d in bank"]:format(math.min(banked, 9999))) .. more
+            lines = lines or {}
+            table.insert(lines, 1, { "|cff" .. ns.HEX.gold .. L["In your bank: %d (take it out to craft)"]:format(banked) .. "|r" })
+        end
         chip.text:SetText(("|cff%s%d|r|cff%s/%d|r%s %s"):format(col, math.min(m.have, 9999), ns.HEX.muted, need, more, ns.ItemName(m.id)))
         local src = ns.SOURCES[m.id]
         chip.btn.extra = src and ("|cff" .. ns.HEX.gold .. L["Get it:"] .. " |r" .. L[src[1]]) or nil

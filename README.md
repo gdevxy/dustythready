@@ -40,13 +40,16 @@ Also:
   on reagents, how many your remaining steps still need.
 - **Recipe colours**: Today and the Roadmap know when your recipe turns yellow, adjust the crafts
   left, and suggest a better recipe you know or can make from your bags.
-- **Disenchant next key**: bind it in Options > Keybindings > AddOns > DustyThready and press it to
-  disenchant your greens one by one. Items worth more on the AH are skipped.
+- **Disenchant next key**: click **Bind a key** on the Disenchant tab (or Options > Keybindings >
+  AddOns > DustyThready) and press it to disenchant your greens one by one. Items worth more on the AH are skipped.
 - **At the vendor**: a panel next to the vendor window lists the thread, vials and dyes your next steps
   still need (minus your bags, bank and what you'll sew), with **Buy for this step** (or everything up to
   your trainer cap), and the patterns
   or formulas on your path it sells. On the Disenchant tab, **Sell N greens** vendors every green
   advised for the vendor in one click.
+- **At the trainer**: a panel lists the rank and recipes your path needs, with **Learn these**.
+- **At the bank**: a panel lists what your next steps need from the bank, with **Take out for this step**.
+- **Old prices** are flagged in the footer; advice that depends on them waits for a fresh AH scan.
 - **Sew bolts**: when your Tailoring step needs bolts and you carry the cloth, Today shows a
   **Sew N bolts** button next to Craft.
 - **Enchanting for others**: open a trade and a panel lists the enchants you can put on the customer's

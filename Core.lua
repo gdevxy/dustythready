@@ -668,6 +668,82 @@ function ns.HasAuctionator()
     return A and A.API and A.API.v1 and true or false
 end
 
+-- How old Auctionator's prices are. Auctionator reports the days since it last
+-- saw an item on the AH, or nil (never seen, or more than ~21 days ago).
+-- Ages are cached until the next refresh (or 30 s).
+ns.PRICE_OLD_DAYS = 2
+local ageCache, ageCacheAt = {}, 0
+local function ageAPI()
+    local A = _G.Auctionator
+    local api = A and A.API and A.API.v1
+    if api and api.GetAuctionAgeByItemID then return api end
+end
+local function cachedAge(key, fn, arg)
+    local now = GetTime()
+    if now - ageCacheAt > 30 then wipe(ageCache) ageCacheAt = now end
+    local a = ageCache[key]
+    if a == nil then
+        local api = ageAPI()
+        local ok, d = false, nil
+        if api and api[fn] then ok, d = pcall(api[fn], ADDON, arg) end
+        a = (ok and type(d) == "number") and d or false
+        ageCache[key] = a
+    end
+    return a or nil
+end
+ns:On("DT_REFRESH", function() wipe(ageCache) ageCacheAt = GetTime() end) -- Core loads first: runs before the UI
+
+-- Days since Auctionator last saw this item on the AH, or nil.
+function ns.PriceAge(id)
+    if type(id) ~= "number" then return nil end
+    return cachedAge(id, "GetAuctionAgeByItemID", id)
+end
+
+-- Same by item link (random-suffix greens have their own price).
+function ns.PriceAgeByLink(link)
+    if type(link) ~= "string" then return nil end
+    return cachedAge(link, "GetAuctionAgeByItemLink", link)
+end
+
+-- True when an AH price of this age is too old to trust: older than 2 days, or
+-- so old Auctionator no longer knows (nil). Always false when this Auctionator
+-- can't tell ages.
+-- Only once your last scan is old too: right after a fresh scan, a rare green
+-- nobody listed keeps its old age, and scanning again would not change that.
+function ns.IsOldAge(age)
+    if not ageAPI() then return false end
+    local overall = ns.PricesAge()
+    if overall and overall <= ns.PRICE_OLD_DAYS then return false end
+    return age == nil or age > ns.PRICE_OLD_DAYS
+end
+
+-- True when the item has an AH price and that price is old.
+function ns.AHPriceOld(id)
+    if not ns.AHPrice(id) then return false end
+    return ns.IsOldAge(ns.PriceAge(id))
+end
+
+-- Overall age of your prices: the freshest of a few items that are always on
+-- the AH (cloth, dust, essences), i.e. the days since your last scan.
+-- Returns days, or nil when unknown. A second value true means "weeks old"
+-- (priced, but Auctionator no longer knows when it saw them).
+local REFERENCE_ITEMS = { 2589, 2592, 4306, 4338, 14047, 10940, 11083, 11137, 11176, 16204, 10938 }
+function ns.PricesAge()
+    if not ageAPI() then return nil end
+    local best, priced
+    for _, id in ipairs(REFERENCE_ITEMS) do
+        local a = ns.PriceAge(id)
+        if a then
+            if not best or a < best then best = a end
+        elseif ns.AHPrice(id) then
+            priced = true
+        end
+    end
+    if best then return best end
+    if priced then return ns.PRICE_OLD_DAYS + 20, true end
+    return nil
+end
+
 ---------------------------------------------------------------------------
 -- Player professions: { skill, max } for Tailoring and Enchanting, or nil
 ---------------------------------------------------------------------------

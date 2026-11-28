@@ -52,4 +52,6 @@ UI\Tooltip.lua
 UI\Minimap.lua
 UI\Trade.lua
 UI\Vendor.lua
+UI\Bank.lua
+UI\Trainer.lua
 UI\ZoneHint.lua

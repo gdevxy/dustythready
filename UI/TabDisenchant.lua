@@ -51,6 +51,16 @@ function ns.ItemAHPrice(id, link)
     if id then return ns.AHPrice(id) end
 end
 
+-- Age in days of that price (same link-first lookup), or nil.
+function ns.ItemAHAge(id, link)
+    if type(link) == "string" then
+        local A = _G.Auctionator
+        local api = A and A.API and A.API.v1
+        if api and api.GetAuctionPriceByItemLink and api.GetAuctionAgeByItemLink then return ns.PriceAgeByLink(link) end
+    end
+    return ns.PriceAge(id)
+end
+
 -- The reagent of this item that your Enchanting path still needs most
 -- (beyond what you already have): { id, need } or nil.
 local function pathNeed(pred, snap)
@@ -71,27 +81,35 @@ end
 --   "gold"      disenchant: its reagents sell for more than the vendor pays
 --   "ah"        sell the item on the AH (it's worth more than its reagents)
 --   "vendor"    the vendor pays more than its reagents are worth
---   nil         no prices to decide (scan the AH)
--- Returns { best, ah, net, de, vendor, bound, need = {id, need}, buyInstead }.
+--   nil         no prices to decide, or the AH price the advice needs is
+--               older than 2 days (old = true, age = days or nil): scan the AH
+-- Returns { best, ah, net, de, vendor, bound, need = {id, need}, buyInstead, old, age }.
 -- The AH price counts the 5% cut; soulbound items never get an AH price.
+-- Shared by the Disenchant tab, Today, Gold and the tooltip: they all agree.
 function ns.DESellChoice(id, link, pred, bound, snap)
     snap = snap or ns.Snapshot()
     local v = { de = pred and pred.ev, vendor = (pred and pred.sell) or 0, bound = bound and true or false }
     if not bound then v.ah = ns.ItemAHPrice(id, link) end
     local net = v.ah and v.ah * AH_CUT
     v.net = net
+    local ahAge = v.ah and ns.ItemAHAge(id, link)
+    local ahOld = v.ah and ns.IsOldAge(ahAge) or false
+    local deOld = (v.de and pred.old) and true or false
     local canDE = snap and snap.canDisenchant
     v.need = canDE and pathNeed(pred, snap) or nil
     if v.need then
         -- Leveling first, unless the item sells for far more than the reagents
-        -- cost: then selling it and buying the reagents is clearly better.
-        if net and v.de and net >= 2 * v.de and net - v.de >= 5000 then
+        -- cost: then selling it and buying the reagents is clearly better
+        -- (only with fresh prices: else leveling stays the safe advice).
+        if net and v.de and not (ahOld or deOld) and net >= 2 * v.de and net - v.de >= 5000 then
             v.best, v.buyInstead = "ah", true
         else
             v.best = "progress"
         end
-    elseif net and net > (v.de or 0) and net > v.vendor then v.best = "ah"
-    elseif canDE and v.de and v.de > v.vendor then v.best = "gold"
+    elseif net and net > (v.de or 0) and net > v.vendor then
+        if ahOld then v.old, v.age = true, ahAge else v.best = "ah" end
+    elseif canDE and v.de and v.de > v.vendor then
+        if deOld then v.old, v.age = true, pred.age else v.best = "gold" end
     elseif v.de or not canDE then v.best = "vendor"
     end
     return v
@@ -125,6 +143,10 @@ function ns.DEReason(v)
         return L["The vendor pays %s, its reagents only ~%s."]:format(money(v.vendor), money(v.de))
     elseif v.best == "vendor" then
         return L["The vendor pays %s."]:format(money(v.vendor))
+    elseif v.old and v.age then
+        return L["The AH price is %d days old: open the Auction House to refresh it."]:format(v.age)
+    elseif v.old then
+        return L["The AH price is weeks old: open the Auction House to refresh it."]
     end
     return L["No AH prices yet: open the Auction House with Auctionator to decide."]
 end
@@ -254,6 +276,84 @@ local function nextKeyText()
         if ok2 and type(t) == "string" and t ~= "" then return t end
     end
     return key
+end
+
+---------------------------------------------------------------------------
+-- "Bind a key": the next key press (with modifiers) becomes the
+-- "Disenchant next item" key. Esc cancels; lone modifiers are ignored.
+---------------------------------------------------------------------------
+local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true,
+                        LALT = true, RALT = true, LMETA = true, RMETA = true }
+
+local function say(msg) print(ns.Color("violet", "DustyThready:") .. " " .. msg) end
+
+local function stopCapture(b)
+    if not b.capturing then return end
+    b.capturing = false
+    b:EnableKeyboard(false)
+    pcall(b.SetPropagateKeyboardInput, b, true)
+    b:SetLabel(L["Bind a key"])
+end
+
+local function bindKey(b, key)
+    stopCapture(b)
+    if InCombatLockdown() then say(L["Can't change key bindings in combat."]) return end
+    local prefix = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") ..
+                   (IsShiftKeyDown() and "SHIFT-" or "")
+    local full = prefix .. key
+    local was
+    if GetBindingAction then
+        local ok, a = pcall(GetBindingAction, full)
+        if ok and type(a) == "string" and a ~= "" and a ~= NEXT_BINDING then was = a end
+    end
+    local ok, res = pcall(SetBinding, full, NEXT_BINDING)
+    if not ok or res == false then say(L["Couldn't bind %s."]:format(full)) return end
+    if SaveBindings and GetCurrentBindingSet then pcall(SaveBindings, GetCurrentBindingSet()) end
+    local shown = full
+    if GetBindingText then
+        local ok2, t = pcall(GetBindingText, full)
+        if ok2 and type(t) == "string" and t ~= "" then shown = t end
+    end
+    local line = L["%s now disenchants the next item."]:format(ns.Color("gold", shown))
+    if was then
+        local name = _G["BINDING_NAME_" .. was]
+        line = line .. " " .. L["(It was bound to %s.)"]:format(type(name) == "string" and name or was)
+    end
+    say(line)
+    ns:RequestRefresh()
+end
+
+local function makeBindButton(parent)
+    local b = UI.Button(parent, L["Bind a key"], 110, 22, nil, "ghost")
+    b.tip = L["Click, then press the key (Shift, Ctrl and Alt combinations work) that should disenchant the next item."]
+    b:SetScript("OnClick", function(self)
+        if self.capturing then stopCapture(self) return end
+        if InCombatLockdown() then say(L["Can't change key bindings in combat."]) return end
+        self.capturing = true
+        self:EnableKeyboard(true)
+        pcall(self.SetPropagateKeyboardInput, self, false)
+        self:SetLabel(L["Press a key... (Esc to cancel)"])
+    end)
+    -- One width for both labels, so the summary text never moves (called on refresh: locale may change).
+    function b:Fit()
+        local cur = self.text:GetText()
+        self.text:SetText(L["Press a key... (Esc to cancel)"])
+        local w = self.text:GetStringWidth()
+        self.text:SetText(L["Bind a key"])
+        w = math.max(w, self.text:GetStringWidth())
+        self.text:SetText(cur)
+        self:SetWidth(math.max(110, w + 20))
+    end
+    b:SetScript("OnKeyDown", function(self, key)
+        if not self.capturing or MODIFIER_KEYS[key] then return end
+        if key == "ESCAPE" then stopCapture(self) return end
+        bindKey(self, key)
+    end)
+    -- Never leave the keyboard captured: window closed, tab switched, combat.
+    b:SetScript("OnHide", stopCapture)
+    b:EnableKeyboard(false)
+    ns:On("PLAYER_REGEN_DISABLED", function() stopCapture(b) end)
+    return b
 end
 
 ---------------------------------------------------------------------------
@@ -447,6 +547,10 @@ local function buildBags(page)
     v.sellAll = UI.Button(v.summary, L["Sell"], 150, 24, nil, "primary")
     v.sellAll:SetPoint("TOPRIGHT", -10, -10)
     v.sellAll:Hide()
+    -- "Bind a key" next to the key hint, while no key is bound.
+    v.bind = makeBindButton(v.summary)
+    v.bind:SetPoint("BOTTOMRIGHT", -10, 8)
+    v.bind:Hide()
     v.scroll = UI.Scroll(v)
     v.scroll:SetPoint("TOPLEFT", v.summary, "BOTTOMLEFT", 0, -8)
     v.scroll:SetPoint("BOTTOMRIGHT", -8, 0)
@@ -469,6 +573,7 @@ local function refreshBags(v, snap)
     if InCombatLockdown() then
         v.summary.text:SetText(ns.Color("warn", L["In combat. The list will update when you're out of combat."]))
         v.sellAll:Hide()
+        v.bind:Hide()
         pendingAfterCombat = true
         return
     end
@@ -563,6 +668,7 @@ local function refreshBags(v, snap)
             L["%sGreen and blue armor or weapons|r you loot or sew will show up here, with what they'll turn into."]:format("|cff" .. ns.HEX.gold))
         v.empty:Show()
         v.sellAll:Hide()
+        v.bind:Hide()
         v.summary.text:SetText(ns.Color("muted", L["Your bags are clean."]))
         v.summary:SetHeight(54)
         return
@@ -601,14 +707,22 @@ local function refreshBags(v, snap)
     end
     g = groups.unknown
     if g then
-        table.insert(lines, ns.Color("muted", L["%s need AH prices to decide: open the Auction House with Auctionator."]:format(count(g.n))))
+        local old = 0
+        for _, e in ipairs(g.items) do if e.value.old then old = old + 1 end end
+        if old == g.n then
+            table.insert(lines, ns.Color("muted", L["%s have old AH prices: open the Auction House to refresh them."]:format(count(g.n))))
+        else
+            table.insert(lines, ns.Color("muted", L["%s need AH prices to decide: open the Auction House with Auctionator."]:format(count(g.n))))
+        end
     end
     if not snap.canDisenchant then
         table.insert(lines, ns.Color("warn", L["Learn Enchanting (any trainer, no level needed) to disenchant."]))
     end
     -- Key hint: the bound key and what it will disenchant, or how to bind it.
+    local showBind = false
     if snap.canDisenchant and nextE then
         local key = nextKeyText()
+        showBind = not key
         if key then
             table.insert(lines, L["Press %s to disenchant the next item: %s"]:format(ns.Color("gold", key), ns.ItemText(nextE.id)))
         else
@@ -634,17 +748,24 @@ local function refreshBags(v, snap)
         v.sellAll.tip = L["Sells every green in the Sell to a vendor group to this vendor. Blues stay: sell them one by one."]
         v.sellAll:SetScript("OnClick", function() sellAll(greens) end)
     end
+    v.bind:SetShown(showBind) -- hiding it also cancels a key capture (OnHide)
+    if showBind then v.bind:Fit() end
+    -- Buttons on the right (Sell at the top, Bind a key at the bottom): the text keeps clear of both.
+    local side = 0
+    if showSell then side = v.sellAll:GetWidth() end
+    if showBind then side = math.max(side, v.bind:GetWidth()) end
     v.summary.text:ClearAllPoints()
     v.summary.text:SetPoint("TOPLEFT", 12, -10)
-    if showSell then
-        v.summary.text:SetPoint("RIGHT", v.sellAll, "LEFT", -10, 0)
-        v.summary.text:SetWidth(v.summary:GetWidth() - 24 - v.sellAll:GetWidth() - 10)
+    if side > 0 then
+        v.summary.text:SetPoint("RIGHT", v.summary, "RIGHT", -(10 + side + 10), 0)
+        v.summary.text:SetWidth(v.summary:GetWidth() - 22 - side - 10)
     else
         v.summary.text:SetPoint("RIGHT", -12, 0)
         v.summary.text:SetWidth(v.summary:GetWidth() - 24)
     end
     v.summary.text:SetText(table.concat(lines, "\n"))
-    v.summary:SetHeight(math.max(54, v.summary.text:GetStringHeight() + 20))
+    local minH = (showSell and showBind) and 70 or 54
+    v.summary:SetHeight(math.max(minH, v.summary.text:GetStringHeight() + 20))
 end
 
 ---------------------------------------------------------------------------

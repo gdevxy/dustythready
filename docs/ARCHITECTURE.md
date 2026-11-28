@@ -66,6 +66,12 @@ for debugging (`/dump DustyThready.Snapshot()`).
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
     Vendor.lua          "For your next steps" panel docked to the vendor window: supplies your steps
                         need for this step and up to the cap (ns.CapNeeds) with two Buy buttons, path recipes with their own Buy
+    Bank.lua            "For your next steps" panel docked to the bank window: what your steps need that
+                        sits in the bank, "Take out for this step" / "Everything to the cap" (one move
+                        per 0.3 s into empty slots of normal bags)
+    Trainer.lua         "For your path" panel docked to the trainer window: the rank to train + path
+                        recipes learnable now, "Learn these" (one BuyTrainerService per 0.5 s, the
+                        service looked up again by spell after each buy)
     ZoneHint.lua        one chat line per zone when its cloth farm fits your level (ns.db.zoneHints)
   Media/
     icon.tga            128x128 32-bit TGA used in game
@@ -169,6 +175,16 @@ first view (`build(page)`), then `refresh(page, snap)` re-lays them out. Rows co
   `GetRealmID()` gives nothing either. The ruleset comes from
   `C_GameRules.IsGameRuleActive(Enum.GameRule.PvPRuleset)` (also `RPRuleset`, `HardcoreRuleset`).
   At `PLAYER_LOGOUT` the bags already read as empty: never save counts then.
+- **Price age**: `Auctionator.API.v1.GetAuctionAgeByItemID/ByItemLink` give whole days since the
+  item was last seen (0 = today), nil when never seen or pruned (~21 days). `ns.PricesAge()` is
+  the freshest age of a few always-listed items (= days since your last scan); `ns.IsOldAge` only
+  flags an item once that overall age is over `ns.PRICE_OLD_DAYS` (2), so rare greens nobody
+  lists don't stay "old" after a fresh scan.
+- **Trainer** (untested in game): `GetTrainerServiceInfo` returns name, type, icon, level, rank on
+  this client (not the classic order); learning reorders the list; `C_TooltipInfo.GetTrainerService(i)`
+  gives the spell or item ID (QuestieTrace, RXPGuides use these).
+- **Bank** (untested in game): bank containers follow RXPGuides (`Enum.BagIndex.CharacterBankTab_*`
+  first, else the old -1 + bank bags).
 - **Minimap button**: always go through LibDBIcon. Minimap-button managers (e.g. Leatrix Plus)
   refuse custom buttons and show *This is a custom button* in the tooltip.
 

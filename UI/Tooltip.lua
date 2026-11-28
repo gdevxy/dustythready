@@ -140,6 +140,9 @@ local function addLines(tooltip, id, link, data)
             table.insert(vals, L["vendor"] .. " " .. ns.Money(v.vendor, true))
             tooltip:AddLine("   " .. table.concat(vals, "  ·  "))
             tooltip:AddLine("   " .. (ns.DE_BEST_LABEL[v.best] or "") .. "  " .. ns.Color("muted", ns.DEReason(v)), 1, 1, 1, true)
+        elseif v and v.old then
+            -- Same "Not sure yet" as the Disenchant tab: the price it needs is old.
+            tooltip:AddLine("   " .. ns.Color("muted", ns.DEReason(v)), 1, 1, 1, true)
         end
         return
     end

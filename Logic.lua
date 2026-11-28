@@ -158,15 +158,26 @@ function ns.PredictDE(item)
         end
     end
 
-    local ev, known = 0, true
+    -- old: a likely reagent's AH price is older than ns.PRICE_OLD_DAYS (age = the oldest; nil = weeks).
+    local ev, known, old, age = 0, true, false, nil
     for _, o in ipairs(outcomes) do
         local p = ns.AHPrice(o.id) -- AH only: reagents sell to vendors for ~1c, which made vendoring look right
-        if p then ev = ev + p * o.chance * (o.lo + o.hi) / 2
+        if p then
+            ev = ev + p * o.chance * (o.lo + o.hi) / 2
+            if o.chance >= 0.1 then
+                local a = ns.PriceAge(o.id)
+                if ns.IsOldAge(a) then
+                    if not old then age = a
+                    elseif age and (not a or a > age) then age = a end
+                    old = true
+                end
+            end
         elseif o.chance >= 0.1 then known = false end
     end
     return {
         level = level, row = row, kind = kind, quality = q, outcomes = outcomes,
         ev = known and ev or nil, sell = info.sellPrice,
+        old = (known and old) and true or false, age = age,
     }
 end
 
@@ -571,7 +582,7 @@ function ns.CapBudget(prof, snap)
     if not (snap and snap[prof] and ns.HasAuctionator()) then return nil end
     local totals, order, cap, produced = ns.CapNeeds(prof, snap)
     local cost, unknown, priced, missingAny = 0, false, false, false
-    local top, topCost = nil, 0
+    local top, topCost, oldCost = nil, 0, 0
     for _, id in ipairs(order) do
         local missing = ns.CapMissing(totals, produced, id)
         if missing > 0 and not isVendor(id) then
@@ -581,6 +592,7 @@ function ns.CapBudget(prof, snap)
                 priced = true
                 local c = p * missing
                 cost = cost + c
+                if ns.AHPriceOld(id) then oldCost = oldCost + c end
                 if c > topCost then top, topCost = id, c end
             else
                 unknown = true
@@ -590,7 +602,8 @@ function ns.CapBudget(prof, snap)
     if missingAny and not priced then return nil end -- no AH scan for these items yet
     local money = snap.money or 0
     return { cap = cap, cost = cost, unknown = unknown, top = top, money = money,
-             short = max(0, cost - money), done = not missingAny }
+             short = max(0, cost - money), done = not missingAny,
+             old = cost > 0 and oldCost * 2 > cost } -- most of the cost uses prices older than 2 days
 end
 
 -- "Reaching 225: about 14g at today's prices. You have 9g; short 5g, mostly Silk Cloth."
@@ -613,5 +626,6 @@ function ns.BudgetText(b, compact)
     else
         s = s .. " " .. L["You have %s: you can afford it."]:format(ns.Money(b.money, true))
     end
+    if b.old then s = s .. " " .. ns.Color("warn", L["(old prices)"]) end
     return s
 end

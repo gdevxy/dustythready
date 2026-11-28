@@ -73,6 +73,16 @@ Run through this before each release:
     **Sew bolts**: Tailoring step that uses bolts, short of them, cloth in bags: Today shows
     *Sew N Bolt of ...* next to Craft (bright if Craft is disabled); the first click may open
     Tailoring, the next sews N; shift-click sews one. No button with the cloth only in the bank.
+9c. **Trainer**: open a Tailoring / Enchanting trainer with a rank or path recipe to learn: the
+    *For your path* panel docks to the right, lists the rank first then recipes with *used at N-M*;
+    **Learn these** learns them in order (check money and the list after), *Later: N more at skill X+*
+    shows. No panel at a class trainer.
+    **Bank**: with step mats in the bank but not the bags, the bank panel lists them; **Take out for
+    this step** moves exactly the Today amounts; full bags say *Bags full*; nothing on a guild bank.
+    **Price age**: skip the AH for 3+ days: footer says *Prices: N days old*, the budget line adds
+    *(old prices)*, AH-dependent greens move to *Not sure yet*; scan the AH and it all clears.
+    **Bind a key** (Disenchant tab, no key bound): click, press Shift-F: the hint shows the key,
+    the button hides; Esc cancels; in combat it only prints a line.
 10. **Trade** (needs an alt or a friend): open a trade, they put an item in *Will not be traded*;
     the panel next to the trade window lists fitting enchants with mats and a tip; **Enchant**
     applies it (watch for "action blocked"); *Post my menu* opens a whisper (right-click: `/2`).
