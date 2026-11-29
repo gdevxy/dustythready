@@ -135,6 +135,7 @@ ns.LOCALES.frFR = {
     ["no gathering needed: cloth drops from the humanoids you're already killing."] = "pas besoin de récolte : le tissu tombe des humanoïdes que vous tuez déjà.",
     ["You don't know %s yet: %s works too, and you know it."] = "Vous ne connaissez pas encore %s : %s convient aussi, et vous la connaissez.",
     ["Turned %s: switch to %s (%s, you know it)."] = "Passée en %s : prenez plutôt %s (%s, vous la connaissez).",
+    ["Turned %s, but your bags cover it. %s (%s) is faster when you have its mats."] = "Passée en %s, mais vos sacs suffisent. %s (%s) ira plus vite quand vous aurez ses composants.",
     ["You have %d %s: "] = "Vous avez %d %s : ",
     ["%s gets you to %d with what you have (the guide says %s)."] = "%s vous mène à %d avec ce que vous avez (le guide dit %s).",
     ["Cheaper today: %s, about %s in missing mats vs %s for %s."] = "Moins cher aujourd'hui : %s, environ %s de composants manquants contre %s pour %s.",

@@ -185,6 +185,10 @@ local function choiceNote(ch)
         return L["%s is %s now: it gives no more skill.%s"]:format(stepName(main), ns.DiffText("grey", L["grey"]),
             nxt and (" " .. L["Move on to %s."]:format(stepName(nxt))) or ""), C.bad
     end
+    if ch.better then
+        return L["Turned %s, but your bags cover it. %s (%s) is faster when you have its mats."]:format(
+            ns.DiffText(ch.mainColor), stepName(ch.better), ns.DiffText("orange")), C.muted
+    end
     return nil
 end
 

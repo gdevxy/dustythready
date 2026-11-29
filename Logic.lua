@@ -501,6 +501,16 @@ function ns.ChooseStep(prof, skill)
             if ok and r and r < mr and (r == 1 or mr == 4) and (not br or r < br) then best, br = s, r end
         end
         if best then
+            -- Yellow (not grey) and your bags cover the guide's recipe but not the
+            -- orange one: keep crafting what you saved mats for, just mention it.
+            if mr < 4 then
+                local mainCov = coverage(main, (ns.EstimateCrafts(prof, main, skill)))
+                res.mainCov = mainCov
+                if mainCov.all and not coverage(best, (ns.EstimateCrafts(prof, best, skill))).all then
+                    res.better = best
+                    return finish()
+                end
+            end
             res.step, res.reason = best, "color"
             return finish()
         end

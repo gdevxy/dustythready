@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.2
+
+- Fix: a yellow recipe you have the mats for stays your next craft.
+
 ## v1.5.1
 
 - Fix: recipe tooltips no longer repeat the link hint.
