@@ -8,7 +8,7 @@ local Compact = {}
 ns.Compact = Compact
 
 local NAME = "DustyThreadyCompact"
-local WIDTH = 340
+local WIDTH = 380
 local ROW_H = 34
 local ROWS = {
     { prof = "tailoring",  icon = 136249, color = "gold",   label = "Tailoring" },

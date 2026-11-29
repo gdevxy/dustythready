@@ -353,6 +353,19 @@ local function say(msg)
 end
 
 local progress -- { spell, done, total, t } while a multi-craft runs
+local progressRun = 0 -- run token: an old stall timer never clears a newer run
+
+-- One-shot watchdog: if this run is still stalled past 60 s, drop it and refresh the UI.
+local function watchProgress()
+    progressRun = progressRun + 1
+    local token = progressRun
+    C_Timer.After(61, function()
+        if token == progressRun and progress and GetTime() - progress.t > 60 then
+            progress = nil
+            ns:RequestRefresh()
+        end
+    end)
+end
 
 local function applyToTarget(c)
     if not (SpellIsTargeting and SpellIsTargeting()) then return end
@@ -391,6 +404,7 @@ function ns.DoCraft(prof, step, st, one)
         say(L["Couldn't craft: %s"]:format(tostring(err)))
     elseif n and n > 1 then
         progress = { spell = step.spell, done = 0, total = n, t = GetTime() }
+        watchProgress()
     else
         progress = nil
     end
@@ -414,7 +428,7 @@ ns:On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
     if unit ~= "player" or not progress or spellID ~= progress.spell then return end
     progress.done = progress.done + 1
     progress.t = GetTime()
-    if progress.done >= progress.total then progress = nil end
+    if progress.done >= progress.total then progress = nil else watchProgress() end
     ns:RequestRefresh()
 end)
 

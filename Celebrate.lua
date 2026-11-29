@@ -137,7 +137,8 @@ end
 ---------------------------------------------------------------------------
 local function read(prof)
     local p = ns.ProfessionSkill and ns.ProfessionSkill(prof:upper())
-    if p and p.skill and p.max then return p.skill, p.max end
+    -- max < 1 means the skill data is still loading: treat as no read
+    if p and p.skill and p.max and p.max >= 1 then return p.skill, p.max end
     return nil
 end
 
@@ -150,10 +151,12 @@ local function check()
             prev[prof] = nil   -- not learned (or unlearned): the next read is a new baseline
         else
             local step = ns.CurrentStep and ns.CurrentStep(prof, skill) or nil
-            if old then
+            if old and skill == old.skill and max == old.max then
+                -- nothing changed (this runs on every DT_REFRESH)
+            elseif old then
                 local kind
                 if skill >= 300 and old.skill < 300 then kind = "max"
-                elseif max > old.max then kind = "rank"
+                elseif old.max > 0 and max > old.max then kind = "rank"
                 elseif skill > old.skill and skill >= max and max < 300 then kind = "cap"
                 elseif skill > old.skill and step and old.step and step ~= old.step then kind = "step" end
                 prev[prof] = { skill = skill, max = max, step = step }
