@@ -335,9 +335,14 @@ function ns.SetupRecipeIcon(btn, prof, step)
     btn.patternID = step.pattern or step.formula
     if btn.patternID then ns.ItemInfo(btn.patternID) end -- warm the cache so the link is ready
     local left = step.out and L["Shift-click: link the item."] or L["Shift-click: link the recipe."]
-    local right = btn.patternID and (prof == "tailoring" and L["Shift-right-click: link the pattern."]
-        or L["Shift-right-click: link the formula."]) or L["Shift-right-click: link the recipe."]
-    btn.extra = ns.Color("gold", left .. "\n" .. right)
+    local right
+    if btn.patternID then
+        right = prof == "tailoring" and L["Shift-right-click: link the pattern."] or L["Shift-right-click: link the formula."]
+    elseif step.out then
+        right = L["Shift-right-click: link the recipe."]
+    end
+    -- Trainer-taught enchant: both clicks link the recipe, so one line is enough.
+    btn.extra = ns.Color("gold", right and (left .. "\n" .. right) or left)
     if step.out then btn:SetItem(step.out) else btn:SetSpellIcon(step.spell) end
 end
 

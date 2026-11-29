@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.1
+
+- Fix: recipe tooltips no longer repeat the link hint.
+
 ## v1.5.0
 
 - Skill-ups celebrated: banner, sound and a glowing skill bar.
