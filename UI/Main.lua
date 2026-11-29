@@ -90,6 +90,9 @@ function Main:Build()
 
     local gear = UI.Button(header, L["Settings"], 70, 20, function() self:ToggleSettings() end, "ghost")
     gear:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    local compact = UI.Button(header, L["Compact"], 70, 20, function() self:EnterCompact() end, "ghost")
+    compact:SetPoint("RIGHT", gear, "LEFT", -6, 0)
+    compact.tip = L["Compact view: just your next crafts"]
 
     -- Tab bar
     local bar = CreateFrame("Frame", nil, f)
@@ -226,44 +229,68 @@ function Main:Refresh()
     local def = ns.Tabs[self.current or "today"]
     if def.refresh then def.refresh(page, snap) end
 
-    -- Badge on the Disenchant tab: how many items are waiting.
+    -- Badge on the Disenchant tab: how many items are waiting, coloured by what's waiting
+    -- (violet: Enchanting needs the dust; green: worth disenchanting for gold; else quiet).
     local deBtn = self.tabButtons.disenchant
     if deBtn then
         local n = #ns.ScanBags()
-        if n > 0 then deBtn.badge:SetLabel(tostring(n), C.warn) deBtn.badge:Show() else deBtn.badge:Hide() end
+        if n > 0 then
+            local progress, gold = false, false
+            local list = ns.DEQueue and ns.DEQueue() or ns.ScanBags()
+            for _, e in ipairs(list) do
+                local b = e.value and e.value.best
+                if b == "progress" then progress = true elseif b == "gold" then gold = true end
+            end
+            local col = progress and C.violet or (gold and C.good or C.muted)
+            deBtn.badge:SetLabel(tostring(n), col)
+            deBtn.badge:Show()
+        else
+            deBtn.badge:Hide()
+        end
     end
 
     -- Prices older than 2 days: say how old, in the warn colour.
     local age, weeks
     if ns.HasAuctionator() then age, weeks = ns.PricesAge() end
-    local oldShort, oldLong
+    local oldShort
     if age and age > ns.PRICE_OLD_DAYS then
         if weeks then
             oldShort = ns.Color("warn", L["Prices: weeks old"])
-            oldLong = ns.Color("warn", L["Prices: weeks old (open the Auction House to refresh)"])
         else
             oldShort = ns.Color("warn", L["Prices: %d days old"]:format(age))
-            oldLong = ns.Color("warn", L["Prices: %d days old (open the Auction House to refresh)"]:format(age))
         end
     end
 
+    -- Footer: session progress and an old-price warning; else one quiet line about prices.
     local session = ns.Session and ns.Session.FooterText()
-    if session then
-        -- Session progress first; keep the price note short so it fits on one line.
-        self.footer:SetText(session .. "  ·  " .. (oldShort or (ns.HasAuctionator() and L["Prices: Auctionator's last AH scan"]
-            or L["Install Auctionator for AH prices"])) .. "  ·  /dusty")
-    elseif oldLong then
-        self.footer:SetText(oldLong .. "  ·  /dusty  ·  " .. L["Shift-click any icon to link it"])
-    elseif ns.HasAuctionator() then
-        self.footer:SetText(L["Prices: Auctionator's last AH scan (open the Auction House to refresh them)."] ..
-            "  ·  /dusty  ·  " .. L["Shift-click any icon to link it"])
-    else
-        self.footer:SetText(L["Tip: install Auctionator for live AH prices and profit estimates."] ..
-            "  ·  /dusty  ·  " .. L["Shift-click any icon to link it"])
+    local parts = {}
+    if session then table.insert(parts, session) end
+    if oldShort then table.insert(parts, oldShort) end
+    if #parts == 0 then
+        table.insert(parts, ns.HasAuctionator() and L["Prices: Auctionator's last AH scan"]
+            or L["Tip: install Auctionator for live AH prices and profit estimates."])
     end
+    self.footer:SetText(table.concat(parts, "  ·  "))
+end
+
+-- Compact view: hide this window, show the slim one (UI/Compact.lua).
+function Main:EnterCompact()
+    if not ns.Compact then return end
+    ns.db.compact = true
+    if self.frame then self.frame:Hide() end
+    ns.Compact:Show()
 end
 
 function Main:Toggle(tab)
+    local compact = ns.Compact
+    if compact and compact:IsShown() then
+        compact:Hide()
+        if not tab then return end
+    elseif not tab and ns.db.compact and compact and not (self.frame and self.frame:IsShown()) then
+        compact:Show()
+        return
+    end
+    if tab then ns.db.compact = false end -- asking for a tab means the full window
     if not self.frame then self:Build() end
     if self.frame:IsShown() and (not tab or tab == self.current) then
         self.frame:Hide()
@@ -278,7 +305,7 @@ end
 ---------------------------------------------------------------------------
 function Main:BuildSettings()
     local s = UI.Panel(self.frame, C.panel, C.violet, 0.98)
-    s:SetSize(260, 146)
+    s:SetSize(260, 186)
     s:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -10, -52)
     s:SetFrameLevel(self.frame:GetFrameLevel() + 30)
     s:Hide()
@@ -306,6 +333,16 @@ function Main:BuildSettings()
         function(v) ns.db.zoneHints = v end)
     local reset = UI.Button(s, L["Re-center window"], 120, 20, function() ns.db.window = nil self:ResetPosition() end, "ghost")
     reset:SetPoint("BOTTOMLEFT", 12, 10)
+    local h1 = UI.Text(s, 10, C.muted)
+    h1:SetPoint("TOPLEFT", 12, -118)
+    h1:SetWidth(236)
+    h1:SetWordWrap(false)
+    h1:SetText(L["/dusty opens this window"])
+    local h2 = UI.Text(s, 10, C.muted)
+    h2:SetPoint("TOPLEFT", h1, "BOTTOMLEFT", 0, -3)
+    h2:SetWidth(236)
+    h2:SetWordWrap(false)
+    h2:SetText(L["Shift-click any icon to link it"])
 end
 
 function Main:ToggleSettings()
