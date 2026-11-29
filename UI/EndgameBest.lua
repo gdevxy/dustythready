@@ -74,23 +74,46 @@ local function charNote(ch)
     return "  " .. ns.Color("muted", table.concat(notes, "  "))
 end
 
--- "Done" alone, else "<gear word>  <formula word>" with whichever exist.
+-- One word per row: what to do next. Gear first (Done / No item), then the
+-- formula of the character you're on; without Enchanting, the gear state alone.
 local function statusText(r)
-    if r.gear == "done" then return ns.Color("good", L["Done"]) end
-    local parts = {}
-    if r.gear == "upgrade" then table.insert(parts, ns.Color("warn", L["Upgrade"]))
-    elseif r.gear == "empty" then table.insert(parts, ns.Color("bad", L["Empty"]))
-    elseif r.gear == "noitem" then table.insert(parts, ns.Color("muted", L["No item"]))
-    elseif r.gear == "enchanted" then table.insert(parts, ns.Color("text", L["Enchanted"])) end
-    if r.formula == "known" then table.insert(parts, ns.Color("text", L["Known"]))
-    elseif r.formula == "learn" then table.insert(parts, ns.Color("gold", L["Learn now"]))
-    elseif r.formula == "early" then table.insert(parts, ns.Color("muted", L["Too early: %d"]:format(r.skill or 0))) end
-    return table.concat(parts, "  ")
+    local g, fm = r.gear, r.formula
+    if g == "done" then return ns.Color("good", L["Done"]) end
+    if g == "noitem" then return ns.Color("muted", L["No item"]) end
+    if fm == "learn" then return ns.Color("warn", L["Learn it"]) end
+    if fm == "early" then return ns.Color("muted", L["At %d"]:format(r.skill or 0)) end
+    if fm == "known" then
+        if g == "empty" then return ns.Color("gold", L["Enchant now"]) end
+        if g == "upgrade" then return ns.Color("gold", L["Upgrade now"]) end
+        return ns.Color("text", L["Known"])
+    end
+    if g == "empty" then return ns.Color("bad", L["Empty"]) end
+    if g == "upgrade" then return ns.Color("warn", L["Upgrade"]) end
+    return ""
+end
+
+-- Tooltip lines under the enchant: the gear and the formula behind the verdict.
+local GEAR_TIP = { done = { "good", "Done" }, upgrade = { "warn", "Other enchant" },
+                   empty = { "bad", "Empty" }, noitem = { "muted", "No item" } }
+local function addRowLines(r)
+    GameTooltip:AddLine(" ")
+    local gt = r.gear and GEAR_TIP[r.gear]
+    local gear = gt and ns.Color(gt[1], L[gt[2]]) or ns.Color("muted", L["no gear data yet"])
+    GameTooltip:AddLine(ns.Color("muted", L["Gear:"]) .. " " .. gear)
+    local fm
+    if r.formula == "known" then fm = ns.Color("good", L["Known"])
+    elseif r.formula == "learn" then fm = ns.Color("warn", L["Learn now"])
+    elseif r.formula == "early" then fm = ns.Color("muted", L["Too early: %d"]:format(r.skill or 0)) end
+    if fm then GameTooltip:AddLine(ns.Color("muted", L["Formula:"]) .. " " .. fm) end
+    GameTooltip:Show()
 end
 
 -- Hover = enchant tooltip; click = vendor on the map; shift-click = link the recipe.
 local function enchantEnter(self)
-    if self.spell and ns.ShowEnchantTooltip then ns.ShowEnchantTooltip(self, self.spell, self.tipAnchor or "ANCHOR_RIGHT") end
+    if self.spell and ns.ShowEnchantTooltip then
+        ns.ShowEnchantTooltip(self, self.spell, self.tipAnchor or "ANCHOR_RIGHT")
+        if self.row then addRowLines(self.row) end
+    end
 end
 local function hideTip() GameTooltip:Hide() end
 local function enchantClick(self)
@@ -314,6 +337,7 @@ local function drawCharacter(c, key, width)
         b:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -y)
         b:SetWidth(width)
         b.spell = r.spell
+        b.row = r
         b.slot:SetText(L[r.slot])
         b.icon:SetTexture(spellIcon(r.spell))
         b.status:SetText(statusText(r))

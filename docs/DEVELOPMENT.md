@@ -101,11 +101,12 @@ Run through this before each release:
     - *Best enchants* dropdown reads `Name - Class (Spec)` in class colour, you first, alts next
       (*no gear data yet* / *seen Nd ago*), *All classes* last; the arrow icon shows. After `/reload`
       it is back on your character.
-    - Rows, one per slot for the spec: gear word *Done* (green, best enchant on), *Upgrade* (other
-      enchant), *Empty*, *No item*, *Enchanted* (not a known best); plus *Known*, *Learn now*,
-      *Too early: N* for the logged-in Enchanting. An alt without saved gear shows *no gear data yet*
-      and only formula words. A Rogue has no Off Hand row. Hover = tooltip with *Best for*; click pins
-      the source NPC; shift-click links.
+    - Rows, one per slot for the spec, one word each: *Done* (green, best enchant on), *No item*,
+      then by the logged-in Enchanting: *Learn it*, *At N* (too early), *Enchant now* (empty slot)
+      or *Upgrade now* (any other enchant, e.g. a low-level +3 Stamina). Without Enchanting: *Empty*
+      or *Upgrade*. An alt without saved gear shows *Known* / *Learn it* / *At N*. Off-Hand Wisdom
+      reads *Done* with any enchant. A Rogue has no Off Hand row. Hover = tooltip with *Best for*,
+      then *Gear:* and *Formula:* lines; click pins the source NPC; shift-click links.
     - *All classes* grid: class icons across, slots down; known bright, learn-now dimmer,
       too-early dark; your class column highlighted; `+N` where specs disagree; *Most wanted you
       don't know:* icons below (none without Enchanting).

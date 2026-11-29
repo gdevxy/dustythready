@@ -342,22 +342,6 @@ function Endgame.Characters()
     return out
 end
 
--- Every effect ID that some best formula puts on gear (built once: static data).
-local allEffects
-local function effectSet()
-    if allEffects then return allEffects end
-    allEffects = {}
-    for _, f in pairs(ns.BEST_FORMULAS or {}) do
-        local e = f.effect
-        if type(e) == "number" then
-            allEffects[e] = true
-        elseif type(e) == "table" then
-            for _, v in ipairs(e) do allEffects[v] = true end
-        end
-    end
-    return allEffects
-end
-
 local function hasEffect(f, enchant)
     local e = f.effect
     if type(e) == "number" then return e == enchant end
@@ -376,7 +360,9 @@ local function pickLocs(spell, f)
     return slot and slot.locs or nil
 end
 
--- "done" | "upgrade" | "empty" | "noitem" | "enchanted", or nil with no saved gear.
+-- "done" | "upgrade" | "empty" | "noitem", or nil with no saved gear. Any enchant that
+-- isn't the best is an upgrade; a formula without an effect ID (Off-Hand Wisdom)
+-- counts any enchant as done.
 local function gearWord(rec, inv, spell, f)
     if type(rec.gear) ~= "table" then return nil end
     local g = rec.gear[inv]
@@ -393,9 +379,8 @@ local function gearWord(rec, inv, spell, f)
     if not locs[loc] then return "noitem" end
     local enchant = tonumber(g.enchant) or 0
     if enchant == 0 then return "empty" end
-    if hasEffect(f, enchant) then return "done" end
-    if effectSet()[enchant] then return "upgrade" end
-    return "enchanted"
+    if f.effect == nil or hasEffect(f, enchant) then return "done" end
+    return "upgrade"
 end
 
 -- "known" | "learn" | "early" for the logged-in character, nil without Enchanting.

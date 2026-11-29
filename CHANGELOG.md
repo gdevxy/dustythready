@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.1
+
+- **Best enchants**: one clear next step per slot.
+- Fix: any weaker enchant now counts as an upgrade.
+
 ## v1.6.0
 
 - **Best enchants** per character, plus an **All classes** grid: each slot's best enchant and your status.
