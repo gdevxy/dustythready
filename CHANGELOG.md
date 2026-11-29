@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.5
+
+- Fix: swapped-in recipes on **Today** show the crafted item's icon.
+
 ## v1.6.4
 
 - Today: **Swap** to the cheapest orange recipe you know.

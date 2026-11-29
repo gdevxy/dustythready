@@ -298,6 +298,26 @@ function ns.EnchantMats(spell)
     return list
 end
 
+-- The item a recipe makes (nil for enchants on gear). Kept across reloads like the mats.
+local outCache = {}
+function ns.RecipeOutput(spell)
+    if outCache[spell] then return outCache[spell] end
+    local saved = ns.db and ns.db.recipeOut
+    local id
+    local t = C_TradeSkillUI
+    if t and t.GetRecipeSchematic then
+        local ok, sch = pcall(t.GetRecipeSchematic, spell, false)
+        if ok and type(sch) == "table" then id = clean(sch.outputItemID) end
+    end
+    if type(id) == "number" and id > 0 then
+        if saved then saved[spell] = id end
+    else
+        id = saved and type(saved[spell]) == "number" and saved[spell] or nil
+    end
+    if id then outCache[spell] = id end
+    return id
+end
+
 ---------------------------------------------------------------------------
 -- The trade window
 ---------------------------------------------------------------------------

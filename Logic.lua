@@ -466,7 +466,8 @@ local function recipeStep(main, spell, skill, to)
     if to <= skill then return nil end
     local mats = ns.EnchantMats and ns.EnchantMats(spell) or {}
     if #mats == 0 then return nil end
-    return { from = skill, to = to, spell = spell, name = ns.SpellName(spell), count = to - skill, mats = mats }
+    return { from = skill, to = to, spell = spell, name = ns.SpellName(spell), count = to - skill, mats = mats,
+             out = ns.RecipeOutput and ns.RecipeOutput(spell) }
 end
 
 -- Orange right now: RecipeColor also says "orange" below the recipe's skill (red in

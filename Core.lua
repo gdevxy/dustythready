@@ -48,6 +48,7 @@ local DEFAULTS = {
     welcomed = false,
     chars = {},             -- "Name-Realm" -> what that character holds (see "other characters" below)
     recipeMats = {},        -- Enchanting spellID -> { {itemID, n}, ... } read from the game (ns.EnchantMats)
+    recipeOut = {},         -- recipe spellID -> crafted itemID read from the game (ns.RecipeOutput)
 }
 local CHAR_DEFAULTS = {
     learned = {},           -- recipe spellID -> true (learned recipes, cached from the profession window)
