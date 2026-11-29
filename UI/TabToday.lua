@@ -10,6 +10,8 @@ local PROF = {
     enchanting = { label = "Enchanting", key = "enchanting", color = C.violet, icon = 136244, spell = 7411 },
 }
 
+local todayPage -- set when the tab is built (the DT_CELEBRATE handler at the bottom uses it)
+
 local function alertLine(card, text, color)
     card.alert:SetText(text)
     card.alertBg:SetVertexColor(color[1] * 0.3, color[2] * 0.3, color[3] * 0.3, 0.9)
@@ -108,10 +110,6 @@ local function makeProfCard(parent, prof)
         return b
     end
     card.boltMain, card.boltAlt = boltButton("primary"), boltButton("ghost")
-    card.tip = UI.Text(card, 11, C.muted)
-    card.tip:SetPoint("RIGHT", card, "RIGHT", -12, 0)
-    -- Budget to the trainer cap (Auctionator prices only)
-    card.budget = UI.Text(card, 11, C.muted)
     return card
 end
 
@@ -177,12 +175,10 @@ local function choiceNote(ch)
         return L["Turned %s: switch to %s (%s, you know it)."]:format(ns.DiffText(ch.mainColor),
             stepName(pick), ns.DiffText(ch.color or "orange")), C.warn
     elseif ch.reason == "bags" then
-        local cov = ch.cov
-        local have = (cov and cov.key and cov.keyHave > 0) and L["You have %d %s: "]:format(cov.keyHave, ns.ItemName(cov.key)) or ""
-        return have .. L["%s gets you to %d with what you have (the guide says %s)."]:format(stepName(pick), pick.to, stepName(main)), C.good
+        return L["Better today: %s gets you to %d with what you have."]:format(stepName(pick), pick.to), C.good
     elseif ch.reason == "cost" and ch.cov and ch.mainCov then
-        return L["Cheaper today: %s, about %s in missing mats vs %s for %s."]:format(stepName(pick),
-            ns.Money(ch.cov.cost, true), ns.Money(ch.mainCov.cost, true), stepName(main)), C.good
+        return L["Cheaper today: %s (%s in mats, not %s)."]:format(stepName(pick),
+            ns.Money(ch.cov.cost, true), ns.Money(ch.mainCov.cost, true)), C.good
     end
     if ch.grey then
         local nxt = ch.steps and ch.steps[ch.idx + 1]
@@ -200,7 +196,6 @@ local function layoutCard(card, snap)
     card.alertTab = nil
 
     card.note:SetText("")
-    card.budget:SetText("")
     if not p then -- not learned: refresh shows a slim strip instead of this card
         card:Hide()
         return
@@ -212,6 +207,10 @@ local function layoutCard(card, snap)
     card.skill:SetText(("|cffffffff%d|r |cff%s/ %d|r"):format(p.skill, ns.HEX.muted, p.max))
     card.bar:SetValue(p.skill / 300)
     card.bar:SetCap(p.max / 300)
+    if card.bar.SetGain then
+        local gain = (ns.Session.Gains() or {})[prof] or 0
+        card.bar:SetGain(gain > 0 and (p.skill - gain) / 300 or nil)
+    end
 
     -- Alerts, most urgent first
     local train = ns.TrainingNeed(prof, snap)
@@ -270,7 +269,7 @@ local function layoutCard(card, snap)
         card.recipeName:SetPoint("TOPLEFT", 12, -y)
         card.chips:Release()
         card.craft:Hide()
-        card.tip:SetText("")
+        card.boltMain:Hide() card.boltAlt:Hide()
         card:SetHeight(y + 40)
         return
     end
@@ -283,6 +282,7 @@ local function layoutCard(card, snap)
     ns.SetupRecipeIcon(card.recipe, prof, pick)
     local colorLine = ns.RecipeColorLine(choice.color)
     if colorLine then card.recipe.extra = colorLine .. "\n" .. card.recipe.extra end
+    local more = {} -- what used to sit on the card: shown in the icon tooltip instead
     card.recipeName:ClearAllPoints()
     card.recipeName:SetPoint("TOPLEFT", card.recipe, "TOPRIGHT", 8, -1)
     card.recipeName:SetPoint("RIGHT", card, "RIGHT", -12, 0)
@@ -292,7 +292,7 @@ local function layoutCard(card, snap)
     local sub = L["skill %d » %d"]:format(math.max(pick.from, p.skill), pick.to)
     local de = prof == "tailoring" and ns.StepDE(pick)
     if de then
-        sub = sub .. "  ·  " .. ns.Color("violet", L["disenchants » ~%d %s"]:format(math.floor(de.perCraft * crafts + 0.5), ns.ItemName(de.reagent)))
+        table.insert(more, ns.Color("violet", L["disenchants » ~%d %s"]:format(math.floor(de.perCraft * crafts + 0.5), ns.ItemName(de.reagent))))
     end
     -- What the last crafts of this recipe really gave, so the "about N" can be checked.
     local ran, gain = ns.Session.Run(prof, pick.spell)
@@ -304,7 +304,7 @@ local function layoutCard(card, snap)
     card.recipeSub:SetText(sub)
     card.recipeName:SetWidth(width - 38)
     card.recipeSub:SetWidth(width - 38)
-    y = y + math.max(34, card.recipeName:GetStringHeight() + 3 + card.recipeSub:GetStringHeight() + 6)
+    y = y + math.max(32, card.recipeName:GetStringHeight() + 3 + card.recipeSub:GetStringHeight() + 4)
 
     card.note:ClearAllPoints()
     card.note:SetPoint("TOPLEFT", 12, -y)
@@ -345,22 +345,12 @@ local function layoutCard(card, snap)
     card.craft:Show()
     y = y + card.craft:GetHeight() + 8
 
-    card.tip:ClearAllPoints()
-    card.tip:SetPoint("TOPLEFT", 12, -y)
-    card.tip:SetWidth(width)
-    card.tip:SetText(pick.tip and ("|cff" .. ns.HEX.gold .. L["Tip:"] .. "|r " .. L[pick.tip]) or "")
-    if pick.tip then y = y + card.tip:GetStringHeight() + 6 end
-
+    if pick.tip then table.insert(more, "|cff" .. ns.HEX.gold .. L["Tip:"] .. "|r " .. L[pick.tip]) end
     -- "Reaching 225: about 14g at today's prices. Short 5g, mostly Silk Cloth."
     local budget = ns.BudgetText(ns.CapBudget(prof, snap), true)
-    card.budget:ClearAllPoints()
-    card.budget:SetPoint("TOPLEFT", 12, -y)
-    card.budget:SetWidth(width)
-    if budget then
-        card.budget:SetText(budget)
-        y = y + card.budget:GetStringHeight() + 6
-    end
-    card:SetHeight(math.max(y + 8, 150))
+    if budget then table.insert(more, budget) end
+    if #more > 0 then card.recipe.extra = card.recipe.extra .. "\n\n" .. table.concat(more, "\n") end
+    card:SetHeight(y + 4)
 end
 
 ---------------------------------------------------------------------------
@@ -376,7 +366,7 @@ local function synergyLines(snap)
     end
     -- (With only one profession, the "not learned" strip above says why the other matters.)
 
-    -- Tailoring » Enchanting
+    -- Tailoring » Enchanting, as an icon row: [cloth] » ~N [item] Name » ~M [dust] Name » Enchanting A-B
     if t then
         -- Same pick and crafts as the Tailoring card above, so the numbers match.
         local choice = ns.ChooseStep("tailoring", t.skill)
@@ -395,13 +385,10 @@ local function synergyLines(snap)
             for _, u in ipairs(ns.EnchantStepsUsing(de.reagent)) do
                 if not e or u.step.to > e.skill then nextUse = u.step break end
             end
-            local when = ""
-            if nextUse then
-                when = " " .. L["» Enchanting eats it at %d-%d (%s)"]:format(nextUse.from, nextUse.to, ns.SpellName(nextUse.spell, nextUse.name))
-            end
             -- Enchanting already has all of it? Then say what the Disenchant tab says
             -- (vendor / sell / disenchant for gold), not "Enchanting eats it".
             local need, have = 0, 0
+            local verdictLine
             if e then
                 need = ns.RemainingNeed("enchanting", e.skill, de.reagent)
                 have = ns.Count(de.reagent)
@@ -414,32 +401,34 @@ local function synergyLines(snap)
                             or (v.best == "ah" and ns.Color("gold", L["sell them on the AH"]))
                             or L["scan the AH to decide"]
                         if need > 0 then
-                            when = " " .. L["» Enchanting already has the %s it needs (you have %d): %s"]
-                                :format(ns.ItemName(de.reagent), have, verdict)
+                            verdictLine = L["Enchanting has enough: %s"]:format(verdict)
                         else
-                            when = " " .. L["» your Enchanting doesn't use %s any more: %s"]
-                                :format(ns.ItemName(de.reagent), verdict)
+                            verdictLine = L["Enchanting doesn't use it any more: %s"]:format(verdict)
                         end
+                        nextUse = nil -- not "eaten": the row ends at the dust
                     end
+                end
+                if not verdictLine and need > have and nextUse and e.skill < nextUse.from then
+                    verdictLine = ns.Color("gold", L["Bank it: you'll need %d %s later."]:format(need, ns.ItemName(de.reagent)))
                 end
             end
             local crafts = (feeder == step) and (choice.crafts or ns.RemainingCrafts(feeder, t.skill)) or feeder.count
-            local about = (feeder == step and choice.about) and (L["about"] .. " ") or ""
-            local count = ns.Color("gold", about .. crafts)
-            local gets = ns.Color("violet", math.floor(de.perCraft * crafts + 0.5) .. " " .. ns.ItemName(de.reagent))
-            if feeder == step then
-                table.insert(lines, L["Your next %s %s disenchant into ~%s%s."]:format(
-                    count, ns.ItemText(feeder.out), gets, when))
-            else
-                table.insert(lines, L["From Tailoring %d, %s %s disenchant into ~%s%s."]:format(
-                    feeder.from, count, ns.ItemText(feeder.out), gets, when))
+            local about = (feeder == step and choice.about) and "~" or ""
+            local arrow = " " .. ns.Color("muted", "»") .. " "
+            local cloth = feeder.mats and feeder.mats[1] and feeder.mats[1][1]
+            local row = ""
+            if feeder ~= step then row = ns.Color("muted", L["At Tailoring %d:"]:format(feeder.from)) .. " " end
+            if cloth then row = row .. ns.IconString(ns.ItemIcon(cloth), 16) .. arrow end
+            row = row .. ns.Color("gold", about .. crafts) .. " " .. ns.IconString(ns.ItemIcon(feeder.out), 16)
+                .. " " .. ns.ItemText(feeder.out)
+            row = row .. arrow .. ns.Color("violet", "~" .. math.floor(de.perCraft * crafts + 0.5)) .. " "
+                .. ns.IconString(ns.ItemIcon(de.reagent), 16) .. " " .. ns.ItemName(de.reagent)
+            if nextUse then
+                row = row .. arrow .. ns.Color("violet", L["Enchanting"]) .. " " .. nextUse.from .. "-" .. nextUse.to
             end
-            if e then
-                if need > have and nextUse and e.skill < nextUse.from then
-                    table.insert(lines, L["Bank it! You'll need %d %s later (you have %d). Don't sell it now."]
-                        :format(need, ns.ItemName(de.reagent), have))
-                end
-            end
+            table.insert(lines, row)
+            lines.plain = verdictLine and 2 or 1
+            if verdictLine then table.insert(lines, verdictLine) end
         end
     end
 
@@ -482,8 +471,9 @@ local function synergyLines(snap)
                         break
                     end
                 end
-                table.insert(lines, L["Enchanting is short %s %s. Get it: %s."]
-                    :format(ns.Color("warn", short), ns.ItemText(key), table.concat(from, L[", or "])))
+                table.insert(lines, L["Enchanting is short %s %s: %s."]
+                    :format(ns.Color("warn", short), ns.IconString(ns.ItemIcon(key), 14) .. " " .. ns.ItemText(key),
+                        table.concat(from, L[", or "])))
             end
         end
     end
@@ -501,6 +491,10 @@ local function build(page)
     local c = scroll.child
 
     page.cards = { tailoring = makeProfCard(c, "tailoring"), enchanting = makeProfCard(c, "enchanting") }
+    for _, card in pairs(page.cards) do
+        if card.bar.SetTicks then card.bar:SetTicks({ 0.25, 0.5, 0.75 }) end
+    end
+    todayPage = page
     page.missing = { tailoring = makeMissingStrip(c, "tailoring"), enchanting = makeMissingStrip(c, "enchanting") }
 
     local syn = UI.Panel(c, { 0.14, 0.10, 0.22 }, C.violet)
@@ -573,7 +567,8 @@ local function refresh(page, snap)
     syn:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -(top + 10))
     syn:SetWidth(w)
     local lines = synergyLines(snap)
-    for i, l in ipairs(lines) do lines[i] = ns.Color("violet", "-") .. " " .. l end
+    -- The icon row and its verdict stand on their own, other lines are bullets.
+    for i = (lines.plain or 0) + 1, #lines do lines[i] = ns.Color("violet", "-") .. " " .. lines[i] end
     syn.body:SetWidth(w - 24)
     syn.body:SetText(table.concat(lines, "\n"))
     local sh = 38 + syn.body:GetStringHeight() + 8
@@ -619,5 +614,12 @@ local function refresh(page, snap)
 
     page.scroll:SetContentHeight(top + 10 + sh + 10 + 48 + 4)
 end
+
+-- A step / cap / rank was just reached: a short glow on that profession's bar.
+-- (ns:Fire passes the arguments straight through, no event name first.)
+ns:On("DT_CELEBRATE", function(prof)
+    local card = todayPage and todayPage.cards and todayPage.cards[prof]
+    if card and card.bar and card.bar.Flash and card:IsVisible() then card.bar:Flash() end
+end)
 
 ns.RegisterTab("today", { label = "Today", icon = 134939, build = build, refresh = refresh })
