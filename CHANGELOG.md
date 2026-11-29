@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.5.0
+
+- Skill-ups celebrated: banner, sound and a glowing skill bar.
+- Skill bar shows rank marks and this session's progress.
+- **Compact** view: just your next crafts, remembered.
+- Simpler Today cards; extra details in the recipe tooltip.
+- Thread & Dust shown as icons with one clear verdict.
+- **Craft** button counts your crafts as they go.
+- Calmer footer; Disenchant badge coloured by what's waiting.
+
 ## v1.4.0
 
 - **Trainer panel**: learn your path's rank and recipes in one click.

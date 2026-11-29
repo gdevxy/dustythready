@@ -55,6 +55,8 @@ Also:
 - **Enchanting for others**: open a trade and a panel lists the enchants you can put on the customer's
   item, the mats they should bring, a fair tip, and a *Post my menu* button.
 - **Alts and mailbox**: material chips show what your other characters and your mailbox hold.
+- **Compact** view (header button): a slim window with just your next crafts and their **Craft** buttons.
+- **Skill-ups are celebrated**: a short banner and sound when a step, rank or trainer cap is reached.
 - **Session line** in the footer, **cloth farm hints** in chat when you enter a good zone.
 - **English, German, French** (follows your client; machine-assisted translations).
 - **Minimap button** (drag to move; right-click opens *Disenchant*) and the **addon compartment** entry.
