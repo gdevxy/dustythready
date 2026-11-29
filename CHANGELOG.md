@@ -4,8 +4,7 @@
 
 - **Best enchants** card on Endgame: the top enchant for every slot.
 - Formulas above your skill folded into one 'Later' line.
-- Trade panel puts the customer's best enchants for their class first.
-- Trade panel names the best enchants you still need to learn.
+- Trade panel: the customer's best enchants first, and the ones you still lack.
 
 ## v1.5.2
 

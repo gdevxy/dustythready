@@ -97,7 +97,7 @@ Run through this before each release:
 12. **Endgame tab** only at skill 250+; Mooncloth cooldown and alert on a tailor who knows it.
     Footer shows *This session: +N Tailoring...* after a skill-up or a disenchant. Entering a cloth
     zone for your level prints one hint (Settings checkbox turns it off).
-    **Endgame, Best enchants card** (Enchanting 250+): no blank names or Lua errors; one row per slot with
+    **Endgame, Best enchants card** (Enchanting 250+): no blank names or Lua errors; one row per formula with
     where to get it; at skill 300 no *Later* line, below 300 *Later: N more formulas, next at skill X*
     counts formulas above your skill; an *unsure* source (e.g. Timbermaw) shows no reputation text;
     an alt without Enchanting or under 250 sees no card. Worth confirming from the data: Merchant's

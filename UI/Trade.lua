@@ -159,7 +159,7 @@ local function fillRow(r, e, q, profOpen, combat)
     r.chips:SetHeight(math.max(1, chipsH))
 
     local lines = {}
-    if e.bestTag then table.insert(lines, e.bestTag) end
+    if e.bestTag then table.insert(lines, ns.Color("gold", e.bestTag)) end
     if #q.mats == 0 then
         table.insert(lines, L["Mats: see the recipe in your Enchanting window."])
     end
@@ -247,7 +247,7 @@ local function applyBest(list, classFile, equipLoc)
     end
 
     local line
-    if #unknown > 0 then
+    if #unknown > 0 and ns.ServiceScanned() then
         local prof = ns.ProfessionSkill("ENCHANTING")
         local mine = prof and prof.skill or 0
         local parts = {}
