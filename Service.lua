@@ -23,7 +23,7 @@ local function say(msg)
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         UIErrorsFrame:AddMessage(msg, 1, 0.82, 0.35)
     else
-        print(ns.Color("violet", "DustyThready:") .. " " .. msg)
+        ns.Say(msg)
     end
 end
 

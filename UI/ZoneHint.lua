@@ -98,7 +98,7 @@ local function check()
     if hi and t.skill >= hi then return end   -- my Tailoring is past this cloth already
     shown[zone] = true
     local skillText = lo and (" " .. L["(Tailoring %d+)"]:format(lo)) or ""
-    print(ns.Color("violet", "DustyThready:") .. " " .. L["%s here drop %s%s."]:format(L[bestSpot[2]],
+    ns.Say(L["%s here drop %s%s."]:format(L[bestSpot[2]],
         ns.Color("gold", ns.ItemName(best.cloth)), skillText))
 end
 

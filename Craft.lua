@@ -348,9 +348,11 @@ local function say(msg)
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         UIErrorsFrame:AddMessage(msg, 1, 0.82, 0.35)
     else
-        print(ns.Color("violet", "DustyThready:") .. " " .. msg)
+        ns.Say(msg)
     end
 end
+
+local progress -- { spell, done, total, t } while a multi-craft runs
 
 local function applyToTarget(c)
     if not (SpellIsTargeting and SpellIsTargeting()) then return end
@@ -384,10 +386,48 @@ function ns.DoCraft(prof, step, st, one)
 
     local n = one and 1 or st.n
     local ok, err = pcall(t.CraftRecipe, step.spell, n)
-    if not ok then say(L["Couldn't craft: %s"]:format(tostring(err))) end
+    if not ok then
+        progress = nil
+        say(L["Couldn't craft: %s"]:format(tostring(err)))
+    elseif n and n > 1 then
+        progress = { spell = step.spell, done = 0, total = n, t = GetTime() }
+    else
+        progress = nil
+    end
+end
+
+-- Progress of a running multi-craft: { spell, done, total } or nil. Counted from
+-- the game's own cast events; a stalled one (nothing for a minute) is dropped.
+function ns.CraftProgress()
+    if progress and GetTime() - progress.t > 60 then progress = nil end
+    return progress
+end
+
+local function clearProgress()
+    if progress then
+        progress = nil
+        ns:RequestRefresh()
+    end
+end
+
+ns:On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
+    if unit ~= "player" or not progress or spellID ~= progress.spell then return end
+    progress.done = progress.done + 1
+    progress.t = GetTime()
+    if progress.done >= progress.total then progress = nil end
+    ns:RequestRefresh()
+end)
+
+for _, ev in ipairs({ "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED" }) do
+    ns:On(ev, function(unit, _, spellID)
+        if unit == "player" and progress and spellID == progress.spell then clearProgress() end
+    end)
 end
 
 -- Keep the buttons honest when the profession window or combat state changes.
+for _, ev in ipairs({ "TRADE_SKILL_CLOSE", "PLAYER_REGEN_DISABLED" }) do
+    ns:On(ev, clearProgress)
+end
 for _, ev in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
                       "PLAYER_EQUIPMENT_CHANGED" }) do
     ns:On(ev, function() ns:RequestRefresh() end)
