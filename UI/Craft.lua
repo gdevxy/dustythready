@@ -141,6 +141,12 @@ function UI.CraftControl(parent, wide)
         self.prof, self.step = prof, step
         local st = ns.CraftState(prof, step, crafts, snap)
         self.state = st
+        local prog = ns.CraftProgress and ns.CraftProgress()
+        if prog and prog.spell == step.spell then
+            st.label = L["Crafting %d/%d"]:format(prog.done, prog.total)
+            st.tip = nil
+            st.enabled = false
+        end
         self.btn:SetLabel(st.label)
         self.btn.tip = st.tip
         self:SetEnabledLook(st.enabled)

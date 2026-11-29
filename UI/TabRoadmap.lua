@@ -219,7 +219,7 @@ end
 local function sendToAuctionator(prof, totals, order, produced)
     local A = _G.Auctionator
     if not (A and A.API and A.API.v1 and A.API.v1.CreateShoppingList) then
-        print(ns.Color("violet", "DustyThready:") .. " " .. L["Auctionator isn't loaded."])
+        ns.Say(L["Auctionator isn't loaded."])
         return
     end
     local terms = {}
@@ -239,9 +239,9 @@ local function sendToAuctionator(prof, totals, order, produced)
     local listName = "DustyThready " .. L[prof == "tailoring" and "Tailoring" or "Enchanting"]
     local ok, err = pcall(A.API.v1.CreateShoppingList, ns.name, listName, terms)
     if ok then
-        print(ns.Color("violet", "DustyThready:") .. " " .. L["Shopping list %s created in Auctionator (%d items). Open the AH » Shopping tab."]:format(ns.Color("gold", listName), #terms))
+        ns.Say(L["Shopping list %s created in Auctionator (%d items). Open the AH » Shopping tab."]:format(ns.Color("gold", listName), #terms))
     else
-        print(ns.Color("violet", "DustyThready:") .. " " .. L["couldn't create the list: %s"]:format(tostring(err)))
+        ns.Say(L["couldn't create the list: %s"]:format(tostring(err)))
     end
 end
 

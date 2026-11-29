@@ -135,7 +135,6 @@ end
 -- Alerts: one line at login if Mooncloth is ready, one when it comes off
 -- cooldown during the session.
 ---------------------------------------------------------------------------
-local PREFIX = function() return ns.Color("violet", "DustyThready:") .. " " end
 local wasWaiting = false
 
 local function myLeft()
@@ -156,10 +155,10 @@ local function loginAlert()
         if not e.me and e.left <= 0 then table.insert(others, e.name) end
     end
     local felcloth = ns.Count(ns.MOONCLOTH.felcloth)
-    local line = PREFIX() .. ns.Color("good", L["Mooncloth is ready"]) .. " " ..
+    local line = ns.Color("good", L["Mooncloth is ready"]) .. " " ..
         (felcloth >= 2 and L["(you have %d Felcloth)"]:format(felcloth) or L["(you need 2 Felcloth)"])
     if #others > 0 then line = line .. ". " .. L["Also ready on: %s"]:format(table.concat(others, ", ")) end
-    print(line .. ".")
+    ns.Say(line .. ".")
 end
 
 local function tick()
@@ -169,7 +168,7 @@ local function tick()
         wasWaiting = true
     elseif wasWaiting then
         wasWaiting = false
-        print(PREFIX() .. ns.Color("good", L["Mooncloth is off cooldown."]) .. " " .. L["2 Felcloth make 1 Mooncloth."])
+        ns.Say(ns.Color("good", L["Mooncloth is off cooldown."]) .. " " .. L["2 Felcloth make 1 Mooncloth."])
         ns:RequestRefresh()
     end
 end

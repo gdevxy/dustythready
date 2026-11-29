@@ -258,7 +258,7 @@ nextBtn:SetScript("PostClick", function(self)
     local now = GetTime()
     if now - lastMessage < 1 then return end -- the key fires twice (down + up)
     lastMessage = now
-    print(ns.IconString(ns.ICON, 14) .. " " .. ns.Color("violet", "DustyThready: ") .. msg)
+    ns.Say(msg)
 end)
 
 -- Clearing the macro is still allowed in this handler; in combat the key does nothing.
@@ -285,7 +285,7 @@ end
 local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true,
                         LALT = true, RALT = true, LMETA = true, RMETA = true }
 
-local function say(msg) print(ns.Color("violet", "DustyThready:") .. " " .. msg) end
+local function say(msg) ns.Say(msg) end
 
 local function stopCapture(b)
     if not b.capturing then return end

@@ -627,6 +627,11 @@ function ns.IconString(icon, size)
     return ("|T%s:%d:%d:0:0:64:64:5:59:5:59|t"):format(tostring(icon), size, size)
 end
 
+-- The one chat prefix: icon + violet "DustyThready:" + message.
+function ns.Say(msg)
+    print(ns.IconString(ns.ICON, 14) .. " " .. ns.Color("violet", "DustyThready:") .. " " .. tostring(msg))
+end
+
 ---------------------------------------------------------------------------
 -- Money
 ---------------------------------------------------------------------------
@@ -904,13 +909,13 @@ SlashCmdList.DUSTYTHREADY = function(msg)
             local have = { "enUS" }
             for c in pairs(ns.LOCALES) do table.insert(have, c) end
             table.sort(have)
-            print(ns.Color("violet", "DustyThready:") .. " /dusty locale " .. table.concat(have, " | ") .. " | auto  (" ..
+            ns.Say("/dusty locale " .. table.concat(have, " | ") .. " | auto  (" ..
                 L["now: %s"]:format(ns.Locale()) .. ")")
             return
         end
         ns.db.locale = (code ~= "auto") and code or nil
         local used = ns.SetLocale(ns.db.locale)
-        print(ns.Color("violet", "DustyThready:") .. " " .. L["Language: %s. Type /reload to update every text."]:format(used))
+        ns.Say(L["Language: %s. Type /reload to update every text."]:format(used))
         ns:RequestRefresh()
         return
     elseif msg == "reset" then

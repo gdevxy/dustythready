@@ -210,9 +210,9 @@ function ns.ShowNpcOnMap(name, why)
             end)
         end
         update()
-        print(ns.Color("violet", "DustyThready:") .. " " .. L["%s is marked on your map."]:format(place))
+        ns.Say(L["%s is marked on your map."]:format(place))
     else
-        print(ns.Color("violet", "DustyThready:") .. " " .. L["%s is marked: open your map after combat."]:format(place))
+        ns.Say(L["%s is marked: open your map after combat."]:format(place))
     end
     return true
 end
