@@ -47,6 +47,7 @@ local DEFAULTS = {
     ignoredDE = {},         -- itemID -> true: never suggest disenchanting it
     welcomed = false,
     chars = {},             -- "Name-Realm" -> what that character holds (see "other characters" below)
+    recipeMats = {},        -- Enchanting spellID -> { {itemID, n}, ... } read from the game (ns.EnchantMats)
 }
 local CHAR_DEFAULTS = {
     learned = {},           -- recipe spellID -> true (learned recipes, cached from the profession window)
@@ -826,6 +827,10 @@ local function cacheLearned()
                 ns.char.learned[id] = true
                 changed = true
             end
+        elseif ok2 and type(info) == "table" and info.learned == false and ns.char.learned[id] then
+            -- The game says you don't know it: drop a stale entry.
+            ns.char.learned[id] = nil
+            changed = true
         end
     end
     -- Remember which profession's list we've read, so its unlearned recipes
@@ -858,6 +863,11 @@ ns:On("ADDON_LOADED", function(name)
     -- Character records before v1.2.2 were never saved right (empty realm, empty
     -- bags at logout, surname as realm): start over, each character refills on login.
     if (ns.db.charsVersion or 0) < 4 then ns.db.chars = {} ns.db.charsVersion = 4 end
+    -- v1.6.3: the learned-recipe cache held recipes the character doesn't know (it only
+    -- ever grew). Start over: it refills when a profession window opens.
+    if (ns.char.learnedVersion or 0) < 2 then
+        ns.char.learned, ns.char.scanned, ns.char.learnedVersion = {}, {}, 2
+    end
     -- "/dusty locale deDE": a language other than the client's (nil = the client's).
     if type(ns.db.locale) == "string" then ns.SetLocale(ns.db.locale) end
     ns:Fire("DT_READY")
@@ -883,7 +893,8 @@ for _, ev in ipairs({ "SKILL_LINES_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL
 end
 ns:On("TRADE_SKILL_SHOW", function() C_Timer.After(0.5, cacheLearned) end)
 ns:On("TRADE_SKILL_LIST_UPDATE", function() cacheLearned() end)
-ns:On("NEW_RECIPE_LEARNED", function(id) if ns.char and id then ns.char.learned[id] = true end ns:RequestRefresh() end)
+-- No caching here: IsPlayerSpell already knows a new recipe, and the window scan saves it.
+ns:On("NEW_RECIPE_LEARNED", function() ns:RequestRefresh() end)
 
 -- Item data arriving: refresh at most a couple of times per second.
 ns:On("GET_ITEM_INFO_RECEIVED", function(_, ok) if ok then ns:RequestRefresh() end end)
@@ -919,6 +930,32 @@ SlashCmdList.DUSTYTHREADY = function(msg)
         local used = ns.SetLocale(ns.db.locale)
         ns.Say(L["Language: %s. Type /reload to update every text."]:format(used))
         ns:RequestRefresh()
+        return
+    elseif msg == "orange" then
+        -- Every orange recipe you know and its mats cost to the guide step's end.
+        for _, prof in ipairs({ "tailoring", "enchanting" }) do
+            local p = ns.ProfessionSkill(prof:upper())
+            local list = p and ns.KnownOranges(prof, p.skill) or {}
+            local pname = L[prof == "tailoring" and "Tailoring" or "Enchanting"]
+            if p and #list == 0 then
+                ns.Say(L["%s: no orange recipe you know right now."]:format(pname))
+            elseif p then
+                ns.Say(L["%s: orange recipes you know, cheapest per skill point first:"]:format(pname))
+                for _, e in ipairs(list) do
+                    local txt
+                    if e.noMats then
+                        txt = L["no reagent list yet (open that profession window once)"]
+                    elseif e.perPoint then
+                        local c = e.cov.cost
+                        txt = (c > 0 and L["%s to %d"]:format(ns.Money(c, true), e.step.to) or L["in your bags to %d"]:format(e.step.to))
+                            .. "  (" .. L["%s per point"]:format(ns.Money(e.perPoint, true)) .. ")"
+                    else
+                        txt = L["no AH price for %s"]:format(e.noPrice and ns.ItemName(e.noPrice) or "?")
+                    end
+                    print("   " .. ns.DiffText("orange", ns.SpellName(e.spell)) .. ": " .. txt)
+                end
+            end
+        end
         return
     elseif msg == "reset" then
         ns.db.window = nil

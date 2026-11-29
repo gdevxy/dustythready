@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.3
+
+- Today: **Swap** to the cheapest orange recipe you know.
+- `/dusty orange` lists them all with their cost.
+- Fix: recipes you don't know no longer show as known.
+
 ## v1.6.2
 
 - **Best enchants**: click **Enchant now** to enchant your gear.

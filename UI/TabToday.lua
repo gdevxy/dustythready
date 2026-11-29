@@ -112,6 +112,12 @@ local function makeProfCard(parent, prof)
         self.text:SetAlpha(0.8)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(L["Craft this one instead."], 1, 1, 1, true)
+        if self.cheap then
+            GameTooltip:AddLine(L["The cheapest orange recipe you know, per skill point: mats in your bags are free, the rest at AH prices."],
+                C.muted[1], C.muted[2], C.muted[3], true)
+            if self.compare then GameTooltip:AddLine(self.compare, 1, 1, 1, true) end
+            GameTooltip:AddLine(L["Type /dusty orange to see them all."], C.muted[1], C.muted[2], C.muted[3], true)
+        end
         GameTooltip:AddLine(L["Today remembers your choice."], C.muted[1], C.muted[2], C.muted[3], true)
         GameTooltip:Show()
     end)
@@ -206,6 +212,12 @@ local function choiceNote(ch)
     elseif ch.reason == "cost" and ch.cov and ch.mainCov then
         return L["Cheaper today: %s (%s in mats, not %s)."]:format(stepName(pick),
             ns.Money(ch.cov.cost, true), ns.Money(ch.mainCov.cost, true)), C.good
+    elseif ch.cheap and ch.cheap.step == pick and ch.cheap.cov then
+        local c = ch.cheap.cov.cost or 0
+        if c > 0 then
+            return L["Cheapest orange you know: %s in mats to %d."]:format(ns.Money(c, true), pick.to), C.good
+        end
+        return L["Cheapest orange you know: your bags cover it to %d."]:format(pick.to), C.good
     end
     if ch.grey then
         local nxt = ch.steps and ch.steps[ch.idx + 1]
@@ -349,8 +361,22 @@ local function layoutCard(card, snap)
     if other then
         card.swap:ClearAllPoints()
         card.swap:SetPoint("TOPLEFT", 12, -y)
+        -- The cheapest orange you know: what its missing mats cost to where it ends.
+        local cost = ""
+        if choice.cheap and choice.cheap.step == other and choice.cheap.cov then
+            local c = choice.cheap.cov.cost or 0
+            cost = "  " .. ns.Color("muted", (c > 0 and L["%s to %d"]:format(ns.Money(c, true), other.to)
+                or L["in your bags to %d"]:format(other.to)))
+        end
+        card.swap.cheap = cost ~= ""
+        card.swap.compare = nil
+        if card.swap.cheap and choice.cheap.mainCost then
+            local mc = choice.cheap.mainCost
+            card.swap.compare = L["%s now: %s to %d."]:format(stepName(pick),
+                mc > 0 and ns.Money(mc, true) or L["your bags"], pick.to)
+        end
         card.swap.text:SetText(L["Or:"] .. " " .. ns.RecipeText(other, ns.RecipeColor(other.spell, p.skill))
-            .. "  " .. ns.Color("gold", L["Swap"]))
+            .. cost .. "  " .. ns.Color("gold", L["Swap"]))
         card.swap:SetWidth(math.min(width, card.swap.text:GetStringWidth() + 4))
         card.swap.text:SetWidth(card.swap:GetWidth())
         card.swap:Show()

@@ -35,6 +35,8 @@ for debugging (`/dump DustyThready.Snapshot()`).
     EnchantSlots.lua    ns.ENCHANT_SLOT: enchant spell ID -> slot key ("Bracer", "2H Weapon"...)
     RecipeSkill.lua     ns.RECIPE_SKILL: recipe spell -> { orange, yellow, green, grey } (Forever values;
                         the client reports no recipe colours). Used by ns.RecipeColor.
+                        ns.ENCHANT_SKILL: every classic Enchanting recipe, generated from
+                        AtlasLootContinued (fills RECIPE_SKILL gaps; the pool for "cheapest orange")
     Endgame.lua         ns.MOONCLOTH (spell, cooldown, vendor), ns.ENDGAME_CRAFTS (same shape as
                         GOLD_CRAFTS), ns.ENDGAME_PATTERNS (famous patterns / formulas + sources)
   Logic.lua             pure-ish functions over data + game state (see below)
@@ -122,7 +124,7 @@ A **step** (in `ns.TAILORING` / `ns.ENCHANTING`):
 | `ns.RecipeColor(spell, skill)` | `"orange"/"yellow"/"green"/"grey"` or nil, from `Data/RecipeSkill.lua` only (the Forever client reports no recipe difficulty) |
 | `ns.PathProfession(spell)` | `"tailoring"` / `"enchanting"` when a recipe is on a path (alternatives included), else nil |
 | `ns.EstimateCrafts(prof, step, skill)` | crafts left, counted point by point through the static colours (yellow ~1.6 and green ~4 crafts per point): `n, about, color` |
-| `ns.ChooseStep(prof, skill)` | what to craft now: the guide's step or an alternative you know that is better (`reason` = `"learned"`, `"color"`, `"bags"`, `"cost"`, `"picked"`), with `crafts`, `about`, `color`, `grey`, and `other` (the second good recipe Today offers to **Swap** to; the player's swap is kept in `ns.char.pick[prof]`) |
+| `ns.ChooseStep(prof, skill)` | what to craft now: the guide's step or an alternative you know that is better (`reason` = `"learned"`, `"color"`, `"bags"`, `"cost"`, `"picked"`), with `crafts`, `about`, `color`, `grey`, and `other` (the second good recipe Today offers to **Swap** to; the player's swap is kept in `ns.char.pick[prof]`). Enchanting with no other on offer: `other` is the cheapest other orange recipe you know, per skill point (`/dusty orange` lists them all via `ns.KnownOranges`; `cheap` = `{ step, perPoint, cov }`; a recipe outside the guide becomes a step from your skill with the game's reagents) |
 | `ns.CapNeeds(prof, snap)` | everything the remaining steps up to the trainer cap use: `totals[id], order, cap, produced[id]` (what your own steps make, e.g. bolts) |
 | `ns.CapBudget(prof, snap)` | nil without Auctionator, else `{ cap, cost, unknown, top, money, short, done }` for the missing AH mats; `ns.BudgetText(b, compact)` words it |
 | `ns.CountAlts(id)` (Core) | total and list of what your other characters (same realm(s) and faction) hold: own cache in `DustyThreadyDB.chars`, Syndicator wins when installed |

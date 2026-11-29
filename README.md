@@ -81,6 +81,7 @@ Optional: install **Auctionator** for AH prices, profit estimates and shopping l
 | `/dusty de` | Open the Disenchant tab (`gold`, `road`, `where` work too) |
 | `/dusty minimap` | Show / hide the minimap button |
 | `/dusty reset` | Re-center the window |
+| `/dusty orange` | List the orange recipes you know, cheapest first |
 | `/dusty forget <name>` | Forget a deleted character's materials |
 | `/dusty locale deDE` | Force a language (`frFR`, `enUS`, `auto`) |
 

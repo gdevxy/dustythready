@@ -443,11 +443,92 @@ local function coverage(s, crafts)
 end
 ns.StepCoverage = coverage
 
+-- AH copper per skill point for the rest of a step (mats in your bags are free),
+-- or nil when a price is unknown. Also returns the coverage.
+local function costPerPoint(prof, s, skill)
+    local points = s.to - max(skill, s.from)
+    if points <= 0 then return nil end
+    local cov = coverage(s, (ns.EstimateCrafts(prof, s, skill)))
+    if not cov.cost then return nil end
+    return cov.cost / points, cov
+end
+
+-- Any recipe as a step: the guide's alternative when it is one, else
+-- a step of its own from your skill to `to` (or where the recipe turns grey),
+-- with the game's reagents. nil without colours or reagents.
+local function recipeStep(main, spell, skill, to)
+    for _, a in ipairs(main.alts or {}) do
+        if a.spell == spell and a.to > skill then return a end
+    end
+    local t = ns.RECIPE_SKILL and ns.RECIPE_SKILL[spell]
+    if not t then return nil end
+    to = min(to, t[4])
+    if to <= skill then return nil end
+    local mats = ns.EnchantMats and ns.EnchantMats(spell) or {}
+    if #mats == 0 then return nil end
+    return { from = skill, to = to, spell = spell, name = ns.SpellName(spell), count = to - skill, mats = mats }
+end
+
+-- Orange right now: RecipeColor also says "orange" below the recipe's skill (red in
+-- the game, no skill-ups), so check its first orange point too (0 = unknown).
+local function orangeNow(spell, skill)
+    local t = ns.RECIPE_SKILL and ns.RECIPE_SKILL[spell]
+    return t and (t[1] == 0 or skill >= t[1]) and ns.RecipeColor(spell, skill) == "orange" or false
+end
+
+-- Every orange recipe you know in a profession, cheapest per skill point first (unpriced last):
+-- { spell, step, perPoint, cov, noPrice = item ID without an AH price, noMats = true }.
+-- `main` = the guide's step for your skill; `to` = where to price up to.
+local function knownOranges(prof, main, skill, to)
+    local list = {}
+    local pool = (prof == "enchanting" and ns.ENCHANT_SKILL) or (prof == "tailoring" and ns.TAILOR_SKILL)
+    if not pool then return list end
+    for spell in pairs(pool) do
+        if orangeNow(spell, skill) and knownForSure(prof, { spell = spell }) then
+            local e = { spell = spell, step = recipeStep(main, spell, skill, to) }
+            if e.step then
+                e.perPoint, e.cov = costPerPoint(prof, e.step, skill)
+                if not e.perPoint then
+                    for _, m in ipairs(ns.Mats(e.step, (ns.EstimateCrafts(prof, e.step, skill)))) do
+                        if not m.ok and not isVendor(m.id) and not ns.AHPrice(m.id) then e.noPrice = m.id break end
+                    end
+                end
+            else
+                e.noMats = true
+            end
+            table.insert(list, e)
+        end
+    end
+    table.sort(list, function(a, b)
+        if (a.perPoint ~= nil) ~= (b.perPoint ~= nil) then return a.perPoint ~= nil end
+        if a.perPoint and a.perPoint ~= b.perPoint then return a.perPoint < b.perPoint end
+        return a.spell < b.spell
+    end)
+    return list
+end
+
+-- For "/dusty orange": the list above at your skill, priced to the guide step's end.
+function ns.KnownOranges(prof, skill)
+    local main = skill and ns.CurrentStep(prof, skill)
+    if not main then return {} end
+    return knownOranges(prof, main, skill, main.to)
+end
+
+-- The cheapest orange recipe you know, per skill point, up to `to`.
+-- Returns nil or { step, perPoint, cov }. `skip` = spells not to offer.
+local function cheapestOrange(prof, main, skill, to, skip)
+    for _, e in ipairs(knownOranges(prof, main, skill, to)) do
+        if e.perPoint and not skip[e.spell] then return e end
+    end
+    return nil
+end
+
 -- Returns nil when the path is done (or skill unknown), else
 -- { main (the guide's step), step (what to craft), idx, steps,
 --   reason = nil | "learned" | "color" | "bags" | "cost",
 --   crafts, about, color (of step), mainColor, mainCov, cov,
---   grey = true when the guide's recipe is grey and nothing better is known }
+--   grey = true when the guide's recipe is grey and nothing better is known,
+--   cheap = { step, perPoint, cov } when other (or step) is the cheapest orange you know }
 function ns.ChooseStep(prof, skill)
     if not skill then return nil end
     local main, idx, steps = ns.CurrentStep(prof, skill)
@@ -467,8 +548,30 @@ function ns.ChooseStep(prof, skill)
         return true, c
     end
     local function finish()
-        -- The player swapped to the other recipe on Today: honour it while it's still an option.
         local picked = ns.char and ns.char.pick and ns.char.pick[prof]
+        -- Nothing else on offer: the cheapest other orange recipe you know
+        -- (its cost shows, so you can compare). The one you swapped to stays while
+        -- it is orange, even if another got cheaper since.
+        if not res.other then
+            local skip = { [main.spell] = true, [res.step.spell] = true }
+            local c
+            if picked and not skip[picked] and orangeNow(picked, skill)
+                and knownForSure(prof, { spell = picked }) then
+                local s = recipeStep(main, picked, skill, res.step.to)
+                if s then
+                    local cpp, cov = costPerPoint(prof, s, skill)
+                    c = { step = s, perPoint = cpp, cov = cov }
+                end
+            end
+            if not c then c = cheapestOrange(prof, main, skill, res.step.to, skip) end
+            if c then
+                res.other, res.cheap = c.step, c
+                -- what the shown recipe costs to the same point, for the Swap tooltip
+                local mainCpp, mainCov = costPerPoint(prof, res.step, skill)
+                if mainCpp then c.mainCost = mainCov.cost end
+            end
+        end
+        -- The player swapped to the other recipe on Today: honour it while it's still an option.
         if picked and res.other and res.other.spell == picked then
             res.step, res.other = res.other, res.step
             res.reason = (res.step ~= main) and "picked" or nil

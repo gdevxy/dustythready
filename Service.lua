@@ -267,6 +267,7 @@ end
 local matsCache = {}
 function ns.EnchantMats(spell)
     if matsCache[spell] then return matsCache[spell] end
+    local saved = ns.db and ns.db.recipeMats
     local list = {}
     local t = C_TradeSkillUI
     if t and t.GetRecipeSchematic then
@@ -282,6 +283,12 @@ function ns.EnchantMats(spell)
                 end
             end
         end
+    end
+    -- Read from the game: kept across reloads (the schematic may only answer while
+    -- the Enchanting window is open), and used when the game doesn't answer.
+    if #list > 0 and saved then saved[spell] = list end
+    if #list == 0 and saved and type(saved[spell]) == "table" then
+        for _, m in ipairs(saved[spell]) do table.insert(list, { m[1], m[2] }) end
     end
     if #list == 0 then
         roadmap()
