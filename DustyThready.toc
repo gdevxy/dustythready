@@ -51,6 +51,7 @@ UI\TabDisenchant.lua
 UI\TabPlaces.lua
 UI\TabGold.lua
 UI\TabEndgame.lua
+UI\EndgameBest.lua
 UI\Tooltip.lua
 UI\Minimap.lua
 UI\Trade.lua

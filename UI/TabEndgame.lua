@@ -28,8 +28,8 @@ local function makeCard(parent)
 end
 
 ---------------------------------------------------------------------------
--- Links in the cards: "dtench:<spell>" (Best enchants) and "dtitem:<item>"
--- (Patterns worth chasing). Hover shows a tooltip, shift-click links in chat.
+-- Links in the cards: "dtitem:<item>" (Patterns worth chasing): hover shows the
+-- item, shift-click links it. Enchants use ns.ShowEnchantTooltip (Best enchants).
 ---------------------------------------------------------------------------
 local CLASS_TEX = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes"
 
@@ -59,17 +59,11 @@ local function muted(tip, text)
     tip:AddLine(text, C.muted[1], C.muted[2], C.muted[3], true)
 end
 
-function ns.EndgameLinkEnter(self, link)
-    local spell = tonumber(link:match("^dtench:(%d+)$") or "")
-    local item = tonumber(link:match("^dtitem:(%d+)$") or "")
-    if not (spell or item) then return end
-    GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-    if item then
-        pcall(GameTooltip.SetItemByID, GameTooltip, item)
-        muted(GameTooltip, L["Shift-click: link the item."])
-        GameTooltip:Show()
-        return
-    end
+-- The enchant tooltip used across this tab: the spell, who wants it, where the
+-- formula comes from. anchor defaults to the cursor.
+function ns.ShowEnchantTooltip(owner, spell, anchor)
+    if not spell then return end
+    GameTooltip:SetOwner(owner, anchor or "ANCHOR_CURSOR")
     local f = ns.BEST_FORMULAS and ns.BEST_FORMULAS[spell] or {}
     if not pcall(GameTooltip.SetSpellByID, GameTooltip, spell) then
         GameTooltip:AddLine(ns.SpellName(spell, f.name), 1, 1, 1)
@@ -97,30 +91,23 @@ function ns.EndgameLinkEnter(self, link)
     GameTooltip:Show()
 end
 
-function ns.EndgameLinkClick(self, link)
-    local spell = tonumber(link:match("^dtench:(%d+)$") or "")
+function ns.EndgameLinkEnter(self, link)
     local item = tonumber(link:match("^dtitem:(%d+)$") or "")
-    if not (spell or item) then return end
-    self.dtLinkClicked = GetTime()
-    if IsShiftKeyDown() then
-        if item then
-            local info = ns.ItemInfo(item)
-            ns.InsertLink(info and info.link)
-        else
-            ns.InsertLink(ns.RecipeLink(spell))
-        end
-        return
-    end
-    local f = spell and ns.BEST_FORMULAS and ns.BEST_FORMULAS[spell]
-    if f and f.npc and ns.NPC_COORDS and ns.NPC_COORDS[f.npc] then ns.ShowNpcOnMap(f.npc) end
+    if not item then return end
+    GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
+    pcall(GameTooltip.SetItemByID, GameTooltip, item)
+    muted(GameTooltip, L["Shift-click: link the item."])
+    GameTooltip:Show()
 end
 
-local function spellIcon(spellID)
-    if C_Spell and C_Spell.GetSpellTexture then
-        local ok, icon = pcall(C_Spell.GetSpellTexture, spellID)
-        if ok and icon then return icon end
+function ns.EndgameLinkClick(self, link)
+    local item = tonumber(link:match("^dtitem:(%d+)$") or "")
+    if not item then return end
+    self.dtLinkClicked = GetTime()
+    if IsShiftKeyDown() then
+        local info = ns.ItemInfo(item)
+        ns.InsertLink(info and info.link)
     end
-    return 136244
 end
 
 local function whereText(p)
@@ -221,47 +208,39 @@ local function patternsCard(snap)
         body = table.concat(lines, "\n") }
 end
 
-local function bestEnchantsCard(snap)
-    local e = snap.enchanting
-    if not e then return nil end
-    local rows, later = ns.BestFormulaRows(e.skill)
-    if #rows == 0 and not later then return nil end
-    local lines = {}
-    for _, r in ipairs(rows) do
-        local f = r.f
-        local name = ("|Hdtench:%d|h%s|h"):format(r.spell, ns.Color("violet", ns.SpellName(r.spell, f.name)))
-        local icons = {}
-        for _, w in ipairs(ns.BestClassesFor(r.spell)) do table.insert(icons, classIcon(w.class, 14)) end
-        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(spellIcon(r.spell), 14), name,
-            r.known and ("  " .. CHECK) or "", table.concat(icons, " "), whereText(f)))
-    end
-    if later then
-        local lf = ns.BEST_FORMULAS and ns.BEST_FORMULAS[later.next]
-        local nextSkill = lf and lf.skill or 0
-        local nextName = ns.SpellName(later.next, lf and lf.name)
-        local text = later.count == 1 and L["Later: 1 more formula, at skill %d: %s"]:format(nextSkill, nextName)
-            or L["Later: %d more formulas, next at skill %d: %s"]:format(later.count, nextSkill, nextName)
-        table.insert(lines, ns.Color("muted", text))
-    end
-    return { icon = 136244, title = L["Best enchants"],
-        lead = L["Who wants each enchant (Timesaver, %s). Hover a name for details."]:format(ns.BEST_ENCHANTS_DATE or "?"),
-        body = table.concat(lines, "\n") }
-end
-
 ---------------------------------------------------------------------------
 local function build(page)
     page.scroll = UI.Scroll(page)
     page.scroll:SetPoint("TOPLEFT")
     page.scroll:SetPoint("BOTTOMRIGHT", -8, 0)
     page.cards = UI.Pool(function() return makeCard(page.scroll.child) end)
+    -- One container frame per custom card type (keyed by d.key), reused across refreshes.
+    page.customs = {}
+end
+
+-- Card descriptors: { icon, title, lead?, body? } for a text card, or
+-- { key, icon, title, lead?, headerRight?, custom = function(frame, width) -> height }
+-- for a card built from frames. `frame` is that card type's container (its parent is
+-- the card, top-left under the header); `headerRight` reserves pixels to the right
+-- of the title for a header widget the custom function anchors to the card.
+local function customFrame(page, d)
+    local k = d.key or d.custom
+    local c = page.customs[k]
+    if not c then
+        c = CreateFrame("Frame", nil, page.scroll.child)
+        page.customs[k] = c
+    end
+    return c
 end
 
 local function refresh(page, snap)
     page.cards:Release()
+    for _, c in pairs(page.customs) do c:Hide() end
     local w = page.scroll:GetWidth()
     if w < 50 then w = 660 end
     local list = {}
-    for _, fn in ipairs({ moonclothCard, craftsCard, patternsCard, bestEnchantsCard }) do
+    local best = function(s) return ns.EndgameBestCard and ns.EndgameBestCard(s) end
+    for _, fn in ipairs({ moonclothCard, craftsCard, patternsCard, best }) do
         local ok, d = pcall(fn, snap)
         if ok and d then table.insert(list, d)
         elseif not ok then geterrorhandler()(d) end
@@ -272,16 +251,36 @@ local function refresh(page, snap)
         f:SetPoint("TOPLEFT", 0, -y)
         f:SetWidth(w)
         f.icon:SetTexture(d.icon)
-        f.title:SetWidth(w - 12 - 24 - 8 - 12)
-        f.lead:SetWidth(w - 12 - 24 - 8 - 12)
-        f.title:SetText(d.title)
+        local tw = w - 12 - 24 - 8 - 12
+        f.title:SetWidth(tw - (d.headerRight or 0))
+        f.lead:SetWidth(tw - (d.headerRight or 0))
+        f.title:SetText(d.title or "")
         f.lead:SetText(d.lead or "")
         local top = math.max(34, 12 + f.title:GetStringHeight() + 3 + f.lead:GetStringHeight())
+        local bodyH
         f.body:ClearAllPoints()
         f.body:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -(top + 10))
         f.body:SetWidth(w - 24)
-        f.body:SetText(d.body or "")
-        local h = top + 10 + f.body:GetStringHeight() + 14
+        if d.custom then
+            f.body:SetText("")
+            local c = customFrame(page, d)
+            c:SetParent(f)
+            c:SetFrameLevel(f:GetFrameLevel() + 2)
+            c:ClearAllPoints()
+            c:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -(top + 10))
+            c:SetWidth(w - 24)
+            c:Show()
+            f.custom = c
+            local ok, ch = pcall(d.custom, c, w - 24)
+            if not ok then geterrorhandler()(ch) end
+            bodyH = (ok and type(ch) == "number") and ch or 0
+            c:SetHeight(math.max(1, bodyH))
+        else
+            f.custom = nil
+            f.body:SetText(d.body or "")
+            bodyH = f.body:GetStringHeight()
+        end
+        local h = top + 10 + bodyH + 14
         f:SetHeight(h)
         y = y + h + 8
     end
