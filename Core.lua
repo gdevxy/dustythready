@@ -52,6 +52,7 @@ local CHAR_DEFAULTS = {
     learned = {},           -- recipe spellID -> true (learned recipes, cached from the profession window)
     scanned = {},           -- profession skill line -> true once its recipe list was read
                             -- (from then on, "not in learned" means not learned)
+    pick = {},              -- prof -> recipe spellID the player swapped to on Today (see ns.ChooseStep)
 }
 
 local function fill(dst, src)

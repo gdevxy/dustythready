@@ -116,7 +116,7 @@ A **step** (in `ns.TAILORING` / `ns.ENCHANTING`):
 | `ns.RecipeColor(spell, skill)` | `"orange"/"yellow"/"green"/"grey"` or nil, from `Data/RecipeSkill.lua` only (the Forever client reports no recipe difficulty) |
 | `ns.PathProfession(spell)` | `"tailoring"` / `"enchanting"` when a recipe is on a path (alternatives included), else nil |
 | `ns.EstimateCrafts(prof, step, skill)` | crafts left, counted point by point through the static colours (yellow ~1.6 and green ~4 crafts per point): `n, about, color` |
-| `ns.ChooseStep(prof, skill)` | what to craft now: the guide's step or an alternative you know that is better (`reason` = `"learned"`, `"color"`, `"bags"`, `"cost"`), with `crafts`, `about`, `color`, `grey` |
+| `ns.ChooseStep(prof, skill)` | what to craft now: the guide's step or an alternative you know that is better (`reason` = `"learned"`, `"color"`, `"bags"`, `"cost"`, `"picked"`), with `crafts`, `about`, `color`, `grey`, and `other` (the second good recipe Today offers to **Swap** to; the player's swap is kept in `ns.char.pick[prof]`) |
 | `ns.CapNeeds(prof, snap)` | everything the remaining steps up to the trainer cap use: `totals[id], order, cap, produced[id]` (what your own steps make, e.g. bolts) |
 | `ns.CapBudget(prof, snap)` | nil without Auctionator, else `{ cap, cost, unknown, top, money, short, done }` for the missing AH mats; `ns.BudgetText(b, compact)` words it |
 | `ns.CountAlts(id)` (Core) | total and list of what your other characters (same realm(s) and faction) hold: own cache in `DustyThreadyDB.chars`, Syndicator wins when installed |
@@ -229,5 +229,6 @@ first view (`build(page)`), then `refresh(page, snap)` re-lays them out. Rows co
   - `mooncloth["Name-Realm"]` = `{ readyAt = epoch seconds (0 = ready), class }`: Mooncloth
     cooldown per tailor (`Endgame.lua`).
 - `DustyThreadyCharDB` (character): `learned` recipe cache and `scanned` (profession lines whose
-  recipe list was read), filled while a profession window is open. (v1.2.0 also stored a
+  recipe list was read), filled while a profession window is open; `pick` (prof -> recipe spellID
+  chosen with Today's **Swap**). (v1.2.0 also stored a
   `difficulty` table; Forever never filled it, and it is cleared at load.)

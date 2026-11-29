@@ -2,6 +2,7 @@
 
 ## v1.5.2
 
+- Today: **Swap** between the guide's recipe and a better one you know.
 - Fix: a yellow recipe you have the mats for stays your next craft.
 
 ## v1.5.1

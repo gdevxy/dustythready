@@ -467,6 +467,12 @@ function ns.ChooseStep(prof, skill)
         return true, c
     end
     local function finish()
+        -- The player swapped to the other recipe on Today: honour it while it's still an option.
+        local picked = ns.char and ns.char.pick and ns.char.pick[prof]
+        if picked and res.other and res.other.spell == picked then
+            res.step, res.other = res.other, res.step
+            res.reason = (res.step ~= main) and "picked" or nil
+        end
         local n, about, color = ns.EstimateCrafts(prof, res.step, skill)
         res.crafts, res.about, res.color = n, about, color
         return res
@@ -502,16 +508,17 @@ function ns.ChooseStep(prof, skill)
         end
         if best then
             -- Yellow (not grey) and your bags cover the guide's recipe but not the
-            -- orange one: keep crafting what you saved mats for, just mention it.
+            -- orange one: keep crafting what you saved mats for; Today offers the swap.
             if mr < 4 then
                 local mainCov = coverage(main, (ns.EstimateCrafts(prof, main, skill)))
                 res.mainCov = mainCov
                 if mainCov.all and not coverage(best, (ns.EstimateCrafts(prof, best, skill))).all then
-                    res.better = best
+                    res.other = best
                     return finish()
                 end
             end
             res.step, res.reason = best, "color"
+            if mainLearned ~= false and mr < 4 then res.other = main end
             return finish()
         end
         if mr == 4 then res.grey = true end
@@ -533,6 +540,7 @@ function ns.ChooseStep(prof, skill)
                 covs[i] = coverage(a, (ns.EstimateCrafts(prof, a, skill)))
                 if covs[i].all then
                     res.step, res.reason, res.cov = a, "bags", covs[i]
+                    if mainLearned ~= false then res.other = main end
                     return finish()
                 end
             end
@@ -547,6 +555,7 @@ function ns.ChooseStep(prof, skill)
                 end
                 if best then
                     res.step, res.reason, res.cov = best, "cost", bestCov
+                    if mainLearned ~= false then res.other = main end
                     return finish()
                 end
             end

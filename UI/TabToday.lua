@@ -95,6 +95,33 @@ local function makeProfCard(parent, prof)
     card.note = UI.Text(card, 11, C.good)
     card.note:SetSpacing(2)
 
+    -- "Or: Lesser Mana Oil  Swap": the other good recipe for this skill, one click away.
+    local sw = CreateFrame("Button", nil, card)
+    sw:SetHeight(16)
+    sw.text = UI.Text(sw, 11, C.muted)
+    sw.text:SetPoint("LEFT")
+    sw.text:SetWordWrap(false)
+    sw:SetScript("OnClick", function(self)
+        if not (self.other and ns.char) then return end
+        ns.char.pick = ns.char.pick or {}
+        ns.char.pick[card.prof] = self.other.spell
+        if ns.Main then ns.Main:Refresh() end
+        if ns.Compact and ns.Compact:IsShown() then ns.Compact:Refresh() end
+    end)
+    sw:SetScript("OnEnter", function(self)
+        self.text:SetAlpha(0.8)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["Craft this one instead."], 1, 1, 1, true)
+        GameTooltip:AddLine(L["Today remembers your choice."], C.muted[1], C.muted[2], C.muted[3], true)
+        GameTooltip:Show()
+    end)
+    sw:SetScript("OnLeave", function(self)
+        self.text:SetAlpha(1)
+        GameTooltip:Hide()
+    end)
+    sw:Hide()
+    card.swap = sw
+
     card.matsBox = CreateFrame("Frame", nil, card)
     card.chips = UI.Pool(UI.MatChipFactory(card.matsBox))
     card.craft = UI.CraftControl(card, true)
@@ -185,10 +212,6 @@ local function choiceNote(ch)
         return L["%s is %s now: it gives no more skill.%s"]:format(stepName(main), ns.DiffText("grey", L["grey"]),
             nxt and (" " .. L["Move on to %s."]:format(stepName(nxt))) or ""), C.bad
     end
-    if ch.better then
-        return L["Turned %s, but your bags cover it. %s (%s) is faster when you have its mats."]:format(
-            ns.DiffText(ch.mainColor), stepName(ch.better), ns.DiffText("orange")), C.muted
-    end
     return nil
 end
 
@@ -200,6 +223,7 @@ local function layoutCard(card, snap)
     card.alertTab = nil
 
     card.note:SetText("")
+    card.swap:Hide()
     if not p then -- not learned: refresh shows a slim strip instead of this card
         card:Hide()
         return
@@ -318,6 +342,21 @@ local function layoutCard(card, snap)
         card.note:SetTextColor(nc[1], nc[2], nc[3])
         card.note:SetText(noteText)
         y = y + card.note:GetStringHeight() + 6
+    end
+
+    local other = choice.other
+    card.swap.other = other
+    if other then
+        card.swap:ClearAllPoints()
+        card.swap:SetPoint("TOPLEFT", 12, -y)
+        card.swap.text:SetText(L["Or:"] .. " " .. ns.RecipeText(other, ns.RecipeColor(other.spell, p.skill))
+            .. "  " .. ns.Color("gold", L["Swap"]))
+        card.swap:SetWidth(math.min(width, card.swap.text:GetStringWidth() + 4))
+        card.swap.text:SetWidth(card.swap:GetWidth())
+        card.swap:Show()
+        y = y + 20
+    else
+        card.swap:Hide()
     end
 
     card.matsBox:ClearAllPoints()

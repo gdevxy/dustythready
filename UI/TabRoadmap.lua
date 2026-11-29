@@ -121,6 +121,7 @@ local REASON_SHORT = {
     color = "orange, and you know it",
     bags = "your bags cover it",
     cost = "cheaper mats today",
+    picked = "your pick on Today",
 }
 
 local function stepName(s)
