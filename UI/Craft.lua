@@ -60,6 +60,12 @@ end
 
 local function openPicker(anchor, step, st)
     picker = picker or buildPicker()
+    -- The compact frame may be built after the picker: hook it the first time we see it.
+    local compact = ns.Compact and ns.Compact.frame
+    if compact and not picker.compactHooked then
+        picker.compactHooked = true
+        compact:HookScript("OnHide", function() picker:Hide() end)
+    end
     if picker:IsShown() and picker.anchor == anchor then picker:Hide() return end
     picker.anchor = anchor
     picker.title:SetText(L["Enchant which %s?"]:format(L[st.slot.noun]))
@@ -81,6 +87,7 @@ local function openPicker(anchor, step, st)
             ns.SetCraftTarget(step, c)
             picker:Hide()
             if ns.Main then ns.Main:Refresh() end
+            if ns.Compact and ns.Compact:IsShown() then ns.Compact:Refresh() end
         end)
         y = y + 26
     end

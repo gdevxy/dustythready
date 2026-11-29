@@ -896,8 +896,7 @@ SlashCmdList.DUSTYTHREADY = function(msg)
     elseif msg:find("^forget%s") then
         local who = msg:match("^forget%s+(.-)$") or ""
         local n = ns.ForgetChar(who)
-        print(ns.Color("violet", "Dusty") .. ns.Color("gold", "Thready") .. ": " ..
-            (n > 0 and L["forgot %s's materials."]:format(who) or L["no saved character called %s."]:format(who)))
+        ns.Say(n > 0 and L["forgot %s's materials."]:format(who) or L["no saved character called %s."]:format(who))
         return
     elseif msg == "locale" or msg:find("^locale%s") then
         -- /dusty locale deDE | frFR | enUS | auto (the client's language)
