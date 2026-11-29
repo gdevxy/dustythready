@@ -114,6 +114,10 @@ local function build()
     p.status:SetWidth(W - 2 * PAD)
     p.status:SetSpacing(2)
 
+    p.best = UI.Text(p, 10, C.muted)
+    p.best:SetWidth(W - 2 * PAD)
+    p.best:SetSpacing(2)
+
     p.more = UI.Text(p, 10, C.muted)
     p.more:SetWidth(W - 2 * PAD)
 
@@ -155,6 +159,7 @@ local function fillRow(r, e, q, profOpen, combat)
     r.chips:SetHeight(math.max(1, chipsH))
 
     local lines = {}
+    if e.bestTag then table.insert(lines, e.bestTag) end
     if #q.mats == 0 then
         table.insert(lines, L["Mats: see the recipe in your Enchanting window."])
     end
@@ -195,12 +200,79 @@ local function fillRow(r, e, q, profOpen, combat)
     return r:GetHeight()
 end
 
+-- Localized class name of the trade partner (nil when unknown).
+local function partnerClassName()
+    local ok, name = pcall(UnitClass, "NPC")
+    name = ok and ns.clean(name)
+    if type(name) == "string" and name ~= "" then return name end
+    return nil
+end
+
+local function specNames(specs)
+    local out = {}
+    for _, s in ipairs(specs) do table.insert(out, L[s]) end
+    return table.concat(out, ", ")
+end
+
+-- Marks the known picks (e.bestTag), moves them to the front (stable) and
+-- returns the new list plus the "Their best" line for picks you don't know.
+local function applyBest(list, classFile, equipLoc)
+    for _, e in ipairs(list) do e.bestTag = nil end
+    local picks = ns.BestForClass(classFile, equipLoc)
+    if #picks == 0 then return list, nil end
+
+    local nSpecs = 0
+    for _ in pairs(ns.BEST_ENCHANTS and ns.BEST_ENCHANTS[classFile] or {}) do nSpecs = nSpecs + 1 end
+    local className = partnerClassName()
+    local bySpell = {}
+    for _, e in ipairs(list) do bySpell[e.spell] = e end
+
+    local front, taken, unknown = {}, {}, {}
+    for _, pick in ipairs(picks) do
+        local e = pick.known and bySpell[pick.spell]
+        if e then
+            local who = (className and #pick.specs == nSpecs) and className or specNames(pick.specs)
+            e.bestTag = L["Best for %s"]:format(who)
+            table.insert(front, e)
+            taken[e] = true
+        elseif not pick.known then
+            table.insert(unknown, pick)
+        end
+    end
+    if #front > 0 then
+        for _, e in ipairs(list) do
+            if not taken[e] then table.insert(front, e) end
+        end
+        list = front
+    end
+
+    local line
+    if #unknown > 0 then
+        local prof = ns.ProfessionSkill("ENCHANTING")
+        local mine = prof and prof.skill or 0
+        local parts = {}
+        for _, pick in ipairs(unknown) do
+            local f = ns.BEST_FORMULAS and ns.BEST_FORMULAS[pick.spell]
+            local name = ns.EnchantShort(ns.SpellName(pick.spell, f and f.name))
+            local text = ("%s (%s)"):format(name, specNames(pick.specs))
+            if (pick.skill or 0) > mine then
+                text = L["%s (at skill %d)"]:format(text, pick.skill)
+            end
+            table.insert(parts, text)
+        end
+        line = (#unknown == 1 and L["Their best: %s: you don't know it yet."]
+            or L["Their best: %s: you don't know them yet."]):format(table.concat(parts, ", "))
+    end
+    return list, line
+end
+
 local function refresh()
     local p = panel
     if not p or not p:IsShown() then return end
     p.rows:Release()
     p.chipPool:Release()
     p.more:Hide()
+    p.best:Hide()
 
     local known = ns.ServiceEnchants()
     setEnabledLook(p.menu, #known > 0)
@@ -211,6 +283,7 @@ local function refresh()
     local item = ns.TradeItem()
     local status
     local list = {}
+    local bestLine
     if item then
         p.item:ClearAllPoints()
         p.item:SetPoint("TOPLEFT", PAD, -y)
@@ -226,6 +299,10 @@ local function refresh()
 
         local noun = ns.SlotNoun(item.equipLoc)
         list = noun and ns.EnchantsFor(item.equipLoc) or {}
+        local classFile = ns.TradePartnerClass()
+        if classFile and noun and not item.enchantment then
+            list, bestLine = applyBest(list, classFile, item.equipLoc)
+        end
         if item.enchantment then
             status = ns.Color("good", L["Enchant applied. Both of you press Trade to finish."])
         elseif not noun then
@@ -256,6 +333,14 @@ local function refresh()
     p.status:SetPoint("TOPLEFT", PAD, -y)
     p.status:SetText(status or "")
     y = y + p.status:GetStringHeight() + 8
+
+    if bestLine then
+        p.best:ClearAllPoints()
+        p.best:SetPoint("TOPLEFT", PAD, -y)
+        p.best:SetText(bestLine)
+        p.best:Show()
+        y = y + p.best:GetStringHeight() + 8
+    end
 
     if item and not item.enchantment then
         local offered = ns.TradeOffered()
