@@ -415,6 +415,26 @@ function ns.DoCraft(prof, step, st, one)
     end
 end
 
+-- Put an enchant on an equipped item (Endgame Best enchants rows). Same rule as
+-- DoCraft: a click that has to open Enchanting only opens it.
+function ns.EnchantEquipped(spell, inv)
+    local t = T()
+    if not (t and spell and inv) then return end
+    if InCombatLockdown() then
+        say(L["In combat"])
+        return
+    end
+    if not ns.ProfessionOpen("enchanting") then
+        pcall(t.OpenTradeSkill, LINE.enchanting)
+        say(L["%s is open: click again."]:format(L[LABEL.enchanting]))
+        return
+    end
+    local c = { equip = inv }
+    local loc = itemLocation(c)
+    if t.CraftEnchant and loc and pcall(t.CraftEnchant, spell, 1, nil, loc) then return end
+    if pcall(t.CraftRecipe, spell, 1) then applyToTarget(c) end
+end
+
 -- Progress of a running multi-craft: { spell, done, total } or nil. Counted from
 -- the game's own cast events; a stalled one (nothing for a minute) is dropped.
 function ns.CraftProgress()

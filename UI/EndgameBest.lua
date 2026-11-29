@@ -11,6 +11,7 @@ local WHITE = "Interface\\Buttons\\WHITE8x8"
 local CLASS_TEX = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes"
 local ALL = "\001all"   -- dropdown value of the All classes view (never a character key)
 local DAY = 86400
+local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12:0:0|t "   -- raid star before Maxed
 
 -- Layout (pixels)
 local ROW_H, ROW_GAP = 20, 2        -- character view rows
@@ -74,15 +75,39 @@ local function charNote(ch)
     return "  " .. ns.Color("muted", table.concat(notes, "  "))
 end
 
+local GetItemCount = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
+
+-- Mats you're short of in your bags for one cast: { {id, n} }.
+local function shortMats(spell)
+    local short = {}
+    for _, m in ipairs(ns.EnchantMats(spell)) do
+        local ok, have = pcall(GetItemCount, m[1])
+        have = (ok and ns.clean(have)) or 0
+        if have < m[2] then table.insert(short, { m[1], m[2] - have }) end
+    end
+    return short
+end
+
+-- The clickable verdict on your own rows: "Enchant now" / "Upgrade now", or nil.
+local function actionLabel(r)
+    if not r.me or r.formula ~= "known" or (r.short and #r.short > 0) then return nil end
+    if r.gear == "empty" then return L["Enchant now"] end
+    if r.gear == "upgrade" then return L["Upgrade now"] end
+    return nil
+end
+
 -- One word per row: what to do next. Gear first (Done / No item), then the
 -- formula of the character you're on; without Enchanting, the gear state alone.
 local function statusText(r)
     local g, fm = r.gear, r.formula
-    if g == "done" then return ns.Color("good", L["Done"]) end
+    if g == "done" then return STAR .. ns.Color("good", L["Maxed"]) end
     if g == "noitem" then return ns.Color("muted", L["No item"]) end
     if fm == "learn" then return ns.Color("warn", L["Learn it"]) end
     if fm == "early" then return ns.Color("muted", L["At %d"]:format(r.skill or 0)) end
     if fm == "known" then
+        if (g == "empty" or g == "upgrade") and r.short and #r.short > 0 then
+            return ns.Color("warn", L["Need mats"])
+        end
         if g == "empty" then return ns.Color("gold", L["Enchant now"]) end
         if g == "upgrade" then return ns.Color("gold", L["Upgrade now"]) end
         return ns.Color("text", L["Known"])
@@ -93,9 +118,9 @@ local function statusText(r)
 end
 
 -- Tooltip lines under the enchant: the gear and the formula behind the verdict.
-local GEAR_TIP = { done = { "good", "Done" }, upgrade = { "warn", "Other enchant" },
+local GEAR_TIP = { done = { "good", "Best enchant on, nice!" }, upgrade = { "warn", "Other enchant" },
                    empty = { "bad", "Empty" }, noitem = { "muted", "No item" } }
-local function addRowLines(r)
+local function addRowLines(r, onButton)
     GameTooltip:AddLine(" ")
     local gt = r.gear and GEAR_TIP[r.gear]
     local gear = gt and ns.Color(gt[1], L[gt[2]]) or ns.Color("muted", L["no gear data yet"])
@@ -105,6 +130,14 @@ local function addRowLines(r)
     elseif r.formula == "learn" then fm = ns.Color("warn", L["Learn now"])
     elseif r.formula == "early" then fm = ns.Color("muted", L["Too early: %d"]:format(r.skill or 0)) end
     if fm then GameTooltip:AddLine(ns.Color("muted", L["Formula:"]) .. " " .. fm) end
+    if r.short and #r.short > 0 then
+        local parts = {}
+        for _, m in ipairs(r.short) do table.insert(parts, m[2] .. " " .. ns.ItemName(m[1])) end
+        GameTooltip:AddLine(ns.Color("muted", L["Need:"]) .. " " .. ns.Color("warn", table.concat(parts, ", ")), 1, 1, 1, true)
+    end
+    if onButton then
+        GameTooltip:AddLine(ns.Color("gold", L["Click to enchant."]))
+    end
     GameTooltip:Show()
 end
 
@@ -157,6 +190,22 @@ local function makeRow(parent)
     b:SetScript("OnEnter", function(self) self.hl:Show() enchantEnter(self) end)
     b:SetScript("OnLeave", function(self) self.hl:Hide() hideTip() end)
     b:SetScript("OnClick", enchantClick)
+    -- "Enchant now" / "Upgrade now" as a button on your own rows (shown by drawCharacter).
+    b.act = UI.Button(b, "", 90, ROW_H - 2, function()
+        local r = b.row
+        if r and actionLabel(r) then ns.EnchantEquipped(r.spell, r.inv) end
+    end, "primary")
+    b.act:SetPoint("RIGHT", -2, 0)
+    b.act:HookScript("OnEnter", function(self)
+        b.hl:Show()
+        local r = b.row
+        if not r then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(ns.SpellName(r.spell, r.f and r.f.name), 1, 1, 1)
+        addRowLines(r, true)
+    end)
+    b.act:HookScript("OnLeave", function() b.hl:Hide() end)
+    b.act:Hide()
     return b
 end
 
@@ -328,21 +377,38 @@ local function setup(c)
     c.dd = makeDropdown(c)
 end
 
--- One row per slot the character's spec has a pick for.
-local function drawCharacter(c, key, width)
+-- One row per slot the character's spec has a pick for. On your own character
+-- (me), a known enchant with the mats in your bags gets a button.
+local function drawCharacter(c, key, width, me)
     local rows = ns.Endgame.BestRows(key)
     local y = 0
     for _, r in ipairs(rows) do
         local b = c.rows:Get()
         b:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -y)
         b:SetWidth(width)
+        r.me = me
+        if me and r.formula == "known" and (r.gear == "empty" or r.gear == "upgrade") then
+            r.short = shortMats(r.spell)
+        end
         b.spell = r.spell
         b.row = r
         b.slot:SetText(L[r.slot])
         b.icon:SetTexture(spellIcon(r.spell))
-        b.status:SetText(statusText(r))
+        local act = actionLabel(r)
+        local statusW
+        if act then
+            b.status:SetText("")
+            b.act:SetLabel(act)
+            b.act:SetWidth(b.act.text:GetStringWidth() + 16)
+            b.act:Show()
+            statusW = b.act:GetWidth()
+        else
+            b.act:Hide()
+            b.status:SetText(statusText(r))
+            statusW = b.status:GetStringWidth()
+        end
         b.name:SetText(ns.SpellName(r.spell, r.f and r.f.name))
-        b.name:SetWidth(math.max(40, width - LABEL_W - 16 - 6 - b.status:GetStringWidth() - 12))
+        b.name:SetWidth(math.max(40, width - LABEL_W - 16 - 6 - statusW - 12))
         y = y + ROW_H + ROW_GAP
     end
     if #rows == 0 then return 0 end
@@ -443,7 +509,7 @@ local function draw(c, width, chars)
     c.dd:ClearAllPoints()
     c.dd:SetPoint("TOPRIGHT", c:GetParent(), "TOPRIGHT", -12, -11)
     if key == ALL then return drawGrid(c, width) end
-    return drawCharacter(c, key, width)
+    return drawCharacter(c, key, width, ch and ch.me)
 end
 
 -- The card descriptor for UI/TabEndgame.lua, or nil when no character has a class yet.

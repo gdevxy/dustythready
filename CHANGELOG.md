@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.2
+
+- **Best enchants**: click **Enchant now** to enchant your gear.
+- A star marks slots that already have the best enchant.
+
 ## v1.6.1
 
 - **Best enchants**: one clear next step per slot.

@@ -101,11 +101,11 @@ Run through this before each release:
     - *Best enchants* dropdown reads `Name - Class (Spec)` in class colour, you first, alts next
       (*no gear data yet* / *seen Nd ago*), *All classes* last; the arrow icon shows. After `/reload`
       it is back on your character.
-    - Rows, one per slot for the spec, one word each: *Done* (green, best enchant on), *No item*,
+    - Rows, one per slot for the spec, one word each: star + *Maxed* (green, best enchant on), *No item*,
       then by the logged-in Enchanting: *Learn it*, *At N* (too early), *Enchant now* (empty slot)
       or *Upgrade now* (any other enchant, e.g. a low-level +3 Stamina). Without Enchanting: *Empty*
       or *Upgrade*. An alt without saved gear shows *Known* / *Learn it* / *At N*. Off-Hand Wisdom
-      reads *Done* with any enchant. A Rogue has no Off Hand row. Hover = tooltip with *Best for*,
+      reads *Maxed* with any enchant. A Rogue has no Off Hand row. Hover = tooltip with *Best for*,
       then *Gear:* and *Formula:* lines; click pins the source NPC; shift-click links.
     - *All classes* grid: class icons across, slots down; known bright, learn-now dimmer,
       too-early dark; your class column highlighted; `+N` where specs disagree; *Most wanted you
@@ -117,7 +117,11 @@ Run through this before each release:
       yours, hover shows the why line, Known in green; German text still fits.
     - Non-enchanter (Tailoring 250+): card shows gear words only, grid at full brightness, no Most
       wanted line; Mooncloth tile with no alts shows only you.
-    - Enchant an Empty slot on yourself: the row turns Done within ~2 s without a gear swap.
+    - On your own character, *Enchant now* / *Upgrade now* are buttons (mats in bags; else the row
+      says *Need mats* and the tooltip lists them). Enchanting closed: first click opens it and says
+      *click again*; next click enchants that equipped slot (an upgrade shows the game's replace
+      confirmation). The row turns Maxed within ~2 s. In combat: *In combat*, nothing cast. An alt's
+      view shows the words as plain text.
     - Data checks in game: `/dump GetInventoryItemLink("player", slot)` on enchanted gear and compare
       the enchant ID in the link with `effect` in `Data/BestEnchants.lua` for 20017 (shield stamina,
       1886), 20020 (boots stamina, 929) and 20023 (boots agility, 1887); whether Robe of the Archmage
