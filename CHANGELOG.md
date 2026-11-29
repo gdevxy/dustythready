@@ -2,7 +2,8 @@
 
 ## v1.6.0
 
-- **Best enchants** card on Endgame: the top enchant for every slot.
+- **Best enchants** card on Endgame: class icons show who wants each one.
+- Endgame: hover any item or enchant for its tooltip.
 - Formulas above your skill folded into one 'Later' line.
 - Trade panel: the customer's best enchants first, and the ones you still lack.
 

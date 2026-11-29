@@ -22,7 +22,97 @@ local function makeCard(parent)
     f.body = UI.Text(f, 12, C.text)
     f.body:SetSpacing(4)
     ns.EnableNpcLinks(f)
+    f:HookScript("OnHyperlinkEnter", function(self, link) ns.EndgameLinkEnter(self, link) end)
+    f:HookScript("OnHyperlinkClick", function(self, link) ns.EndgameLinkClick(self, link) end)
     return f
+end
+
+---------------------------------------------------------------------------
+-- Links in the cards: "dtench:<spell>" (Best enchants) and "dtitem:<item>"
+-- (Patterns worth chasing). Hover shows a tooltip, shift-click links in chat.
+---------------------------------------------------------------------------
+local CLASS_TEX = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes"
+
+local function classIcon(class, size)
+    local c = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
+    if c then
+        return ("|T%s:%d:%d:0:0:256:256:%d:%d:%d:%d|t"):format(CLASS_TEX, size, size,
+            math.floor(c[1] * 256 + 0.5), math.floor(c[2] * 256 + 0.5), math.floor(c[3] * 256 + 0.5), math.floor(c[4] * 256 + 0.5))
+    end
+    local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    local letter = class:sub(1, 1)
+    return (cc and cc.colorStr) and ("|c" .. cc.colorStr .. letter .. "|r") or letter
+end
+
+local function className(class)
+    local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    local name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class
+    return (cc and cc.colorStr) and ("|c" .. cc.colorStr .. name .. "|r") or name
+end
+
+-- Item name (quality colour) that shows the item's tooltip on hover.
+local function itemLink(id)
+    return ("|Hdtitem:%d|h%s|h"):format(id, ns.ItemText(id))
+end
+
+local function muted(tip, text)
+    tip:AddLine(text, C.muted[1], C.muted[2], C.muted[3], true)
+end
+
+function ns.EndgameLinkEnter(self, link)
+    local spell = tonumber(link:match("^dtench:(%d+)$") or "")
+    local item = tonumber(link:match("^dtitem:(%d+)$") or "")
+    if not (spell or item) then return end
+    GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
+    if item then
+        pcall(GameTooltip.SetItemByID, GameTooltip, item)
+        muted(GameTooltip, L["Shift-click: link the item."])
+        GameTooltip:Show()
+        return
+    end
+    local f = ns.BEST_FORMULAS and ns.BEST_FORMULAS[spell] or {}
+    if not pcall(GameTooltip.SetSpellByID, GameTooltip, spell) then
+        GameTooltip:AddLine(ns.SpellName(spell, f.name), 1, 1, 1)
+    end
+    local who = ns.BestClassesFor(spell)
+    if #who > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["Best for:"], C.gold[1], C.gold[2], C.gold[3])
+    end
+    for _, w in ipairs(who) do
+        local specs = {}
+        for i, s in ipairs(w.specs) do specs[i] = L[s] end
+        GameTooltip:AddLine(classIcon(w.class, 14) .. " " .. className(w.class) .. ns.Color("muted", ": " .. table.concat(specs, ", ")))
+    end
+    if f.src then
+        GameTooltip:AddLine(" ")
+        local where = f.where and L[f.where] or ""
+        if f.npc then where = where ~= "" and (f.npc .. ", " .. where) or f.npc end
+        GameTooltip:AddLine(ns.Color("gold", L[f.src] .. ":") .. " " .. where, 1, 1, 1, true)
+        if f.rep and not f.unsure then muted(GameTooltip, L[f.rep]) end
+        if f.skill then muted(GameTooltip, L["skill %d"]:format(f.skill)) end
+    end
+    if f.npc and ns.NPC_COORDS and ns.NPC_COORDS[f.npc] then muted(GameTooltip, L["Click to show on your map."]) end
+    muted(GameTooltip, L["Shift-click: link the recipe."])
+    GameTooltip:Show()
+end
+
+function ns.EndgameLinkClick(self, link)
+    local spell = tonumber(link:match("^dtench:(%d+)$") or "")
+    local item = tonumber(link:match("^dtitem:(%d+)$") or "")
+    if not (spell or item) then return end
+    self.dtLinkClicked = GetTime()
+    if IsShiftKeyDown() then
+        if item then
+            local info = ns.ItemInfo(item)
+            ns.InsertLink(info and info.link)
+        else
+            ns.InsertLink(ns.RecipeLink(spell))
+        end
+        return
+    end
+    local f = spell and ns.BEST_FORMULAS and ns.BEST_FORMULAS[spell]
+    if f and f.npc and ns.NPC_COORDS and ns.NPC_COORDS[f.npc] then ns.ShowNpcOnMap(f.npc) end
 end
 
 local function spellIcon(spellID)
@@ -80,7 +170,7 @@ local function moonclothCard(snap)
             table.insert(lines, ("%s: %s   %s"):format(ns.Color("text", L["You"]), E.FormatLeft(mine and mine.left or 0),
                 ns.Color(felcloth >= 2 and "muted" or "warn", L["you have %d Felcloth"]:format(felcloth))))
         else
-            table.insert(lines, L["Learn it: %s from %s, %s%s."]:format(ns.ItemText(M.pattern), ns.NpcLink(M.vendor, M.vendor, "text"),
+            table.insert(lines, L["Learn it: %s from %s, %s%s."]:format(itemLink(M.pattern), ns.NpcLink(M.vendor, M.vendor, "text"),
                 L[M.where], t.skill < M.skill and (" " .. L["(needs Tailoring %d)"]:format(M.skill)) or ""))
         end
     end
@@ -108,7 +198,7 @@ local function craftsCard(snap)
     for _, craft in ipairs(ns.ENDGAME_CRAFTS) do
         if snap[craft.prof] then
             table.insert(lines, ("%s %s  %s\n     %s"):format(ns.IconString(ns.ItemIcon(craft.out), 14),
-                ns.ItemText(craft.out), profitText(craft, snap), ns.Color("muted", L[craft.why])))
+                itemLink(craft.out), profitText(craft, snap), ns.Color("muted", L[craft.why])))
         end
     end
     if #lines == 0 then return nil end
@@ -122,7 +212,8 @@ local function patternsCard(snap)
     local lines = {}
     for _, p in ipairs(ns.ENDGAME_PATTERNS.tailoring) do
         local known = ns.KnowsSpell(p.spell)
-        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(ns.ItemIcon(p.out), 14), ns.ItemText(p.out),
+        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(ns.ItemIcon(p.out), 14),
+            itemLink(p.out),
             known and ("  " .. CHECK) or "", ns.Color("muted", L["skill %d"]:format(p.skill)), whereText(p)))
     end
     return { icon = ns.ItemIcon(14152), title = L["Patterns worth chasing"],
@@ -138,13 +229,11 @@ local function bestEnchantsCard(snap)
     local lines = {}
     for _, r in ipairs(rows) do
         local f = r.f
-        local name = ns.SpellName(r.spell, f.name)
-        local specs = r.specs == 1 and L["Best for 1 spec"] or L["Best for %d specs"]:format(r.specs)
-        local short = (f.short and (L[f.short] .. "  ·  ") or "") .. specs
-        local where = whereText(f)
-        if f.rep and not f.unsure then where = where .. ns.Color("muted", "  (" .. L[f.rep] .. ")") end
-        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(spellIcon(r.spell), 14), ns.Color("violet", name),
-            r.known and ("  " .. CHECK) or "", ns.Color("muted", short), where))
+        local name = ("|Hdtench:%d|h%s|h"):format(r.spell, ns.Color("violet", ns.SpellName(r.spell, f.name)))
+        local icons = {}
+        for _, w in ipairs(ns.BestClassesFor(r.spell)) do table.insert(icons, classIcon(w.class, 14)) end
+        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(spellIcon(r.spell), 14), name,
+            r.known and ("  " .. CHECK) or "", table.concat(icons, " "), whereText(f)))
     end
     if later then
         local lf = ns.BEST_FORMULAS and ns.BEST_FORMULAS[later.next]
@@ -155,7 +244,7 @@ local function bestEnchantsCard(snap)
         table.insert(lines, ns.Color("muted", text))
     end
     return { icon = 136244, title = L["Best enchants"],
-        lead = L["What players want on each slot (Timesaver, %s). A check mark means you know it."]:format(ns.BEST_ENCHANTS_DATE or "?"),
+        lead = L["Who wants each enchant (Timesaver, %s). Hover a name for details."]:format(ns.BEST_ENCHANTS_DATE or "?"),
         body = table.concat(lines, "\n") }
 end
 

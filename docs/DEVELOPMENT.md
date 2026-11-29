@@ -98,7 +98,9 @@ Run through this before each release:
     Footer shows *This session: +N Tailoring...* after a skill-up or a disenchant. Entering a cloth
     zone for your level prints one hint (Settings checkbox turns it off).
     **Endgame, Best enchants card** (Enchanting 250+): no blank names or Lua errors; one row per formula with
-    where to get it; at skill 300 no *Later* line, below 300 *Later: N more formulas, next at skill X*
+    class icons and where to get it; hovering a name shows the enchant, *Best for:* by class and spec, the
+    source; shift-click links it, click pins its NPC; hovering a *Patterns worth chasing* name shows the
+    item; at skill 300 no *Later* line, below 300 *Later: N more formulas, next at skill X*
     counts formulas above your skill; an *unsure* source (e.g. Timbermaw) shows no reputation text;
     an alt without Enchanting or under 250 sees no card. Worth confirming from the data: Merchant's
     Favor quartermaster location, Meilosh's reputation level, the AH-only formulas, and that

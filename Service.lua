@@ -155,6 +155,32 @@ local function countSpecs()
     return specCounts
 end
 
+-- Who picks a spell: { { class = "MAGE", specs = { "Arcane", "Fire" } }, ... } in
+-- the usual class order, specs sorted. The data is static, so it's cached per spell.
+local CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+local whoCache = {}
+function ns.BestClassesFor(spell)
+    if whoCache[spell] then return whoCache[spell] end
+    local out = {}
+    for _, class in ipairs(CLASS_ORDER) do
+        local specs = ns.BEST_ENCHANTS and ns.BEST_ENCHANTS[class]
+        if specs then
+            local names = {}
+            for specName, cells in pairs(specs) do
+                for _, s in pairs(cells) do
+                    if s == spell then table.insert(names, specName) break end
+                end
+            end
+            if #names > 0 then
+                table.sort(names)
+                table.insert(out, { class = class, specs = names })
+            end
+        end
+    end
+    whoCache[spell] = out
+    return out
+end
+
 -- Rows { spell, f, specs = N, known } for every formula you know or can learn at
 -- this skill, most popular first; plus `later` = { count, next } for the rest.
 function ns.BestFormulaRows(skill)
