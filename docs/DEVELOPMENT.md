@@ -114,6 +114,9 @@ Run through this before each release:
       Auctionator data; a tailor without Mooncloth sees only the *Learn:* line, Qia click pins the map.
     - Crafts and patterns tables: columns line up, profit right-aligned green/red, skill dim above
       yours, hover shows the why line, Known in green; German text still fits.
+    - Non-enchanter (Tailoring 250+): card shows gear words only, grid at full brightness, no Most
+      wanted line; Mooncloth tile with no alts shows only you.
+    - Enchant an Empty slot on yourself: the row turns Done within ~2 s without a gear swap.
     - Data checks in game: `/dump GetInventoryItemLink("player", slot)` on enchanted gear and compare
       the enchant ID in the link with `effect` in `Data/BestEnchants.lua` for 20017 (shield stamina,
       1886), 20020 (boots stamina, 929) and 20023 (boots agility, 1887); whether Robe of the Archmage

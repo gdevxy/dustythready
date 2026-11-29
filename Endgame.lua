@@ -308,6 +308,10 @@ for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAY
                       "CHARACTER_POINTS_CHANGED" }) do
     ns:On(ev, requestCapture)
 end
+-- Enchanting an equipped item may not fire PLAYER_EQUIPMENT_CHANGED.
+ns:On("UNIT_INVENTORY_CHANGED", function(unit)
+    if unit == "player" then requestCapture() end
+end)
 
 -- Characters for the dropdown: { key, name, class, spec, noTalents, gearSeen, me },
 -- the current one first, then by name. Only records with a class.
@@ -379,7 +383,14 @@ local function gearWord(rec, inv, spell, f)
     if type(g) ~= "table" or not g.item then return "noitem" end
     local locs = pickLocs(spell, f)
     if not locs then return "noitem" end
-    if g.loc and not locs[g.loc] then return "noitem" end
+    local loc = g.loc
+    if not loc then
+        local ok, _, _, _, equipLoc = pcall(GetItemInfoInstant, g.item)
+        loc = ok and equipLoc or nil
+        if loc == "" then loc = nil end
+    end
+    if not loc then return nil end
+    if not locs[loc] then return "noitem" end
     local enchant = tonumber(g.enchant) or 0
     if enchant == 0 then return "empty" end
     if hasEffect(f, enchant) then return "done" end

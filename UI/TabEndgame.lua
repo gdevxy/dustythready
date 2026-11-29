@@ -447,7 +447,7 @@ local function drawPatterns(c, width)
         b.p = p
         b.npc = p.npc
         b.tipExtra = patternRowTip
-        b.colA:SetText(ns.KnowsSpell(p.spell) and ns.Color("good", L["Known"]) or ns.Color("muted", L["skill %d"]:format(p.skill)))
+        b.colA:SetText(ns.KnowsSpell(p.spell) and ns.Color("good", L["Learned"]) or ns.Color("muted", L["skill %d"]:format(p.skill)))
         b.colB:SetText(ns.Color("gold", L[p.src]))
         y = y + ROW_H + ROW_GAP
     end

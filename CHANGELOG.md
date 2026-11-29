@@ -2,11 +2,8 @@
 
 ## v1.6.0
 
-- **Best enchants** per character: pick one, see each slot's best enchant and its status.
-- Best enchants: **All classes** grid shows who wants what.
-- Mooncloth tile: ready or time left, at a glance.
-- Endgame crafts and patterns as compact tables.
-- Endgame: hover any item or enchant for its tooltip.
+- **Best enchants** per character, plus an **All classes** grid: each slot's best enchant and your status.
+- **Endgame**: Mooncloth tile, compact tables, tooltips on every item and enchant.
 - Trade panel: the customer's best enchants first, and the ones you still lack.
 
 ## v1.5.2

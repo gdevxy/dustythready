@@ -358,7 +358,7 @@ local function drawGrid(c, width)
                 b.icon:SetTexture(spellIcon(cell.spell))
                 local early = cell.formula == "early"
                 b.icon:SetDesaturated(early)
-                b.icon:SetAlpha(early and 0.4 or (cell.formula == "learn" and 0.85 or 1))
+                b.icon:SetAlpha(early and 0.4 or (cell.formula == "learn" and 0.7 or 1))
                 b.extra:SetText((cell.extra or 0) > 0 and ("+" .. cell.extra) or "")
                 b:SetPoint("TOPLEFT", c, "TOPLEFT", LABEL_W + (j - 1) * colW + math.floor((colW - CELL) / 2),
                     -(top + math.floor((GRID_ROW_H - CELL) / 2)))

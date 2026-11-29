@@ -361,6 +361,7 @@ ns.LOCALES.deDE = {
     ["No item"] = "Kein Gegenstand",
     ["Enchanted"] = "Verzaubert",
     ["Known"] = "Bekannt",
+    ["Learned"] = "Gelernt",
     ["Learn now"] = "Jetzt lernen",
     ["Too early: %d"] = "Zu früh: %d",
     ["no gear data yet"] = "noch keine Ausrüstungsdaten",

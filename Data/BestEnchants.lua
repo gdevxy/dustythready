@@ -326,7 +326,7 @@ ns.BEST_FORMULAS = {
         where = "Meilosh, Timbermaw Hold, Felwood", rep = "Timbermaw Hold, Honored" },
     [20031] = { effect = 1897, name = "Enchant Weapon - Superior Striking", short = "+5 weapon damage", skill = 300, src = "Drop",
         where = "Spirestone Warlords, Lower Blackrock Spire" },
-    [20017] = { effect = 1886, name = "Enchant Shield - Greater Stamina", short = "+7 Stamina", skill = 265, src = "Vendor", npc = "Mythrin'dir",
+    [20017] = { effect = { 929, 1886 }, name = "Enchant Shield - Greater Stamina", short = "+7 Stamina", skill = 265, src = "Vendor", npc = "Mythrin'dir",
         where = "Darnassus (or Daniel Bartlett, Undercity)" },
     [20016] = { effect = 1890, name = "Enchant Shield - Superior Spirit", short = "+9 Spirit", skill = 280, src = "Drop",
         where = "Scarlet Warders, Eastern Plaguelands" },

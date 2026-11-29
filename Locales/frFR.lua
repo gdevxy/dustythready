@@ -361,6 +361,7 @@ ns.LOCALES.frFR = {
     ["No item"] = "Aucun objet",
     ["Enchanted"] = "Enchanté",
     ["Known"] = "Connue",
+    ["Learned"] = "Appris",
     ["Learn now"] = "À apprendre",
     ["Too early: %d"] = "Trop tôt : %d",
     ["no gear data yet"] = "pas encore de données d'équipement",
