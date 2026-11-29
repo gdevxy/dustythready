@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.6.0
+
+- **Best enchants** card on Endgame: the top enchant for every slot.
+- Formulas above your skill folded into one 'Later' line.
+- Trade panel puts the customer's best enchants for their class first.
+- Trade panel names the best enchants you still need to learn.
+
 ## v1.5.2
 
 - Today: **Swap** between the guide's recipe and a better one you know.

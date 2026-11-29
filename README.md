@@ -31,7 +31,7 @@ Design rules:
 | **Roadmap** | The full 1-300 path for each profession (Forever-specific, including the new Runecloth Cuffs and Mote of Magic recipes). Done steps fade out, your current step is highlighted (with its **Craft** button), alternatives are indented. Enchanting has a *Strange Dust* or *Magic Essence* route. **Shopping list** shows what you still need up to your current cap and can create an **Auctionator shopping list** in one click. |
 | **Disenchant** | Every green/blue/purple weapon or armor in your bags, what it will turn into (with odds), what to do with it (*disenchant it for your Enchanting*, *disenchant and sell the dust*, *sell it on the AH* or *vendor it*) and why, with a **one-click Disenchant** or **Sell** button. A *Cheat sheet* view shows the whole disenchant table, with your level's rows highlighted. |
 | **Where** | Your next stops (trainer, formula, pattern), every trainer by rank for your faction, recipe vendors, vendor-only supplies, and where each cloth drops by level. Click any NPC name (here, in Roadmap notes or Today alerts) to see it pinned on your world map. |
-| **Endgame** | Shows from skill 250: Mooncloth cooldown for all your tailors, crafts that pay at 300, patterns and enchants worth chasing and where they come from. |
+| **Endgame** | Shows from skill 250: Mooncloth cooldown for all your tailors, crafts that pay at 300, patterns worth chasing, and a **Best enchants** card: the best enchant for each slot and where to get its formula. |
 | **Gold** | Money ideas for a low-budget player: disenchant instead of vendoring, enchant for tips (writes your trade-chat ad), sell surplus dust, crafts that sell with a live profit estimate, bolts vs raw cloth, where to farm cloth at your level. |
 
 Also:
@@ -53,7 +53,8 @@ Also:
 - **Sew bolts**: when your Tailoring step needs bolts and you carry the cloth, Today shows a
   **Sew N bolts** button next to Craft.
 - **Enchanting for others**: open a trade and a panel lists the enchants you can put on the customer's
-  item, the mats they should bring, a fair tip, and a *Post my menu* button.
+  item, the mats they should bring, a fair tip, and a *Post my menu* button. Enchants that are best for the customer's class come first, and it
+  tells you which ones you still need to learn.
 - **Alts and mailbox**: material chips show what your other characters and your mailbox hold.
 - **Compact** view (header button): a slim window with just your next crafts and their **Craft** buttons.
 - **Skill-ups are celebrated**: a short banner and sound when a step, rank or trainer cap is reached.
@@ -88,7 +89,9 @@ Optional: install **Auctionator** for AH prices, profit estimates and shopping l
 Leveling paths, trainers, recipe sources and the disenchant table follow the WoW Forever guides on
 [wow-professions.com](https://www.wow-professions.com/forever/) (enchanting, tailoring, disenchanting
 and trainer pages). Item IDs and recipe IDs are Forever IDs. Cloth farming spots and money tips are
-community knowledge. Counts are estimates: once a recipe turns yellow/green you may need a few more.
+community knowledge. The best enchant per slot and class comes from
+[Timesaver](https://timesaver.gg/tools/wow-forever/bis/enchants) (data of 23 November 2026), with formula
+sources from [Wowhead Forever](https://www.wowhead.com/forever/). Counts are estimates: once a recipe turns yellow/green you may need a few more.
 
 ## For developers
 

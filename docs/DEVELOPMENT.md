@@ -86,12 +86,23 @@ Run through this before each release:
 10. **Trade** (needs an alt or a friend): open a trade, they put an item in *Will not be traded*;
     the panel next to the trade window lists fitting enchants with mats and a tip; **Enchant**
     applies it (watch for "action blocked"); *Post my menu* opens a whisper (right-click: `/2`).
+    **Best enchants** (trade): a Mage partner puts gloves in *Will not be traded*; a known Fire Power row
+    comes first, tagged *Best for Fire*. A Paladin's gloves: Healing Power tagged *Best for Holy,
+    Protection*; an unknown pick shows in the muted *Their best: ...: you don't know it yet.* line (with
+    *(at skill N)* when above your skill). With no partner class (partner walked away): no tag, no
+    *Their best* line, no error. A Rogue trades a 2H staff: only enchants that fit a 2H weapon get a tag.
 11. **Alts and mail**: an alt with cloth in bags/bank logs in once; back on the main, a short mat chip
     shows *(+N alts)*, its tooltip lists who has it; open the mailbox with mats attached: *(+N mail)*.
     `/dusty forget <name>` removes an alt.
 12. **Endgame tab** only at skill 250+; Mooncloth cooldown and alert on a tailor who knows it.
     Footer shows *This session: +N Tailoring...* after a skill-up or a disenchant. Entering a cloth
     zone for your level prints one hint (Settings checkbox turns it off).
+    **Endgame, Best enchants card** (Enchanting 250+): no blank names or Lua errors; one row per slot with
+    where to get it; at skill 300 no *Later* line, below 300 *Later: N more formulas, next at skill X*
+    counts formulas above your skill; an *unsure* source (e.g. Timbermaw) shows no reputation text;
+    an alt without Enchanting or under 250 sees no card. Worth confirming from the data: Merchant's
+    Favor quartermaster location, Meilosh's reputation level, the AH-only formulas, and that
+    `GetSpellInfo` resolves 1219587, 1248640 and 1219579 on this client.
 13. **Locale**: `/dusty locale deDE`, `/reload`: German texts, no clipped buttons, binding name in
     German; `/dusty locale auto` to go back.
 
@@ -109,6 +120,10 @@ All game knowledge is in `Data/`. No logic changes needed for most updates.
   `Data/Coords.lua` and lists NPCs it couldn't place. Supply NPCs that only appear in texts go in the
   script's `$extra` list.
 - **Disenchant table**: `Data/Disenchant.lua`. Rows are by *required* level.
+- **Best enchants** (`Data/BestEnchants.lua`): re-copy Timesaver's table
+  (https://timesaver.gg/tools/wow-forever/bis/enchants) into `ns.BEST_ENCHANTS` and update
+  `ns.BEST_ENCHANTS_DATE`. For any new spell, add its source to `ns.BEST_FORMULAS` (Wowhead Forever) and
+  the slot to `Data/EnchantSlots.lua`. Forever has 7-digit spell IDs: ID checks must allow them.
 - IDs: look them up on `https://www.wowhead.com/forever/` (Forever has its own new IDs, e.g.
   Mote of Magic 247786, Runecloth Cuffs 254123). The AtlasLoot data in the game folder
   (`AtlasLootContinued/Data/Profession.lua`) maps recipe spell -> crafted item and is a good
