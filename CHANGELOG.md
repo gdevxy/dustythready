@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.6.3
+## v1.6.4
 
 - Today: **Swap** to the cheapest orange recipe you know.
 - `/dusty orange` lists them all with their cost.
