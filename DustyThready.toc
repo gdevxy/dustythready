@@ -32,6 +32,7 @@ Data\Gold.lua
 Data\EnchantService.lua
 Data\EnchantSlots.lua
 Data\Endgame.lua
+Data\BestEnchants.lua
 Data\RecipeSkill.lua
 Logic.lua
 Craft.lua
