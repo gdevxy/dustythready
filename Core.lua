@@ -327,6 +327,8 @@ local function myRecord()
     rec.updated = time()
     return rec
 end
+ns.MyRecord = myRecord
+ns.MyEntry = myEntry
 
 local function setField(items, id, field, n)
     if type(n) ~= "number" or n <= 0 then n = nil end
