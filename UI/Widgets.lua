@@ -113,7 +113,11 @@ function UI.ProgressBar(parent, color)
     bar.cap:SetWidth(2)
     bar.cap:SetPoint("TOP")
     bar.cap:SetPoint("BOTTOM")
-    bar:SetScript("OnSizeChanged", function(self) self:SetCap(self.capFrac) end)
+    bar:SetScript("OnSizeChanged", function(self)
+        self:SetCap(self.capFrac)
+        if self.SetTicks then self:SetTicks(self.tickFracs) end
+        if self.UpdateGain then self:UpdateGain() end
+    end)
     function bar:SetCap(fraction)
         self.capFrac = fraction
         if not fraction or fraction >= 1 or self:GetWidth() <= 0 then self.cap:Hide() return end
@@ -121,6 +125,81 @@ function UI.ProgressBar(parent, color)
         self.cap:SetPoint("TOP", self, "TOPLEFT", self:GetWidth() * fraction, 0)
         self.cap:SetPoint("BOTTOM", self, "BOTTOMLEFT", self:GetWidth() * fraction, 0)
         self.cap:Show()
+    end
+
+    -- Thin tick marks at fractions of the width (e.g. {0.25, 0.5, 0.75}), under the cap marker.
+    bar.ticks = {}
+    function bar:SetTicks(fractions)
+        self.tickFracs = fractions
+        local w = self:GetWidth()
+        local n = 0
+        if type(fractions) == "table" and w and w > 0 then
+            for _, f in ipairs(fractions) do
+                if type(f) == "number" and f > 0 and f < 1 then
+                    n = n + 1
+                    local t = self.ticks[n]
+                    if not t then
+                        t = self:CreateTexture(nil, "OVERLAY", nil, -1)
+                        t:SetTexture(WHITE)
+                        t:SetVertexColor(C.muted[1], C.muted[2], C.muted[3], 0.55)
+                        t:SetWidth(1)
+                        self.ticks[n] = t
+                    end
+                    t:ClearAllPoints()
+                    t:SetPoint("TOP", self, "TOPLEFT", w * f, 0)
+                    t:SetPoint("BOTTOM", self, "BOTTOMLEFT", w * f, 0)
+                    t:Show()
+                end
+            end
+        end
+        for i = n + 1, #self.ticks do self.ticks[i]:Hide() end
+    end
+
+    -- A lighter segment from fromFraction to the current value ("+N this session").
+    bar.gainTex = bar:CreateTexture(nil, "ARTWORK", nil, 1)
+    bar.gainTex:SetTexture(WHITE)
+    bar.gainTex:SetVertexColor(math.min(1, color[1] * 0.5 + 0.5), math.min(1, color[2] * 0.5 + 0.5),
+        math.min(1, color[3] * 0.5 + 0.5), 0.55)
+    bar.gainTex:Hide()
+    function bar:UpdateGain()
+        local from = self.gainFrom
+        local w = self:GetWidth()
+        local lo, hi = self:GetMinMaxValues()
+        local v = self:GetValue()
+        local range = (hi or 1) - (lo or 0)
+        if not from or not w or w <= 0 or range <= 0 then self.gainTex:Hide() return end
+        local frac = (v - lo) / range
+        if from >= frac then self.gainTex:Hide() return end
+        from = math.max(0, from)
+        self.gainTex:ClearAllPoints()
+        self.gainTex:SetPoint("TOPLEFT", self, "TOPLEFT", w * from, 0)
+        self.gainTex:SetPoint("BOTTOMRIGHT", self, "BOTTOMLEFT", w * math.min(1, frac), 0)
+        self.gainTex:Show()
+    end
+    function bar:SetGain(fromFraction)
+        self.gainFrom = (type(fromFraction) == "number") and fromFraction or nil
+        self:UpdateGain()
+    end
+    bar:SetScript("OnValueChanged", function(self) self:UpdateGain() end)
+
+    -- Soft glow over the whole bar for ~1.2 s; restartable.
+    local glow = bar:CreateTexture(nil, "OVERLAY", nil, 2)
+    glow:SetTexture(WHITE)
+    glow:SetBlendMode("ADD")
+    glow:SetVertexColor(color[1], color[2], color[3], 0.8)
+    glow:SetAllPoints(bar)
+    glow:Hide()
+    local ag = glow:CreateAnimationGroup()
+    local up = ag:CreateAnimation("Alpha")
+    up:SetFromAlpha(0) up:SetToAlpha(1) up:SetDuration(0.25) up:SetOrder(1)
+    local down = ag:CreateAnimation("Alpha")
+    down:SetFromAlpha(1) down:SetToAlpha(0) down:SetDuration(0.95) down:SetOrder(2)
+    ag:SetScript("OnPlay", function() glow:Show() end)
+    ag:SetScript("OnFinished", function() glow:Hide() end)
+    ag:SetScript("OnStop", function() glow:Hide() end)
+    function bar:Flash()
+        if ag:IsPlaying() then ag:Stop() end
+        ag:Play()
     end
     return bar
 end
