@@ -134,6 +134,108 @@ function ns.EnchantsFor(equipLoc)
 end
 
 ---------------------------------------------------------------------------
+-- Best pre-raid enchants (Data\BestEnchants.lua)
+---------------------------------------------------------------------------
+-- How many specs (over all classes) pick each spell. The data is static.
+local specCounts
+local function countSpecs()
+    if specCounts then return specCounts end
+    specCounts = {}
+    for _, specs in pairs(ns.BEST_ENCHANTS or {}) do
+        for _, cells in pairs(specs) do
+            local seen = {}
+            for _, spell in pairs(cells) do
+                if not seen[spell] then
+                    seen[spell] = true
+                    specCounts[spell] = (specCounts[spell] or 0) + 1
+                end
+            end
+        end
+    end
+    return specCounts
+end
+
+-- Rows { spell, f, specs = N, known } for every formula you know or can learn at
+-- this skill, most popular first; plus `later` = { count, next } for the rest.
+function ns.BestFormulaRows(skill)
+    skill = (type(skill) == "number" and skill) or 0
+    local counts = countSpecs()
+    local rows, laterIds = {}, {}
+    for spell, f in pairs(ns.BEST_FORMULAS or {}) do
+        local known = ns.KnowsSpell(spell) and true or false
+        if known or (f.skill or 0) <= skill then
+            table.insert(rows, { spell = spell, f = f, specs = counts[spell] or 0, known = known })
+        else
+            table.insert(laterIds, spell)
+        end
+    end
+    table.sort(rows, function(a, b)
+        if a.specs ~= b.specs then return a.specs > b.specs end
+        local sa, sb = a.f.skill or 0, b.f.skill or 0
+        if sa ~= sb then return sa < sb end
+        return a.spell < b.spell
+    end)
+    local later
+    if #laterIds > 0 then
+        table.sort(laterIds, function(a, b)
+            local fa, fb = ns.BEST_FORMULAS[a], ns.BEST_FORMULAS[b]
+            local sa, sb = fa.skill or 0, fb.skill or 0
+            if sa ~= sb then return sa < sb end
+            local ca, cb = counts[a] or 0, counts[b] or 0
+            if ca ~= cb then return ca > cb end
+            return a < b
+        end)
+        later = { count = #laterIds, next = laterIds[1] }
+    end
+    return rows, later
+end
+
+-- Picks for this class that fit an equip location (INVTYPE_*):
+-- { spell, specs = { "Holy", ... }, known, skill }, most-shared first.
+function ns.BestForClass(classFile, equipLoc)
+    local out = {}
+    local specs = classFile and ns.BEST_ENCHANTS and ns.BEST_ENCHANTS[classFile]
+    if not specs or not equipLoc then return out end
+    local bySpell = {}
+    for specName, cells in pairs(specs) do
+        for _, spell in pairs(cells) do
+            local f = ns.BEST_FORMULAS and ns.BEST_FORMULAS[spell]
+            if f then
+                local slot = ns.EnchantSlotInfo(ns.EnchantSlotKey(spell, f.name))
+                if slot and slot.locs[equipLoc] then
+                    local pick = bySpell[spell]
+                    if not pick then
+                        pick = { spell = spell, specs = {}, known = ns.KnowsSpell(spell) and true or false,
+                                 skill = f.skill }
+                        bySpell[spell] = pick
+                        table.insert(out, pick)
+                    end
+                    local dup = false
+                    for _, s in ipairs(pick.specs) do
+                        if s == specName then dup = true break end
+                    end
+                    if not dup then table.insert(pick.specs, specName) end
+                end
+            end
+        end
+    end
+    for _, pick in ipairs(out) do table.sort(pick.specs) end
+    table.sort(out, function(a, b)
+        if #a.specs ~= #b.specs then return #a.specs > #b.specs end
+        return a.spell < b.spell
+    end)
+    return out
+end
+
+-- Class token ("MAGE") of the player you are trading with, or nil.
+function ns.TradePartnerClass()
+    local ok, _, classFile = pcall(UnitClass, "NPC")
+    classFile = ok and clean(classFile)
+    if type(classFile) == "string" and classFile ~= "" then return classFile end
+    return nil
+end
+
+---------------------------------------------------------------------------
 -- Mats: from the game's recipe data, else from our roadmap
 ---------------------------------------------------------------------------
 local matsCache = {}
