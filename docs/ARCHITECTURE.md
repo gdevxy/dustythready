@@ -61,6 +61,12 @@ for debugging (`/dump DustyThready.Snapshot()`).
     TabPlaces.lua       "Where": next stops, trainers, recipes, supplies, cloth farms
     TabGold.lua         money cards
     TabEndgame.lua      "Endgame" (only shown at 250+): Mooncloth cooldowns, top crafts, patterns
+                        Cards are descriptors; a custom card is { key, icon, title, lead?, headerRight?,
+                        custom = function(frame, width) -> height } (frame = that card type's reused
+                        container, parent is the card; headerRight reserves header pixels for a
+                        widget the custom function anchors; a pcall guards it)
+    EndgameBest.lua     Best enchants card: dropdown (your characters, All classes), per-slot rows with
+                        gear and formula words, the All classes grid, Most wanted line
     Tooltip.lua         item tooltip lines (TooltipDataProcessor)
     Minimap.lua         minimap button (LibDataBroker launcher + LibDBIcon)
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
@@ -226,6 +232,9 @@ first view (`build(page)`), then `refresh(page, snap)` re-lays them out. Rows co
     group is the ruleset (`PvE`, `PvP`, `RP`, `RPPvP`, `HC`, read from `C_GameRules` like
     Auctionator does), or the realm name on clients that have one. No scan at logout: bags read
     empty then. `charsVersion` = 4 (older records were dropped).
+    Endgame also saves per character (written at login and on gear change, `Endgame.lua`): `spec`
+    (talent spec name), `noTalents` (true when no points are spent), `gear` (slot -> `{ item, loc,
+    enchant }`, empty slots absent) and `gearSeen` (epoch seconds of the last capture).
   - `mooncloth["Name-Realm"]` = `{ readyAt = epoch seconds (0 = ready), class }`: Mooncloth
     cooldown per tailor (`Endgame.lua`).
 - `DustyThreadyCharDB` (character): `learned` recipe cache and `scanned` (profession lines whose

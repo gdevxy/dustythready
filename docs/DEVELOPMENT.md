@@ -97,14 +97,29 @@ Run through this before each release:
 12. **Endgame tab** only at skill 250+; Mooncloth cooldown and alert on a tailor who knows it.
     Footer shows *This session: +N Tailoring...* after a skill-up or a disenchant. Entering a cloth
     zone for your level prints one hint (Settings checkbox turns it off).
-    **Endgame, Best enchants card** (Enchanting 250+): no blank names or Lua errors; one row per formula with
-    class icons and where to get it; hovering a name shows the enchant, *Best for:* by class and spec, the
-    source; shift-click links it, click pins its NPC; hovering a *Patterns worth chasing* name shows the
-    item; at skill 300 no *Later* line, below 300 *Later: N more formulas, next at skill X*
-    counts formulas above your skill; an *unsure* source (e.g. Timbermaw) shows no reputation text;
-    an alt without Enchanting or under 250 sees no card. Worth confirming from the data: Merchant's
-    Favor quartermaster location, Meilosh's reputation level, the AH-only formulas, and that
-    `GetSpellInfo` resolves 1219587, 1248640 and 1219579 on this client.
+    **Endgame cards** (Tailoring or Enchanting 250+; no Lua errors, nothing overlaps, other cards unmoved):
+    - *Best enchants* dropdown reads `Name - Class (Spec)` in class colour, you first, alts next
+      (*no gear data yet* / *seen Nd ago*), *All classes* last; the arrow icon shows. After `/reload`
+      it is back on your character.
+    - Rows, one per slot for the spec: gear word *Done* (green, best enchant on), *Upgrade* (other
+      enchant), *Empty*, *No item*, *Enchanted* (not a known best); plus *Known*, *Learn now*,
+      *Too early: N* for the logged-in Enchanting. An alt without saved gear shows *no gear data yet*
+      and only formula words. A Rogue has no Off Hand row. Hover = tooltip with *Best for*; click pins
+      the source NPC; shift-click links.
+    - *All classes* grid: class icons across, slots down; known bright, learn-now dimmer,
+      too-early dark; your class column highlighted; `+N` where specs disagree; *Most wanted you
+      don't know:* icons below (none without Enchanting).
+    - Mooncloth tile (Tailoring): READY (green) or *ready in 2d 4h* with *4-day cooldown*; *Used by:*
+      recipe icons with tooltips; alt tailors in class colour with their state; prices with
+      Auctionator data; a tailor without Mooncloth sees only the *Learn:* line, Qia click pins the map.
+    - Crafts and patterns tables: columns line up, profit right-aligned green/red, skill dim above
+      yours, hover shows the why line, Known in green; German text still fits.
+    - Data checks in game: `/dump GetInventoryItemLink("player", slot)` on enchanted gear and compare
+      the enchant ID in the link with `effect` in `Data/BestEnchants.lua` for 20017 (shield stamina,
+      1886), 20020 (boots stamina, 929) and 20023 (boots agility, 1887); whether Robe of the Archmage
+      uses Mooncloth on Forever; the 5th return of `/dump GetTalentTabInfo(1)` is points spent (if
+      not, specs always read as no talents); `GetSpellInfo` resolves 1219587, 1248640 and 1219579;
+      Merchant's Favor quartermaster location, Meilosh's reputation level, the AH-only formulas.
 13. **Locale**: `/dusty locale deDE`, `/reload`: German texts, no clipped buttons, binding name in
     German; `/dusty locale auto` to go back.
 
