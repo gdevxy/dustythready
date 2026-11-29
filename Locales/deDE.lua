@@ -352,8 +352,12 @@ ns.LOCALES.deDE = {
     ["skill %d"] = "Fertigkeit %d",
     ["Patterns worth chasing"] = "Muster, die sich lohnen",
     ["The robes and bags people still ask for. A check mark means you know it."] = "Die Roben und Taschen, nach denen immer noch gefragt wird. Ein Haken heißt: du kennst es.",
-    ["Enchants people pay for"] = "Verzauberungen, für die Leute zahlen",
-    ["Players bring the mats and tip well for these. A check mark means you know it."] = "Dafür bringen Spieler die Mats und geben gut Trinkgeld. Ein Haken heißt: du kennst es.",
+    ["Best enchants"] = "Beste Verzauberungen",
+    ["What players want on each slot (Timesaver, %s). A check mark means you know it."] = "Was Spieler auf jedem Platz wollen (Timesaver, %s). Ein Haken heißt: du kennst es.",
+    ["Best for %d specs"] = "Beste für %d Skillungen",
+    ["Best for 1 spec"] = "Beste für 1 Skillung",
+    ["Later: %d more formulas, next at skill %d: %s"] = "Später: %d weitere Formeln, die nächste ab Fertigkeit %d: %s",
+    ["Later: 1 more formula, at skill %d: %s"] = "Später: 1 weitere Formel, ab Fertigkeit %d: %s",
     ["Ready now"] = "Jetzt bereit",
     ["ready in"] = "bereit in",
     ["Mooncloth is ready"] = "Mondstoff ist bereit",
@@ -366,6 +370,7 @@ ns.LOCALES.deDE = {
     ["Drop"] = "Beute",
     ["Trainer"] = "Lehrer",
     ["Quest"] = "Quest",
+    ["Rep"] = "Ruf",
 
     -- Tooltip
     ["Not on your path"] = "Nicht auf deinem Weg",

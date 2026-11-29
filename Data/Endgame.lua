@@ -57,20 +57,6 @@ ns.ENDGAME_PATTERNS = {
         { spell = 18406, out = 13858, name = "Runecloth Robe", skill = 260, src = "Trainer",
           where = "Artisan Tailoring trainer" },
     },
-    enchanting = {
-        { spell = 20034, name = "Enchant Weapon - Crusader", short = "+100 Strength and heal procs", skill = 300, src = "Drop",
-          where = "Scarlet Archmages & Praetorians, Tyr's Hand (Eastern Plaguelands)" },
-        -- UNSURE: reputation level needed (Honored in vanilla, we think).
-        { spell = 23800, name = "Enchant Weapon - Agility", short = "+15 Agility", skill = 290, src = "Vendor", npc = "Meilosh",
-          where = "Timbermaw Hold, Felwood (Timbermaw reputation)" },
-        -- UNSURE: vanilla rare drop; exact source not confirmed for Forever.
-        { spell = 20025, name = "Enchant Chest - Greater Stats", short = "+4 all stats", skill = 300, src = "Drop",
-          where = "Rare drop from level 55+ mobs, check the AH" },
-        { spell = 22749, name = "Enchant Weapon - Spell Power", short = "+30 spell damage", skill = 300, src = "Drop",
-          where = "Molten Core trash" },
-        { spell = 22750, name = "Enchant Weapon - Healing Power", short = "+55 healing", skill = 300, src = "Drop",
-          where = "Molten Core trash" },
-    },
 }
 
 -- Fallback names (until the client caches the items) + warm the item cache at login.

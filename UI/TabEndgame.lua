@@ -130,18 +130,32 @@ local function patternsCard(snap)
         body = table.concat(lines, "\n") }
 end
 
-local function enchantsCard(snap)
-    if not snap.enchanting then return nil end
+local function bestEnchantsCard(snap)
+    local e = snap.enchanting
+    if not e then return nil end
+    local rows, later = ns.BestFormulaRows(e.skill)
+    if #rows == 0 and not later then return nil end
     local lines = {}
-    for _, p in ipairs(ns.ENDGAME_PATTERNS.enchanting) do
-        local known = ns.KnowsSpell(p.spell)
-        local name = ns.SpellName(p.spell, p.name)
-        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(spellIcon(p.spell), 14), ns.Color("violet", name),
-            known and ("  " .. CHECK) or "", ns.Color("muted", (p.short and (L[p.short] .. "  ·  ") or "") .. L["skill %d"]:format(p.skill)),
-            whereText(p)))
+    for _, r in ipairs(rows) do
+        local f = r.f
+        local name = ns.SpellName(r.spell, f.name)
+        local specs = r.specs == 1 and L["Best for 1 spec"] or L["Best for %d specs"]:format(r.specs)
+        local short = (f.short and (L[f.short] .. "  ·  ") or "") .. specs
+        local where = whereText(f)
+        if f.rep and not f.unsure then where = where .. ns.Color("muted", "  (" .. L[f.rep] .. ")") end
+        table.insert(lines, ("%s %s%s  %s\n     %s"):format(ns.IconString(spellIcon(r.spell), 14), ns.Color("violet", name),
+            r.known and ("  " .. CHECK) or "", ns.Color("muted", short), where))
     end
-    return { icon = 136244, title = L["Enchants people pay for"],
-        lead = L["Players bring the mats and tip well for these. A check mark means you know it."],
+    if later then
+        local lf = ns.BEST_FORMULAS and ns.BEST_FORMULAS[later.next]
+        local nextSkill = lf and lf.skill or 0
+        local nextName = ns.SpellName(later.next, lf and lf.name)
+        local text = later.count == 1 and L["Later: 1 more formula, at skill %d: %s"]:format(nextSkill, nextName)
+            or L["Later: %d more formulas, next at skill %d: %s"]:format(later.count, nextSkill, nextName)
+        table.insert(lines, ns.Color("muted", text))
+    end
+    return { icon = 136244, title = L["Best enchants"],
+        lead = L["What players want on each slot (Timesaver, %s). A check mark means you know it."]:format(ns.BEST_ENCHANTS_DATE or "?"),
         body = table.concat(lines, "\n") }
 end
 
@@ -158,7 +172,7 @@ local function refresh(page, snap)
     local w = page.scroll:GetWidth()
     if w < 50 then w = 660 end
     local list = {}
-    for _, fn in ipairs({ moonclothCard, craftsCard, patternsCard, enchantsCard }) do
+    for _, fn in ipairs({ moonclothCard, craftsCard, patternsCard, bestEnchantsCard }) do
         local ok, d = pcall(fn, snap)
         if ok and d then table.insert(list, d)
         elseif not ok then geterrorhandler()(d) end

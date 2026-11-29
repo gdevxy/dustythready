@@ -352,8 +352,12 @@ ns.LOCALES.frFR = {
     ["skill %d"] = "compétence %d",
     ["Patterns worth chasing"] = "Patrons qui valent le coup",
     ["The robes and bags people still ask for. A check mark means you know it."] = "Les robes et sacs toujours demandés. Une coche signifie que vous le connaissez.",
-    ["Enchants people pay for"] = "Enchantements que l'on paie",
-    ["Players bring the mats and tip well for these. A check mark means you know it."] = "Les joueurs apportent les composants et donnent de bons pourboires pour ceux-ci. Une coche signifie que vous le connaissez.",
+    ["Best enchants"] = "Meilleurs enchantements",
+    ["What players want on each slot (Timesaver, %s). A check mark means you know it."] = "Ce que les joueurs veulent pour chaque emplacement (Timesaver, %s). Une coche signifie que vous le connaissez.",
+    ["Best for %d specs"] = "Meilleur pour %d spécialisations",
+    ["Best for 1 spec"] = "Meilleur pour 1 spécialisation",
+    ["Later: %d more formulas, next at skill %d: %s"] = "Plus tard : %d formules de plus, la prochaine à la compétence %d : %s",
+    ["Later: 1 more formula, at skill %d: %s"] = "Plus tard : 1 formule de plus, à la compétence %d : %s",
     ["Ready now"] = "Prêt",
     ["ready in"] = "prêt dans",
     ["Mooncloth is ready"] = "L'Étoffe lunaire est prête",
@@ -366,6 +370,7 @@ ns.LOCALES.frFR = {
     ["Drop"] = "Butin",
     ["Trainer"] = "Maître",
     ["Quest"] = "Quête",
+    ["Rep"] = "Réput.",
 
     -- Tooltip
     ["Not on your path"] = "Pas sur votre parcours",
