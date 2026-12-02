@@ -758,8 +758,8 @@ ns.LOCALES.deDE = {
     ["+%d cloth"] = "+%d Stoff",
     ["%s %d%% - your path needs %d more"] = "%s %d%% - dein Weg braucht noch %d",
     ["%s (seen) - your path needs %d more"] = "%s (gesehen) - dein Weg braucht noch %d",
-    ["%s %d%% - %s needs %d more (or %s)"] = "%s %d%% - %s braucht noch %d (oder %s)",
-    ["%s (seen) - %s needs %d more (or %s)"] = "%s (gesehen) - %s braucht noch %d (oder %s)",
+    ["%s %d%% - %d more if you make %s"] = "%s %d%% - noch %d, wenn du %s herstellst",
+    ["%s (seen) - %d more if you make %s"] = "%s (gesehen) - noch %d, wenn du %s herstellst",
     ["%s %d%% - sells, you have enough"] = "%s %d%% - verkäuflich, du hast genug",
     ["%s (seen) - sells, you have enough"] = "%s (gesehen) - verkäuflich, du hast genug",
 }

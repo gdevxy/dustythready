@@ -754,8 +754,8 @@ ns.LOCALES.frFR = {
     ["+%d cloth"] = "+%d tissu",
     ["%s %d%% - your path needs %d more"] = "%s %d%% - votre parcours en veut encore %d",
     ["%s (seen) - your path needs %d more"] = "%s (vu) - votre parcours en veut encore %d",
-    ["%s %d%% - %s needs %d more (or %s)"] = "%s %d%% - %s en veut encore %d (ou %s)",
-    ["%s (seen) - %s needs %d more (or %s)"] = "%s (vu) - %s en veut encore %d (ou %s)",
+    ["%s %d%% - %d more if you make %s"] = "%s %d%% - encore %d si vous faites %s",
+    ["%s (seen) - %d more if you make %s"] = "%s (vu) - encore %d si vous faites %s",
     ["%s %d%% - sells, you have enough"] = "%s %d%% - se vend, vous en avez assez",
     ["%s (seen) - sells, you have enough"] = "%s (vu) - se vend, vous en avez assez",
 }
