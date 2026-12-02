@@ -204,6 +204,9 @@ first view (`build(page)`), then `refresh(page, snap)` re-lays them out. Rows co
   the creature GUID of each loot slot on `LOOT_READY`, from which the NPC ID is learned. Nameplate icons
   hang off `plate.UnitFrame.name` (the plate itself is protected) and are re-applied when a plate is
   recycled; GUIDs and unit data can be secret in combat, so go through `ns.clean`.
+  **Forever leaves `plate.namePlateUnitToken` nil**: read a plate's unit from `plate.UnitFrame.unit`
+  (as DBM does); a plate -> unit map of our own goes stale when plates are recycled.
+  `/dusty radar` prints, per plate, the unit sources and whether the icon is really drawn.
 - **Minimap button**: always go through LibDBIcon. Minimap-button managers (e.g. Leatrix Plus)
   refuse custom buttons and show *This is a custom button* in the tooltip.
 
