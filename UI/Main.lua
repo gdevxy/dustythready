@@ -305,7 +305,7 @@ end
 ---------------------------------------------------------------------------
 function Main:BuildSettings()
     local s = UI.Panel(self.frame, C.panel, C.violet, 0.98)
-    s:SetSize(260, 186)
+    s:SetSize(260, 212)
     s:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -10, -52)
     s:SetFrameLevel(self.frame:GetFrameLevel() + 30)
     s:Hide()
@@ -331,10 +331,12 @@ function Main:BuildSettings()
         function(v) ns.db.tooltip = v end)
     check(L["Cloth farm hints in chat"], -84, function() return ns.db.zoneHints ~= false end,
         function(v) ns.db.zoneHints = v end)
+    check(L["Thread Radar (cloth on nameplates)"], -110, function() return ns.db.radar ~= false end,
+        function(v) ns.db.radar = v ns:Fire("DT_RADAR") end)
     local reset = UI.Button(s, L["Re-center window"], 120, 20, function() ns.db.window = nil self:ResetPosition() end, "ghost")
     reset:SetPoint("BOTTOMLEFT", 12, 10)
     local h1 = UI.Text(s, 10, C.muted)
-    h1:SetPoint("TOPLEFT", 12, -118)
+    h1:SetPoint("TOPLEFT", 12, -144)
     h1:SetWidth(236)
     h1:SetWordWrap(false)
     h1:SetText(L["/dusty opens this window"])

@@ -748,4 +748,12 @@ ns.LOCALES.frFR = {
     ["At Tailoring %d:"] = "À la couture %d :",
     ["Enchanting is short %s %s: %s."] = "Il manque %s %s à l'enchantement : %s.",
     ["Crafting %d/%d"] = "Création %d/%d",
+
+    -- v1.7.0: Thread Radar
+    ["Thread Radar (cloth on nameplates)"] = "Radar de tissu (barres de nom)",
+    ["+%d cloth"] = "+%d tissu",
+    ["%s %d%% - your path needs %d more"] = "%s %d%% - votre parcours en veut encore %d",
+    ["%s (seen) - your path needs %d more"] = "%s (vu) - votre parcours en veut encore %d",
+    ["%s %d%% - sells, you have enough"] = "%s %d%% - se vend, vous en avez assez",
+    ["%s (seen) - sells, you have enough"] = "%s (vu) - se vend, vous en avez assez",
 }

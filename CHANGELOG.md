@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.7.0
+
+- **Thread Radar**: cloth icons on enemy nameplates.
+- Bright icon: your Tailoring path needs it. Dim: it only sells.
+- Target tooltips name the cloth a mob drops.
+- Footer counts the cloth you loot.
+- Switch it off in **Settings**.
+
 ## v1.6.6
 
 - **Disenchant**: says to sell and buy reagents when that gets you more.

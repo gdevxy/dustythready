@@ -58,6 +58,9 @@ Also:
 - **Alts and mailbox**: material chips show what your other characters and your mailbox hold.
 - **Compact** view (header button): a slim window with just your next crafts and their **Craft** buttons.
 - **Skill-ups are celebrated**: a short banner and sound when a step, rank or trainer cap is reached.
+- **Thread Radar**: enemy nameplates show the cloth they drop, bright when your Tailoring path still
+  needs it (up to your trainer cap), dim when you have enough and it just sells. The target tooltip
+  says the same; it learns from drop data and from what you loot. Turn it off in Settings.
 - **Session line** in the footer, **cloth farm hints** in chat when you enter a good zone.
 - **English, German, French** (follows your client; machine-assisted translations).
 - **Minimap button** (drag to move; right-click opens *Disenchant*) and the **addon compartment** entry.

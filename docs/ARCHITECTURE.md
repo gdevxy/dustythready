@@ -39,6 +39,9 @@ for debugging (`/dump DustyThready.Snapshot()`).
                         AtlasLootContinued (fills RECIPE_SKILL gaps; the pool for "cheapest orange")
     Endgame.lua         ns.MOONCLOTH (spell, cooldown, vendor), ns.ENDGAME_CRAFTS (same shape as
                         GOLD_CRAFTS), ns.ENDGAME_PATTERNS (famous patterns / formulas + sources)
+    ClothDrops.lua      GENERATED ns.CLOTHS (the five cloth item IDs) and ns.CLOTH_DROPS (npc ID ->
+                        cloth drop chances) by tools\extract-cloth-drops.ps1 from Wowhead Forever data
+                        (tools\cloth-drops.json)
   Logic.lua             pure-ish functions over data + game state (see below)
   Craft.lua             one-click crafting: craft state, enchant slots (ns.EnchantSlotKey,
                         ns.EnchantShort) and targets, OpenTradeSkill + CraftRecipe
@@ -46,7 +49,9 @@ for debugging (`/dump DustyThready.Snapshot()`).
                         the "Will not be traded" slot, mats from the recipe schematic, quote + tip,
                         "Post my menu" chat line, CraftRecipe + ClickTargetTradeButton(7)
   Endgame.lua           ns.Endgame: Mooncloth cooldown per tailor (account-wide), login / ready alerts
-  Session.lua           ns.Session: "this session" skill-ups, reagents gained, disenchant value
+  Radar.lua             ns.Radar (Thread Radar logic): Enabled / NpcID / Need / ForNpc, and learning
+                        drops on LOOT_READY into DustyThreadyDB.clothLearned (seen mobs, not chances)
+  Session.lua           ns.Session: "this session" skill-ups, reagents and cloth gained, disenchant value
                         (footer line); crafts of the same path recipe in a row and the skill they
                         gave (ns.Session.Run: "Last N crafts: +M skill" on Today)
   UI/
@@ -70,6 +75,8 @@ for debugging (`/dump DustyThready.Snapshot()`).
     EndgameBest.lua     Best enchants card: dropdown (your characters, All classes), per-slot rows with
                         gear and formula words, the All classes grid, Most wanted line
     Tooltip.lua         item tooltip lines (TooltipDataProcessor)
+    Radar.lua           Thread Radar: cloth icons on enemy nameplates (hung off plate.UnitFrame.name,
+                        redone on DT_RADAR and plate add / remove) and the unit tooltip line
     Minimap.lua         minimap button (LibDataBroker launcher + LibDBIcon)
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
     Vendor.lua          "For your next steps" panel docked to the vendor window: supplies your steps
@@ -193,6 +200,10 @@ first view (`build(page)`), then `refresh(page, snap)` re-lays them out. Rows co
   gives the spell or item ID (QuestieTrace, RXPGuides use these).
 - **Bank** (untested in game): bank containers follow RXPGuides (`Enum.BagIndex.CharacterBankTab_*`
   first, else the old -1 + bank bags).
+- **Thread Radar** (`Radar.lua`, `UI/Radar.lua`): `GetLootSourceInfo(slot)` (guarded, in `pcall`) gives
+  the creature GUID of each loot slot on `LOOT_READY`, from which the NPC ID is learned. Nameplate icons
+  hang off `plate.UnitFrame.name` (the plate itself is protected) and are re-applied when a plate is
+  recycled; GUIDs and unit data can be secret in combat, so go through `ns.clean`.
 - **Minimap button**: always go through LibDBIcon. Minimap-button managers (e.g. Leatrix Plus)
   refuse custom buttons and show *This is a custom button* in the tooltip.
 

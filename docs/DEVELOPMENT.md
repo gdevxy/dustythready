@@ -130,6 +130,18 @@ Run through this before each release:
       Merchant's Favor quartermaster location, Meilosh's reputation level, the AH-only formulas.
 13. **Locale**: `/dusty locale deDE`, `/reload`: German texts, no clipped buttons, binding name in
     German; `/dusty locale auto` to go back.
+14. **Thread Radar** (Tailoring learned, a cloth step not yet at the trainer cap):
+    - Enemy nameplates of cloth-dropping mobs show a cloth icon: bright while your path needs that cloth
+      up to the trainer cap, dim gold when you have enough and it only sells. Critters show none.
+    - Plates are recycled while you move through a camp: icons follow the right mob, none stay behind.
+    - Pulling and fighting a pack: no Lua error, no taint messages, icons keep working after combat.
+    - Without Tailoring: no icons at all.
+    - Settings > *Thread Radar* unticked: icons vanish at once; ticked: they come back; it keeps its
+      state after `/reload`.
+    - Target tooltip has the cloth line (percent, or *seen* for a learned mob).
+    - Footer shows `+N cloth` after looting cloth; buying it at the AH or taking it from the mail does
+      not count.
+    - Loot a mob that wasn't in the data and drops cloth: next to its siblings it now shows the icon.
 
 ## Updating game data
 

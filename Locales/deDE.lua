@@ -752,4 +752,12 @@ ns.LOCALES.deDE = {
     ["At Tailoring %d:"] = "Bei Schneiderei %d:",
     ["Enchanting is short %s %s: %s."] = "Verzauberkunst fehlen %s %s: %s.",
     ["Crafting %d/%d"] = "Herstellen %d/%d",
+
+    -- v1.7.0: Thread Radar
+    ["Thread Radar (cloth on nameplates)"] = "Stoff-Radar (Namensplaketten)",
+    ["+%d cloth"] = "+%d Stoff",
+    ["%s %d%% - your path needs %d more"] = "%s %d%% - dein Weg braucht noch %d",
+    ["%s (seen) - your path needs %d more"] = "%s (gesehen) - dein Weg braucht noch %d",
+    ["%s %d%% - sells, you have enough"] = "%s %d%% - verkäuflich, du hast genug",
+    ["%s (seen) - sells, you have enough"] = "%s (gesehen) - verkäuflich, du hast genug",
 }

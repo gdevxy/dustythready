@@ -21,8 +21,9 @@ end
 
 local ready = false
 local base = {}        -- profession key -> skill at session start
-local last = {}        -- reagent id -> last count seen
+local last = {}        -- reagent / cloth id -> last count seen
 local gained = 0       -- reagents gained this session
+local clothGained = 0  -- cloth gained this session (same rules as reagents)
 local des, priced, saved = 0, 0, 0   -- disenchants, how many had prices, copper (DE value - vendor)
 local busy = {}        -- window name -> true while it's open (moves items without "gaining" them)
 local pending          -- { guid, ev, sell } for the disenchant being cast
@@ -34,6 +35,7 @@ end
 
 local function resync()
     for _, id in ipairs(REAGENTS) do last[id] = ns.Count(id) end
+    for _, id in ipairs(ns.CLOTHS or {}) do last[id] = ns.Count(id) end
 end
 
 local function readSkills()
@@ -61,6 +63,12 @@ ns:On("BAG_UPDATE_DELAYED", function()
         local n = ns.Count(id)
         local before = last[id] or n
         if n > before then gained = gained + (n - before) changed = true end
+        last[id] = n
+    end
+    for _, id in ipairs(ns.CLOTHS or {}) do
+        local n = ns.Count(id)
+        local before = last[id] or n
+        if n > before then clothGained = clothGained + (n - before) changed = true end
         last[id] = n
     end
     if changed then ns:RequestRefresh() end
@@ -218,7 +226,7 @@ function Session.Gains()
         local p = b and ns.ProfessionSkill(key:upper())
         skills[key] = (p and p.skill and p.skill > b) and (p.skill - b) or 0
     end
-    return { tailoring = skills.tailoring, enchanting = skills.enchanting, reagents = gained,
+    return { tailoring = skills.tailoring, enchanting = skills.enchanting, reagents = gained, cloth = clothGained,
              disenchants = des, priced = priced, saved = saved }
 end
 
@@ -230,6 +238,7 @@ function Session.FooterText()
     if g.tailoring > 0 then table.insert(parts, ns.Color("gold", L["+%d Tailoring"]:format(g.tailoring))) end
     if g.enchanting > 0 then table.insert(parts, ns.Color("violet", L["+%d Enchanting"]:format(g.enchanting))) end
     if g.reagents > 0 then table.insert(parts, ns.Color("text", L["%d dust"]:format(g.reagents))) end
+    if g.cloth > 0 then table.insert(parts, ns.Color("text", L["+%d cloth"]:format(g.cloth))) end
     if g.priced > 0 and math.abs(g.saved) >= 1 then
         local money = (g.saved > 0 and "+" or "") .. ns.Money(g.saved, true)
         table.insert(parts, ns.Color(g.saved > 0 and "good" or "warn", "~" .. money) .. " " .. L["vs vendoring"])
