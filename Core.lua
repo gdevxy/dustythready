@@ -909,6 +909,9 @@ SlashCmdList.DUSTYTHREADY = function(msg)
         ns.db.minimap.hide = not ns.db.minimap.hide
         ns:Fire("DT_MINIMAP")
         return
+    elseif msg == "radar" then
+        if ns.RadarDebug then ns.RadarDebug() end
+        return
     elseif msg:find("^forget%s") then
         local who = msg:match("^forget%s+(.-)$") or ""
         local n = ns.ForgetChar(who)

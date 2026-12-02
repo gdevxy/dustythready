@@ -99,12 +99,13 @@ local function plateFor(unit)
     return C_NamePlate.GetNamePlateForUnit(unit)
 end
 
--- plate -> its unit token, from NAME_PLATE_UNIT_ADDED. Forever's plates don't
--- always carry namePlateUnitToken, so a re-apply can't rely on it alone.
+-- plate -> its unit token, from NAME_PLATE_UNIT_ADDED: last resort only.
+-- Forever's plates leave namePlateUnitToken nil; UnitFrame.unit is kept right
+-- by the game, while our own map can go stale when plates are recycled.
 local units = setmetatable({}, { __mode = "k" })
 
 local function unitOf(plate)
-    return units[plate] or plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit)
+    return (plate.UnitFrame and plate.UnitFrame.unit) or plate.namePlateUnitToken or units[plate]
 end
 
 local function applyUnit(unit)
@@ -124,6 +125,29 @@ ns:On("NAME_PLATE_UNIT_REMOVED", function(unit)
         if plate and not isForbidden(plate) then hideIcon(plate) end
     end)
 end)
+
+-- Debug: /run DustyThready.RadarDebug() prints, per plate, what the radar
+-- decided and whether its icon is really drawn (and on which frame).
+function ns.RadarDebug()
+    if not (C_NamePlate and C_NamePlate.GetNamePlates) then return end
+    for _, plate in ipairs(C_NamePlate.GetNamePlates() or {}) do
+        local u = unitOf(plate)
+        local okG, g = pcall(UnitGUID, u)
+        local info = okG and infoForGuid(ns.clean(g))
+        local tex = icons[plate]
+        local uf = plate.UnitFrame
+        local okN, nm = pcall(UnitName, u)
+        nm = okN and ns.clean(nm) or "?"
+        print(u, "(map", tostring(units[plate]), "token", tostring(plate.namePlateUnitToken),
+            "uf", tostring(uf and uf.unit) .. ")", tostring(nm), info and info.state or "no info",
+            "tex", tex and "yes" or "no",
+            "shown", tex and tex:IsShown() and "y" or "n",
+            "visible", tex and tex:IsVisible() and "y" or "n",
+            "onUF", tex and uf and tex:GetParent() == uf and "y" or "n",
+            "ufVisible", uf and uf:IsVisible() and "y" or "n",
+            "onName", tex and tex.dtOnName and "y" or "n")
+    end
+end
 
 -- Bags, money, setting or a learned mob changed: redo every visible plate.
 ns:On("DT_RADAR", function()
