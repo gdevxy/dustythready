@@ -24,25 +24,31 @@ local dirty = true
 -- bolts in produced. CapMissing(bolt) is what the path needs beyond the bolts
 -- it sews itself and the ones in your bags: you'll sew those too, so add
 -- their cloth (same rule as the bank list in UI\Bank.lua).
-local function rebuild()
-    dirty = false
-    for k in pairs(need) do need[k] = nil end
+-- Returns the new need table and whether the character has Tailoring.
+local function compute()
+    local fresh = {}
     local snap = ns.Snapshot()
-    hasTailoring = snap.tailoring ~= nil
-    if not hasTailoring then return end
+    if snap.tailoring == nil then return fresh, false end
     local totals, _, _, produced = ns.CapNeeds("tailoring", snap)
     for _, id in ipairs(ns.CLOTHS or {}) do
-        need[id] = ns.CapMissing(totals, produced, id)
+        fresh[id] = ns.CapMissing(totals, produced, id)
     end
     for _, b in ipairs(ns.BOLTS or {}) do
-        if b.bolt and b.cloth and b.n and totals[b.bolt] and need[b.cloth] then
-            need[b.cloth] = need[b.cloth] + ns.CapMissing(totals, produced, b.bolt) * b.n
+        if b.bolt and b.cloth and b.n and totals[b.bolt] and fresh[b.cloth] then
+            fresh[b.cloth] = fresh[b.cloth] + ns.CapMissing(totals, produced, b.bolt) * b.n
         end
     end
+    return fresh, true
 end
 
+-- Only a successful rebuild clears "dirty": if it throws (data not ready yet),
+-- the next call tries again instead of keeping an empty cache.
 local function ensure()
-    if dirty then rebuild() end
+    if not dirty then return end
+    local ok, fresh, has = pcall(compute)
+    if ok then
+        need, hasTailoring, dirty = fresh, has, false
+    end
 end
 
 function Radar.Enabled()
@@ -113,14 +119,20 @@ ns:On("DT_REFRESH", function()
     ns:Fire("DT_RADAR")
 end)
 
--- Learning: cloth looted from a mob the Wowhead data doesn't list.
-ns:On("LOOT_OPENED", function()
+-- Learning: cloth looted from a mob the Wowhead data doesn't list. Read on
+-- LOOT_READY (fast autoloot can empty the slots before LOOT_OPENED), with
+-- LOOT_OPENED as a fallback; once per loot window (reset on LOOT_CLOSED).
+local readThisLoot = false
+
+local function learn()
+    if readThisLoot then return end
     if not ns.db or type(GetNumLootItems) ~= "function" or type(GetLootSlotLink) ~= "function"
         or type(GetLootSourceInfo) ~= "function" then return end
     ns.db.clothLearned = ns.db.clothLearned or {}
     local ok, count = pcall(GetNumLootItems)
     count = ok and ns.clean(count) or nil
-    if type(count) ~= "number" then return end
+    if type(count) ~= "number" or count < 1 then return end
+    readThisLoot = true
     local changed = false
     for slot = 1, count do
         local okLink, link = pcall(GetLootSlotLink, slot)
@@ -142,4 +154,8 @@ ns:On("LOOT_OPENED", function()
         end
     end
     if changed then ns:Fire("DT_RADAR") end
-end)
+end
+
+ns:On("LOOT_READY", learn)
+ns:On("LOOT_OPENED", learn)
+ns:On("LOOT_CLOSED", function() readThisLoot = false end)
