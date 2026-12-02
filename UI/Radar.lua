@@ -99,8 +99,18 @@ local function plateFor(unit)
     return C_NamePlate.GetNamePlateForUnit(unit)
 end
 
+-- plate -> its unit token, from NAME_PLATE_UNIT_ADDED. Forever's plates don't
+-- always carry namePlateUnitToken, so a re-apply can't rely on it alone.
+local units = setmetatable({}, { __mode = "k" })
+
+local function unitOf(plate)
+    return units[plate] or plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit)
+end
+
 local function applyUnit(unit)
-    apply(plateFor(unit), unit)
+    local plate = plateFor(unit)
+    if plate then units[plate] = unit end
+    apply(plate, unit)
 end
 
 ns:On("NAME_PLATE_UNIT_ADDED", function(unit)
@@ -110,6 +120,7 @@ end)
 ns:On("NAME_PLATE_UNIT_REMOVED", function(unit)
     pcall(function()
         local plate = plateFor(unit)
+        if plate then units[plate] = nil end
         if plate and not isForbidden(plate) then hideIcon(plate) end
     end)
 end)
@@ -120,7 +131,7 @@ ns:On("DT_RADAR", function()
     local ok, plates = pcall(C_NamePlate.GetNamePlates)
     if not ok or type(plates) ~= "table" then return end
     for _, plate in ipairs(plates) do
-        pcall(apply, plate, plate.namePlateUnitToken)
+        pcall(apply, plate, unitOf(plate))
     end
 end)
 
