@@ -68,10 +68,23 @@ function ns.Article(word)
 end
 
 -- For a recipe a trainer teaches (no pattern/formula): the rank whose trainers
--- teach it and the first trainer for your faction, e.g. Expert + Kitta Firewind.
+-- teach it, the first trainer for your faction and that trainer's in-game title
+-- (English, show through ns.Article / L[]), e.g. Expert, Kitta Firewind,
+-- "Artisan Enchanter".
+-- Decided by the skill the recipe is learned at (its orange value), against
+-- ns.TEACH_BELOW where Forever moved the brackets, else the rank caps.
 function ns.RecipeTrainer(prof, step, faction)
-    local r = ns.RankForSkill(step.from)
-    return r, ns.TrainersFor(prof, r.key, faction)[1]
+    local s = ns.RECIPE_SKILL[step.spell]
+    local learn = (s and s[1] and s[1] > 0) and s[1] or step.from
+    local below, r = ns.TEACH_BELOW[prof]
+    if below then
+        for _, rr in ipairs(ns.RANKS) do
+            if not r and (not below[rr.key] or learn < below[rr.key]) then r = rr end
+        end
+    end
+    r = r or ns.RankForSkill(learn)
+    local titles = ns.TRAINER_TITLE[prof]
+    return r, ns.TrainersFor(prof, r.key, faction)[1], titles and titles[r.key] or r.name
 end
 
 -- How many times the step can be crafted from what's in your bags (not the bank).
@@ -256,8 +269,8 @@ function ns.CraftState(prof, step, crafts, snap)
         if item then
             st.tip = L["Learn it first: %s (see the Where tab)."]:format(ns.ItemName(item))
         else
-            local r, t = ns.RecipeTrainer(prof, step, snap and snap.faction)
-            st.tip = L["Learn it first from %s %s trainer%s."]:format(ns.Article(r.name), L[LABEL[prof]],
+            local _, t, title = ns.RecipeTrainer(prof, step, snap and snap.faction)
+            st.tip = L["Learn it first from %s%s."]:format(ns.Article(title),
                 t and (": " .. t[1] .. ", " .. ns.ZoneName(t[2])) or "")
         end
         return st

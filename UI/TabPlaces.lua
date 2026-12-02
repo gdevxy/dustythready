@@ -72,9 +72,9 @@ local function nextStops(snap)
                 elseif not item and s.to > p.skill and s.from <= p.skill + 40
                     and ns.RecipeLearnedState(prof, s.spell) == false then
                     -- Trainer-taught recipe we know is missing
-                    local r, t = ns.RecipeTrainer(prof, s, snap.faction)
-                    table.insert(lines, L["%s: learn %s before %d from %s trainer%s"]:format(label,
-                        ns.Color("warn", ns.SpellName(s.spell, s.name)), s.from, ns.Article(r.name),
+                    local _, t, title = ns.RecipeTrainer(prof, s, snap.faction)
+                    table.insert(lines, L["%s: learn %s before %d from %s%s"]:format(label,
+                        ns.Color("warn", ns.SpellName(s.spell, s.name)), s.from, ns.Article(title),
                         t and (" - " .. ns.NpcLink(t[1]) .. " (" .. ns.ZoneName(t[2]) .. ")") or ""))
                 end
             end

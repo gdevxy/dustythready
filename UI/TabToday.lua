@@ -281,8 +281,8 @@ local function layoutCard(card, snap)
             or L["Buy %s"]:format(ns.ItemName(missingItem))), C.warn)
         card.alertTab = "places"
     elseif step and not (step.formula or step.pattern) and ns.RecipeLearnedState(prof, step.spell) == false then
-        local r, t = ns.RecipeTrainer(prof, step, snap.faction)
-        alertLine(card, L["Learn %s from %s trainer%s."]:format(ns.SpellName(step.spell, step.name), ns.Article(r.name),
+        local _, t, title = ns.RecipeTrainer(prof, step, snap.faction)
+        alertLine(card, L["Learn %s from %s%s."]:format(ns.SpellName(step.spell, step.name), ns.Article(title),
             t and (": " .. ns.NpcLink(t[1]) .. ", " .. ns.ZoneName(t[2])) or ""), C.warn)
         card.alertTab = "places"
     end

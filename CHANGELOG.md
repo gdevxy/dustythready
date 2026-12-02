@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.6
+
+- **Disenchant**: says to sell and buy reagents when that gets you more.
+- Trainers are named by their in-game title, e.g. Master Tailor.
+- Fix: right trainer for some Artisan Tailoring recipes.
+
 ## v1.6.5
 
 - Fix: swapped-in recipes on **Today** show the crafted item's icon.

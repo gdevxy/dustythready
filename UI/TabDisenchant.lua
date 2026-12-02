@@ -98,11 +98,23 @@ function ns.DESellChoice(id, link, pred, bound, snap)
     local canDE = snap and snap.canDisenchant
     v.need = canDE and pathNeed(pred, snap) or nil
     if v.need then
-        -- Leveling first, unless the item sells for far more than the reagents
-        -- cost: then selling it and buying the reagents is clearly better
-        -- (only with fresh prices: else leveling stays the safe advice).
-        if net and v.de and not (ahOld or deOld) and net >= 2 * v.de and net - v.de >= 5000 then
-            v.best, v.buyInstead = "ah", true
+        -- Leveling first, unless selling the item (AH or vendor) pays clearly
+        -- more than its reagents are worth: then sell it and buy the reagents,
+        -- you get more of them (only with fresh prices: else disenchanting
+        -- stays the safe advice).
+        local sale, how = (not ahOld) and net or nil, "ah"
+        if v.vendor > (sale or 0) then sale, how = v.vendor, "vendor" end
+        if sale and v.de and not deOld and sale >= 1.5 * v.de and sale - v.de >= 100 then
+            v.best, v.buyInstead = how, true
+            -- How many of the needed reagent: bought with the sale vs. from disenchanting.
+            local p = ns.AHPrice(v.need.id)
+            local got = 0
+            for _, o in ipairs(pred.outcomes) do
+                if o.id == v.need.id then got = got + o.chance * (o.lo + o.hi) / 2 end
+            end
+            if p and p > 0 and got > 0 then
+                v.buyN, v.deN = math.floor(sale / p), got
+            end
         else
             v.best = "progress"
         end
@@ -133,6 +145,13 @@ local function money(c) return c and ns.Money(c, true) or "?" end
 function ns.DEReason(v)
     if v.best == "progress" then
         return L["Your Enchanting still needs %d %s."]:format(math.ceil(v.need.need), ns.ItemName(v.need.id))
+    elseif v.buyInstead and v.buyN and v.buyN >= 1 then
+        -- "Sell it: 12s buys ~4 Strange Dust, disenchanting gives ~1.5."
+        local deN = v.deN >= 10 and tostring(math.floor(v.deN + 0.5)) or ("%.1f"):format(v.deN):gsub("%.0$", "")
+        return L["Sell it: %s buys ~%d %s, disenchanting gives ~%s."]:format(
+            money(v.best == "vendor" and v.vendor or v.ah), v.buyN, ns.ItemName(v.need.id), deN)
+    elseif v.best == "vendor" and v.buyInstead then
+        return L["The vendor pays %s, its reagents ~%s: sell it and buy the reagents."]:format(money(v.vendor), money(v.de))
     elseif v.best == "ah" and v.buyInstead then
         return L["Sells for %s on the AH, its reagents ~%s: sell it and buy the reagents."]:format(money(v.ah), money(v.de))
     elseif v.best == "ah" then

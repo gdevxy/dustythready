@@ -82,12 +82,12 @@ local function notesFor(prof, step, snap)
     elseif not ns.KnowsSpell(step.spell) then
         -- Trainer-taught recipe: say where, and say it loudly once we know it's missing.
         local learned = ns.RecipeLearnedState(prof, step.spell)
-        local r, t = ns.RecipeTrainer(prof, step, snap.faction)
+        local _, t, title = ns.RecipeTrainer(prof, step, snap.faction)
         local who = t and (ns.Color("muted", " · ") .. ns.NpcLink(t[1], t[1], "muted") .. ns.Color("muted", ", " .. ns.ZoneName(t[2]))) or ""
         if learned == false then
-            table.insert(notes, ns.Color("warn", L["Not learned yet: buy it from %s trainer"]:format(ns.Article(r.name))) .. who)
+            table.insert(notes, ns.Color("warn", L["Not learned yet: buy it from %s"]:format(ns.Article(title))) .. who)
         elseif learned == nil then
-            table.insert(notes, ns.Color("muted", L["Taught by %s trainers"]:format(L[r.name])) .. who)
+            table.insert(notes, ns.Color("muted", L["Taught by %s"]:format(ns.Article(title))) .. who)
         end
     end
     if prof == "tailoring" then

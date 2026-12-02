@@ -76,6 +76,26 @@ ns.TRAINERS = {
     },
 }
 
+-- Which trainer rank teaches a recipe, by the skill it is learned at: a rank
+-- teaches recipes learned below its number (the last rank teaches the rest).
+-- Forever moved Tailoring's brackets (wowhead.com/forever "Taught by"):
+-- Small Silk Pack 125 Journeyman, Bolt of Mageweave 140 Expert, Black
+-- Mageweave Leggings 170 Expert, Black Mageweave Shoulders 190 Artisan.
+-- Professions not listed use the rank caps (Enchanting: Expert up to 225).
+ns.TEACH_BELOW = {
+    tailoring = { apprentice = 75, journeyman = 140, expert = 190 },
+}
+
+-- What the game calls the trainers of each rank list above (the NPC's title is
+-- one step up: Expert rank comes from an "Artisan Tailor", Artisan rank from a
+-- "Master Tailor"). Used when telling you which trainer to visit.
+ns.TRAINER_TITLE = {
+    tailoring = { apprentice = "Journeyman Tailor", journeyman = "Expert Tailor",
+                  expert = "Artisan Tailor", artisan = "Master Tailor" },
+    enchanting = { apprentice = "Journeyman Enchanter", journeyman = "Expert Enchanter",
+                   expert = "Artisan Enchanter", artisan = "Master Enchanter" },
+}
+
 -- Recipes you must buy or hunt. step = recipe spell it unlocks.
 ns.RECIPE_SOURCES = {
     { item = 6349, prof = "enchanting", spell = 7793, skill = 125, where = {
