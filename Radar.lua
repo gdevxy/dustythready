@@ -17,8 +17,42 @@ for _, id in ipairs(ns.CLOTHS or {}) do IS_CLOTH[id] = true end
 -- Need cache: cloth still missing up to the cap, rebuilt lazily after DT_REFRESH
 ---------------------------------------------------------------------------
 local need = {}          -- clothID -> count still missing
+local choice = {}        -- clothID -> { step = name, alt = name }: the path's "or"
 local hasTailoring = false
 local dirty = true
+
+-- Does this step use the cloth, directly or through its bolt?
+local function usesCloth(step, clothID)
+    for _, m in ipairs(step.mats or {}) do
+        if m[1] == clothID then return true end
+        for _, b in ipairs(ns.BOLTS or {}) do
+            if b.bolt == m[1] and b.cloth == clothID then return true end
+        end
+    end
+    return false
+end
+
+-- For each cloth: the first step up to the cap that uses it. When that step
+-- has an alternative that doesn't use it, the need is a choice
+-- ("Red Mageweave Bag, or Runecloth Belt").
+local function choicesFor(snap, cap)
+    local out = {}
+    local skill = snap.tailoring and snap.tailoring.skill or 0
+    for _, id in ipairs(ns.CLOTHS or {}) do
+        for _, s in ipairs(ns.Steps("tailoring")) do
+            if skill < s.to and s.from < cap and usesCloth(s, id) then
+                for _, a in ipairs(s.alts or {}) do
+                    if not usesCloth(a, id) then
+                        out[id] = { step = ns.SpellName(s.spell, s.name), alt = ns.SpellName(a.spell, a.name) }
+                        break
+                    end
+                end
+                break
+            end
+        end
+    end
+    return out
+end
 
 -- CapNeeds counts the path's bolt steps: their cloth is in totals and their
 -- bolts in produced. CapMissing(bolt) is what the path needs beyond the bolts
@@ -29,7 +63,7 @@ local function compute()
     local fresh = {}
     local snap = ns.Snapshot()
     if snap.tailoring == nil then return fresh, false end
-    local totals, _, _, produced = ns.CapNeeds("tailoring", snap)
+    local totals, _, cap, produced = ns.CapNeeds("tailoring", snap)
     for _, id in ipairs(ns.CLOTHS or {}) do
         local want = totals[id] or 0
         for _, b in ipairs(ns.BOLTS or {}) do
@@ -39,16 +73,16 @@ local function compute()
         end
         fresh[id] = math.max(0, want - (produced[id] or 0) - ns.Count(id))
     end
-    return fresh, true
+    return fresh, true, choicesFor(snap, cap)
 end
 
 -- Only a successful rebuild clears "dirty": if it throws (data not ready yet),
 -- the next call tries again instead of keeping an empty cache.
 local function ensure()
     if not dirty then return end
-    local ok, fresh, has = pcall(compute)
+    local ok, fresh, has, ch = pcall(compute)
     if ok then
-        need, hasTailoring, dirty = fresh, has, false
+        need, hasTailoring, choice, dirty = fresh, has, ch or {}, false
     end
 end
 
@@ -103,7 +137,9 @@ function Radar.ForNpc(npcID)
         end
     end
     if bestNeed then
-        return { cloth = bestNeed, pct = bestNeedPct, need = need[bestNeed], state = "need" }
+        local c = choice[bestNeed]
+        return { cloth = bestNeed, pct = bestNeedPct, need = need[bestNeed], state = "need",
+                 step = c and c.step, alt = c and c.alt }
     end
     if bestAny then
         return { cloth = bestAny, pct = bestAnyPct, need = need[bestAny] or 0, state = "gold" }

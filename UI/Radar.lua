@@ -167,7 +167,12 @@ local function radarLine(info)
     local text, color
     if info.state == "need" then
         color = "gold"
-        if info.pct then
+        if info.alt and info.pct then
+            text = L["%s %d%% - %s needs %d more (or %s)"]:format(name, math.floor(info.pct + 0.5),
+                info.step, info.need, info.alt)
+        elseif info.alt then
+            text = L["%s (seen) - %s needs %d more (or %s)"]:format(name, info.step, info.need, info.alt)
+        elseif info.pct then
             text = L["%s %d%% - your path needs %d more"]:format(name, math.floor(info.pct + 0.5), info.need)
         else
             text = L["%s (seen) - your path needs %d more"]:format(name, info.need)
