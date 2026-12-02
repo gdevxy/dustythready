@@ -43,7 +43,8 @@ local function choicesFor(snap, cap)
             if skill < s.to and s.from < cap and usesCloth(s, id) then
                 for _, a in ipairs(s.alts or {}) do
                     if not usesCloth(a, id) then
-                        out[id] = { step = ns.SpellName(s.spell, s.name), alt = ns.SpellName(a.spell, a.name) }
+                        out[id] = { step = ns.SpellName(s.spell, s.name), out = s.out,
+                                    alt = ns.SpellName(a.spell, a.name) }
                         break
                     end
                 end
@@ -139,7 +140,7 @@ function Radar.ForNpc(npcID)
     if bestNeed then
         local c = choice[bestNeed]
         return { cloth = bestNeed, pct = bestNeedPct, need = need[bestNeed], state = "need",
-                 step = c and c.step, alt = c and c.alt }
+                 step = c and c.step, stepItem = c and c.out, alt = c and c.alt }
     end
     if bestAny then
         return { cloth = bestAny, pct = bestAnyPct, need = need[bestAny] or 0, state = "gold" }

@@ -162,6 +162,21 @@ end)
 ---------------------------------------------------------------------------
 -- Unit tooltip: one line
 ---------------------------------------------------------------------------
+-- The step's crafted item like a chat link: icon + [Name] in its quality colour.
+-- Falls back to the recipe name when the item isn't cached yet.
+local function stepText(info)
+    local id = info.stepItem
+    local item = id and ns.ItemInfo(id)
+    if not item then return info.step end
+    local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[item.quality or 1]
+    local text = "[" .. item.name .. "]"
+    -- Reopen the line's gold after the link: |r would end it for the rest
+    -- of the sentence (German and French go on after the item).
+    if color and color.hex then text = color.hex .. text .. "|r|cff" .. (ns.HEX.gold or "ffffff") end
+    if item.icon then text = "|T" .. tostring(item.icon) .. ":14|t " .. text end
+    return text
+end
+
 local function radarLine(info)
     local name = ns.ItemName(info.cloth)
     local text, color
@@ -169,9 +184,9 @@ local function radarLine(info)
         color = "gold"
         if info.alt and info.pct then
             text = L["%s %d%% - %d more if you make %s"]:format(name, math.floor(info.pct + 0.5),
-                info.need, info.step)
+                info.need, stepText(info))
         elseif info.alt then
-            text = L["%s (seen) - %d more if you make %s"]:format(name, info.need, info.step)
+            text = L["%s (seen) - %d more if you make %s"]:format(name, info.need, stepText(info))
         elseif info.pct then
             text = L["%s %d%% - your path needs %d more"]:format(name, math.floor(info.pct + 0.5), info.need)
         else
