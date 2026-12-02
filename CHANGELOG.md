@@ -2,11 +2,9 @@
 
 ## v1.7.0
 
-- **Thread Radar**: cloth icons on enemy nameplates.
-- Bright icon: your Tailoring path needs it. Dim: it only sells.
-- Target tooltips name the cloth a mob drops.
+- **Thread Radar**: cloth icons on mobs that drop what your path needs.
+- Mob tooltips show their cloth and drop chance.
 - Footer counts the cloth you loot.
-- Switch it off in **Settings**.
 
 ## v1.6.6
 
