@@ -238,7 +238,7 @@ function Session.FooterText()
     if g.tailoring > 0 then table.insert(parts, ns.Color("gold", L["+%d Tailoring"]:format(g.tailoring))) end
     if g.enchanting > 0 then table.insert(parts, ns.Color("violet", L["+%d Enchanting"]:format(g.enchanting))) end
     if g.reagents > 0 then table.insert(parts, ns.Color("text", L["%d dust"]:format(g.reagents))) end
-    if g.cloth > 0 then table.insert(parts, ns.Color("text", L["+%d cloth"]:format(g.cloth))) end
+    if g.cloth > 0 and ns.Radar and ns.Radar.Enabled() then table.insert(parts, ns.Color("text", L["+%d cloth"]:format(g.cloth))) end
     if g.priced > 0 and math.abs(g.saved) >= 1 then
         local money = (g.saved > 0 and "+" or "") .. ns.Money(g.saved, true)
         table.insert(parts, ns.Color(g.saved > 0 and "good" or "warn", "~" .. money) .. " " .. L["vs vendoring"])

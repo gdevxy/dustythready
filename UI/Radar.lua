@@ -175,7 +175,9 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and
     and Enum.TooltipDataType.Unit then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, onUnit)
 else
-    GameTooltip:HookScript("OnTooltipSetUnit", function(self) onUnit(self) end)
+    pcall(function()
+        GameTooltip:HookScript("OnTooltipSetUnit", function(self) onUnit(self) end)
+    end)
 end
 
 GameTooltip:HookScript("OnTooltipCleared", function(self) self.dtRadarDone = nil end)

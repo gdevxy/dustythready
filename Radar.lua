@@ -31,12 +31,13 @@ local function compute()
     if snap.tailoring == nil then return fresh, false end
     local totals, _, _, produced = ns.CapNeeds("tailoring", snap)
     for _, id in ipairs(ns.CLOTHS or {}) do
-        fresh[id] = ns.CapMissing(totals, produced, id)
-    end
-    for _, b in ipairs(ns.BOLTS or {}) do
-        if b.bolt and b.cloth and b.n and totals[b.bolt] and fresh[b.cloth] then
-            fresh[b.cloth] = fresh[b.cloth] + ns.CapMissing(totals, produced, b.bolt) * b.n
+        local want = totals[id] or 0
+        for _, b in ipairs(ns.BOLTS or {}) do
+            if b.cloth == id and b.bolt and b.n and totals[b.bolt] then
+                want = want + ns.CapMissing(totals, produced, b.bolt) * b.n
+            end
         end
+        fresh[id] = math.max(0, want - (produced[id] or 0) - ns.Count(id))
     end
     return fresh, true
 end
@@ -132,11 +133,11 @@ local function learn()
     local ok, count = pcall(GetNumLootItems)
     count = ok and ns.clean(count) or nil
     if type(count) ~= "number" or count < 1 then return end
-    readThisLoot = true
     local changed = false
     for slot = 1, count do
         local okLink, link = pcall(GetLootSlotLink, slot)
         link = okLink and ns.clean(link) or nil
+        if link ~= nil then readThisLoot = true end
         local itemID = type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
         if itemID and IS_CLOTH[itemID] then
             local src = { pcall(GetLootSourceInfo, slot) }
