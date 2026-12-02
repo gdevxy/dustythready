@@ -44,20 +44,32 @@ local function isForbidden(plate)
     return plate.IsForbidden and plate:IsForbidden()
 end
 
--- The texture for a plate, created once and kept with it (plates are recycled).
-local function iconFor(plate)
-    local tex = icons[plate]
-    if tex then return tex end
+-- Right of the name text when the plate has one, else under the plate.
+-- tex.dtOnName: already sits on the name (no more anchoring needed).
+local function anchor(tex, plate)
     local uf = plate.UnitFrame
-    local parent = uf or plate
-    tex = parent:CreateTexture(nil, "OVERLAY")
-    tex:SetSize(16, 16)
     local name = uf and uf.name
     if name then
+        tex:ClearAllPoints()
         tex:SetPoint("LEFT", name, "RIGHT", 2, 0)
-    else
+        tex.dtOnName = true
+    elseif not tex.dtAnchored then
         tex:SetPoint("TOP", plate, "BOTTOM", 0, 0)
     end
+    tex.dtAnchored = true
+end
+
+-- The texture for a plate, created once and kept with it (plates are recycled).
+-- A plate anchored with the fallback moves to the name once the name exists.
+local function iconFor(plate)
+    local tex = icons[plate]
+    if tex then
+        if not tex.dtOnName then anchor(tex, plate) end
+        return tex
+    end
+    tex = (plate.UnitFrame or plate):CreateTexture(nil, "OVERLAY")
+    tex:SetSize(16, 16)
+    anchor(tex, plate)
     tex:Hide()
     icons[plate] = tex
     return tex
@@ -65,11 +77,9 @@ end
 
 local function apply(plate, unit)
     if not plate or isForbidden(plate) then return end
-    local info = unit and infoForGuid(UnitGUID(unit))
-    if not info then
-        hideIcon(plate)
-        return
-    end
+    hideIcon(plate)
+    local info = unit and infoForGuid(ns.clean(UnitGUID(unit)))
+    if not info then return end
     local tex = iconFor(plate)
     tex:SetTexture(clothIcon(info.cloth))
     if info.state == "need" then
@@ -89,8 +99,12 @@ local function plateFor(unit)
     return C_NamePlate.GetNamePlateForUnit(unit)
 end
 
+local function applyUnit(unit)
+    apply(plateFor(unit), unit)
+end
+
 ns:On("NAME_PLATE_UNIT_ADDED", function(unit)
-    pcall(function() apply(plateFor(unit), unit) end)
+    pcall(applyUnit, unit)
 end)
 
 ns:On("NAME_PLATE_UNIT_REMOVED", function(unit)

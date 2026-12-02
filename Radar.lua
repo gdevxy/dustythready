@@ -67,8 +67,8 @@ end
 ---------------------------------------------------------------------------
 -- "Creature-0-1465-0-2105-448-000043F59F" -> 448 (also Vignette-). nil otherwise.
 function Radar.NpcID(guid)
-    if guid == nil then return nil end
     if issecret and issecret(guid) then return nil end
+    if guid == nil then return nil end
     if type(guid) ~= "string" then return nil end
     local kind, id = guid:match("^(%a+)%-[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-(%d+)")
     if kind ~= "Creature" and kind ~= "Vignette" then return nil end
