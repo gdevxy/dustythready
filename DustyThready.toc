@@ -27,6 +27,7 @@ Data\Tailoring.lua
 Data\Enchanting.lua
 Data\Disenchant.lua
 Data\Places.lua
+Data\ClothDrops.lua
 Data\Coords.lua
 Data\Gold.lua
 Data\EnchantService.lua
