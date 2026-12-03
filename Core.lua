@@ -685,14 +685,6 @@ function ns.Money(copper, short)
     return (neg and "-" or "") .. table.concat(parts, " ")
 end
 
--- Money with the gold / silver / copper coin icons, like the bag and the
--- game's own "Sell Price" line. For tooltips; tables keep ns.Money's text.
-function ns.CoinMoney(copper)
-    if not copper or not GetCoinTextureString then return ns.Money(copper, true) end
-    local ok, s = pcall(GetCoinTextureString, math.floor(copper + 0.5))
-    return (ok and type(s) == "string" and s ~= "") and s or ns.Money(copper, true)
-end
-
 -- Price for one unit: Auctionator's last scanned AH price when available,
 -- else the vendor sell price. Returns copper, source ("ah" | "vendor").
 function ns.Price(id)

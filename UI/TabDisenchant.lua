@@ -178,17 +178,12 @@ local function buildBestLabels()
 end
 buildBestLabels()
 
-local coinMode = false -- ns.DEReason(v, true): coin icons instead of "1g 78s"
-local function money(c)
-    if not c then return "?" end
-    if coinMode then return ns.CoinMoney(c) end
-    return ns.Money(c, true)
-end
+local function money(c) return c and ns.Money(c, true) or "?" end
 
 local amount = ns.Amount -- "12", "3.5", "2"
 
 -- One plain sentence saying why (shared with the item tooltip).
-local function deReason(v)
+function ns.DEReason(v)
     if v.best == "progress" then
         return L["Your Enchanting still needs %d %s."]:format(math.ceil(v.need.need), ns.ItemName(v.need.id))
     elseif v.buyInstead and v.buyN and v.buyN >= 1 then
@@ -226,15 +221,6 @@ local function deReason(v)
         return L["The AH price is weeks old: open the Auction House to refresh it."]
     end
     return L["No AH prices yet: open the Auction House with Auctionator to decide."]
-end
-
--- coins = true: money as coin icons (the item tooltip, next to the game's own Sell Price).
-function ns.DEReason(v, coins)
-    coinMode = coins and true or false
-    local ok, s = pcall(deReason, v)
-    coinMode = false
-    if not ok then error(s, 0) end
-    return s
 end
 
 -- Display order of the verdicts (the "Disenchant next" key takes the first two).
