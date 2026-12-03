@@ -135,9 +135,9 @@ local function addLines(tooltip, id, link, data)
         local v = ns.DESellChoice and ns.DESellChoice(id, link, pred, bound)
         if v and v.best then
             local vals = {}
-            if v.ah then table.insert(vals, L["AH"] .. " " .. ns.Money(v.ah, true)) end
-            if v.de then table.insert(vals, L["DE ~"] .. " " .. ns.Money(v.de, true)) end
-            table.insert(vals, L["vendor"] .. " " .. ns.Money(v.vendor, true))
+            if v.ah then table.insert(vals, L["AH"] .. " " .. ns.CoinMoney(v.ah)) end
+            if v.de then table.insert(vals, L["DE ~"] .. " " .. ns.CoinMoney(v.de)) end
+            table.insert(vals, L["vendor"] .. " " .. ns.CoinMoney(v.vendor))
             tooltip:AddLine("   " .. table.concat(vals, "  ·  "))
             -- The vendor price in the reagent your path needs now: "Vendor price
             -- buys ~11 [Dream Dust]". Only the vendor side: the disenchant side
@@ -146,12 +146,12 @@ local function addLines(tooltip, id, link, data)
             local target = not (v.buyInstead or v.path) and ns.PathReagent and ns.PathReagent(ns.Snapshot())
             if target and (v.vendor or 0) > 0 then
                 tooltip:AddLine("   " .. L["Vendor price buys ~%s %s"]:format(
-                    ns.Amount(v.vendor / target.price), ns.IconString(ns.ItemIcon(target.id), 12)))
+                    ns.Amount(v.vendor / target.price), ns.IconString(ns.ItemIcon(target.id), 14)))
             end
-            tooltip:AddLine("   " .. (ns.DE_BEST_LABEL[v.best] or "") .. "  " .. ns.Color("muted", ns.DEReason(v)), 1, 1, 1, true)
+            tooltip:AddLine("   " .. (ns.DE_BEST_LABEL[v.best] or "") .. "  " .. ns.Color("muted", ns.DEReason(v, true)), 1, 1, 1, true)
         elseif v and v.old then
             -- Same "Not sure yet" as the Disenchant tab: the price it needs is old.
-            tooltip:AddLine("   " .. ns.Color("muted", ns.DEReason(v)), 1, 1, 1, true)
+            tooltip:AddLine("   " .. ns.Color("muted", ns.DEReason(v, true)), 1, 1, 1, true)
         end
         return
     end

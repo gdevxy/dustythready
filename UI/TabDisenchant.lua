@@ -170,26 +170,31 @@ end
 -- (saved variables load after every file has run).
 local function buildBestLabels()
     ns.DE_BEST_LABEL = {
-        progress = ns.Color("violet", "» " .. L["Disenchant"]),
-        gold = ns.Color("good", "» " .. L["Disenchant & sell"]),
-        ah = ns.Color("gold", "» " .. L["Sell on AH"]),
-        vendor = ns.Color("warn", "» " .. L["Vendor it"]),
+        progress = ns.Color("violet", L["Disenchant"]),
+        gold = ns.Color("good", L["Disenchant & sell"]),
+        ah = ns.Color("gold", L["Sell on AH"]),
+        vendor = ns.Color("warn", L["Vendor it"]),
     }
 end
 buildBestLabels()
 
-local function money(c) return c and ns.Money(c, true) or "?" end
+local coinMode = false -- ns.DEReason(v, true): coin icons instead of "1g 78s"
+local function money(c)
+    if not c then return "?" end
+    if coinMode then return ns.CoinMoney(c) end
+    return ns.Money(c, true)
+end
 
 local amount = ns.Amount -- "12", "3.5", "2"
 
 -- One plain sentence saying why (shared with the item tooltip).
-function ns.DEReason(v)
+local function deReason(v)
     if v.best == "progress" then
         return L["Your Enchanting still needs %d %s."]:format(math.ceil(v.need.need), ns.ItemName(v.need.id))
     elseif v.buyInstead and v.buyN and v.buyN >= 1 then
-        -- "Sell it: 12s buys ~4 Strange Dust, disenchanting gives ~1.5."
-        return L["Sell it: %s buys ~%d %s, disenchanting gives ~%s."]:format(
-            money(v.best == "vendor" and v.vendor or v.ah), v.buyN, ns.ItemName(v.need.id), amount(v.deN))
+        -- "Sell it: 1g 78s buys ~11 [Dream Dust]"
+        return L["Sell it: %s buys ~%d %s"]:format(
+            money(v.best == "vendor" and v.vendor or v.ah), v.buyN, ns.IconString(ns.ItemIcon(v.need.id), 14))
     elseif v.path and v.de and (v.best == "vendor" or v.best == "gold" or v.best == "ah") then
         -- In the reagent your path needs now: "41s buys ~3.2 Dream Dust, ..."
         local p, name = v.path.price, ns.ItemName(v.path.id)
@@ -221,6 +226,15 @@ function ns.DEReason(v)
         return L["The AH price is weeks old: open the Auction House to refresh it."]
     end
     return L["No AH prices yet: open the Auction House with Auctionator to decide."]
+end
+
+-- coins = true: money as coin icons (the item tooltip, next to the game's own Sell Price).
+function ns.DEReason(v, coins)
+    coinMode = coins and true or false
+    local ok, s = pcall(deReason, v)
+    coinMode = false
+    if not ok then error(s, 0) end
+    return s
 end
 
 -- Display order of the verdicts (the "Disenchant next" key takes the first two).
