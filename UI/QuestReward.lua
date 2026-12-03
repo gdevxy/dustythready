@@ -4,7 +4,7 @@
 -- The ranking is in Oracle.lua (ns.RankRewards); this file only draws.
 local _, ns = ...
 
-local STAR = "Interface\Common\ReputationStar"
+local STAR = "Interface\\Common\\ReputationStar"
 local THROTTLE = 0.2
 
 local badges = {}        -- reward button -> { frame, text, star }
@@ -12,6 +12,7 @@ local active = false     -- the turn-in window is showing choices we drew for
 local hooked = false
 local waiting = false    -- a throttled redraw is already scheduled
 local lastDraw = 0
+local anyPending = false -- the last draw still has uncached items
 
 local function buttonFor(i)
     if not (QuestInfo_GetRewardButton and QuestInfoFrame and QuestInfoFrame.rewardsFrame) then return nil end
@@ -41,6 +42,7 @@ local function badgeFor(btn)
 end
 
 local function clear()
+    anyPending = false
     for _, b in pairs(badges) do
         b.frame:Hide()
         b.star:Hide()
@@ -58,7 +60,7 @@ local function draw()
     local ok, list, best = pcall(ns.RankRewards, links, count)
     if not ok then geterrorhandler()(list) return end
 
-    local anyPending = false
+    anyPending = false
     for i = 1, count do
         local btn, e = buttonFor(i), list[i]
         if btn and e then
@@ -79,7 +81,7 @@ local function draw()
         end
     end
     lastDraw = GetTime()
-    return anyPending
+
 end
 
 local function hookHide()
@@ -105,7 +107,7 @@ end
 
 -- Uncached rewards load a moment later: redraw, at most once per THROTTLE.
 ns:On("GET_ITEM_INFO_RECEIVED", function()
-    if not active or waiting then return end
+    if not active or waiting or not anyPending then return end
     waiting = true
     local wait = math.max(0, THROTTLE - (GetTime() - lastDraw))
     C_Timer.After(wait, function()
