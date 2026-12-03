@@ -959,8 +959,23 @@ ns:On("GET_ITEM_INFO_RECEIVED", function(_, ok) if ok then ns:RequestRefresh() e
 SLASH_DUSTYTHREADY1 = "/dusty"
 SLASH_DUSTYTHREADY2 = "/dustythready"
 SlashCmdList.DUSTYTHREADY = function(msg)
-    msg = (msg or ""):lower():match("^%s*(.-)%s*$")
-    if msg == "minimap" then
+    local raw = msg or ""
+    msg = raw:lower():match("^%s*(.-)%s*$")
+    if msg == "oracle" or msg:find("^oracle%s") then
+        -- /dusty oracle [item] [item]...: rank shift-clicked items like quest rewards
+        local links = {}
+        for link in raw:gmatch("|c%x+|Hitem:.-|h.-|h|r") do table.insert(links, link) end
+        if #links == 0 then
+            ns.Say(L["/dusty oracle: shift-click the quest rewards after the command."])
+            return
+        end
+        local list, best = ns.RankRewards(links)
+        for i, e in ipairs(list) do
+            print(("%d. %s  %s"):format(i, links[i], ns.RewardLine(e)))
+        end
+        print(best and ("Best: %d"):format(best) or "Best: none")
+        return
+    elseif msg == "minimap" then
         ns.db.minimap.hide = not ns.db.minimap.hide
         ns:Fire("DT_MINIMAP")
         return

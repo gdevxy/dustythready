@@ -41,6 +41,7 @@ Craft.lua
 Service.lua
 Endgame.lua
 Session.lua
+Oracle.lua
 Radar.lua
 Celebrate.lua
 UI\Widgets.lua

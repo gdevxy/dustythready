@@ -170,11 +170,7 @@ buildBestLabels()
 
 local function money(c) return c and ns.Money(c, true) or "?" end
 
--- "12", "3.5", "2": one decimal under 10.
-local function amount(n)
-    if n >= 10 then return tostring(math.floor(n + 0.5)) end
-    return (("%.1f"):format(n):gsub("%.0$", ""))
-end
+local amount = ns.Amount -- "12", "3.5", "2"
 
 -- One plain sentence saying why (shared with the item tooltip).
 function ns.DEReason(v)

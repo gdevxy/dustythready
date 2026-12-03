@@ -181,6 +181,12 @@ function ns.PredictDE(item)
     }
 end
 
+-- "12", "3.5", "2": one decimal under 10.
+function ns.Amount(n)
+    if n >= 10 then return tostring(floor(n + 0.5)) end
+    return (("%.1f"):format(n):gsub("%.0$", ""))
+end
+
 -- "75% 1-2 Soul Dust" style text for one outcome.
 function ns.OutcomeText(o, withIcon)
     local qty = (o.lo == o.hi) and tostring(o.lo) or (o.lo .. "-" .. o.hi)
