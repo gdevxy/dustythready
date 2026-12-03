@@ -4,6 +4,7 @@
 
 - **Quest rewards**: a star marks the best choice for your Enchanting path.
 - **Disenchant**: weighs other items by the dust your path needs now.
+- Item tooltips: how much of that reagent disenchanting or vendoring gets you.
 
 ## v1.7.1
 

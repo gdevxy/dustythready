@@ -31,9 +31,12 @@ end
 --             reagents sold on the AH (5% cut) and turned into the target
 --   "vendor"  vendor it and buy the target reagent with the gold
 -- Sets e.route, e.units, e.needID, e.worth (units in copper, to compare).
-local function inPathReagent(e, pred, v, target, snap)
+-- How many of the path reagent (`target` = { id, price }) an item ends up as:
+-- deN (disenchanted; nil if you can't) and vendorN (vendored, gold spent on
+-- it). Shared by the star and the item tooltip, so they show the same counts.
+function ns.PathReagentCounts(pred, vendor, target, snap)
     local p = target.price
-    local vendorN = (v.vendor or 0) / p
+    local vendorN = (vendor or 0) / p
     local deN
     if pred and snap and snap.canDisenchant then
         deN = 0
@@ -47,6 +50,12 @@ local function inPathReagent(e, pred, v, target, snap)
             end
         end
     end
+    return deN, vendorN
+end
+
+local function inPathReagent(e, pred, v, target, snap)
+    local p = target.price
+    local deN, vendorN = ns.PathReagentCounts(pred, v.vendor, target, snap)
     -- The route follows the Disenchant advice (DESellChoice), so the quest
     -- window and the item tooltip never disagree; only without a verdict
     -- (old prices) the bigger count decides.

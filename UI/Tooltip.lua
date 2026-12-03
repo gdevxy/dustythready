@@ -139,6 +139,17 @@ local function addLines(tooltip, id, link, data)
             if v.de then table.insert(vals, L["DE ~"] .. " " .. ns.Money(v.de, true)) end
             table.insert(vals, L["vendor"] .. " " .. ns.Money(v.vendor, true))
             tooltip:AddLine("   " .. table.concat(vals, "  ·  "))
+            -- The same two options counted in the reagent your path needs now:
+            -- "[Dream Dust] DE ~9  ·  vendor ~10" (what the quest reward star uses).
+            local snap = ns.Snapshot()
+            local target = ns.PathReagent and ns.PathReagent(snap)
+            if target and ns.PathReagentCounts then
+                local deN, vendorN = ns.PathReagentCounts(pred, v.vendor, target, snap)
+                if deN then
+                    tooltip:AddLine("   " .. ns.IconString(ns.ItemIcon(target.id), 12) .. " " ..
+                        L["DE ~"] .. " " .. ns.Amount(deN) .. "  ·  " .. L["vendor"] .. " ~" .. ns.Amount(vendorN))
+                end
+            end
             tooltip:AddLine("   " .. (ns.DE_BEST_LABEL[v.best] or "") .. "  " .. ns.Color("muted", ns.DEReason(v)), 1, 1, 1, true)
         elseif v and v.old then
             -- Same "Not sure yet" as the Disenchant tab: the price it needs is old.
