@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.2
+
+- **Disenchant**: weighs other items by the dust your path needs now.
+
 ## v1.7.1
 
 - Fix: recipe tooltips no longer call unknown recipes known.

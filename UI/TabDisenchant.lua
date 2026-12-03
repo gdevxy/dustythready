@@ -76,6 +76,25 @@ local function pathNeed(pred, snap)
     return best
 end
 
+-- The reagent your Enchanting path needs right now (the key reagent of the
+-- first unfinished step that you don't have enough of yet), with its AH
+-- price: { id, price } or nil. Used to weigh an item that doesn't feed the
+-- path in what you'd actually buy with the gold.
+local function pathReagent(snap)
+    local e = snap and snap.enchanting
+    if not (e and e.skill) or e.skill >= 300 then return nil end
+    for _, s in ipairs(ns.Steps("enchanting")) do
+        if e.skill < s.to then
+            local id = ns.KeyReagent(s)
+            if id and ns.RemainingNeed("enchanting", e.skill, id) - ns.Count(id) > 0 then
+                local p = ns.AHPrice(id)
+                if p and p > 0 then return { id = id, price = p } end
+                return nil
+            end
+        end
+    end
+end
+
 -- What to do with this item, by what matters to you:
 --   "progress"  disenchant: your Enchanting still needs its reagents
 --   "gold"      disenchant: its reagents sell for more than the vendor pays
@@ -118,9 +137,19 @@ function ns.DESellChoice(id, link, pred, bound, snap)
         else
             v.best = "progress"
         end
-    elseif net and net > (v.de or 0) and net > v.vendor then
+    else
+        -- The item doesn't feed your path: weigh every option in the reagent
+        -- the path needs now (Dream Dust...). Disenchanting then means selling
+        -- the dust on the AH (5% cut) to buy that reagent.
+        v.path = canDE and pathReagent(snap) or nil
+    end
+    local de = v.de
+    if v.path and de then de = de * AH_CUT end
+    if v.need then
+        -- decided above
+    elseif net and net > (de or 0) and net > v.vendor then
         if ahOld then v.old, v.age = true, ahAge else v.best = "ah" end
-    elseif canDE and v.de and v.de > v.vendor then
+    elseif canDE and de and de > v.vendor then
         if deOld then v.old, v.age = true, pred.age else v.best = "gold" end
     elseif v.de or not canDE then v.best = "vendor"
     end
@@ -141,15 +170,33 @@ buildBestLabels()
 
 local function money(c) return c and ns.Money(c, true) or "?" end
 
+-- "12", "3.5", "2": one decimal under 10.
+local function amount(n)
+    if n >= 10 then return tostring(math.floor(n + 0.5)) end
+    return (("%.1f"):format(n):gsub("%.0$", ""))
+end
+
 -- One plain sentence saying why (shared with the item tooltip).
 function ns.DEReason(v)
     if v.best == "progress" then
         return L["Your Enchanting still needs %d %s."]:format(math.ceil(v.need.need), ns.ItemName(v.need.id))
     elseif v.buyInstead and v.buyN and v.buyN >= 1 then
         -- "Sell it: 12s buys ~4 Strange Dust, disenchanting gives ~1.5."
-        local deN = v.deN >= 10 and tostring(math.floor(v.deN + 0.5)) or ("%.1f"):format(v.deN):gsub("%.0$", "")
         return L["Sell it: %s buys ~%d %s, disenchanting gives ~%s."]:format(
-            money(v.best == "vendor" and v.vendor or v.ah), v.buyN, ns.ItemName(v.need.id), deN)
+            money(v.best == "vendor" and v.vendor or v.ah), v.buyN, ns.ItemName(v.need.id), amount(v.deN))
+    elseif v.path and v.de and (v.best == "vendor" or v.best == "gold" or v.best == "ah") then
+        -- In the reagent your path needs now: "41s buys ~3.2 Dream Dust, ..."
+        local p, name = v.path.price, ns.ItemName(v.path.id)
+        local deN = amount(v.de * AH_CUT / p)
+        if v.best == "vendor" then
+            return L["The vendor's %s buys ~%s %s, disenchanting only ~%s."]:format(
+                money(v.vendor), amount(v.vendor / p), name, deN)
+        elseif v.best == "gold" then
+            return L["Disenchanting buys ~%s %s, the vendor's %s only ~%s."]:format(
+                deN, name, money(v.vendor), amount(v.vendor / p))
+        end
+        return L["Selling it on the AH buys ~%s %s, disenchanting ~%s."]:format(
+            amount(v.net / p), name, deN)
     elseif v.best == "vendor" and v.buyInstead then
         return L["The vendor pays %s, its reagents ~%s: sell it and buy the reagents."]:format(money(v.vendor), money(v.de))
     elseif v.best == "ah" and v.buyInstead then
