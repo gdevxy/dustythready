@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.1
+
+- Fix: recipe tooltips no longer call unknown recipes known.
+
 ## v1.7.0
 
 - **Thread Radar**: cloth icons on mobs that drop what your path needs.

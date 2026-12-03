@@ -128,7 +128,36 @@ function ns.SpellName(id, fallback)
     return name or fallback or L["Spell %s"]:format(tostring(id))
 end
 
+-- Recipe spell -> profession key ("TAILORING" / "ENCHANTING"), built on first use
+-- (Data\ loads after this file).
+local recipeProf
+local function recipeProfession(id)
+    if not recipeProf then
+        recipeProf = {}
+        for key, steps in pairs({ TAILORING = ns.TAILORING, ENCHANTING = ns.ENCHANTING }) do
+            for _, s in ipairs(steps or {}) do
+                recipeProf[s.spell] = key
+                for _, a in ipairs(s.alts or {}) do recipeProf[a.spell] = key end
+            end
+        end
+        for spell in pairs(ns.ENCHANT_SKILL or {}) do recipeProf[spell] = recipeProf[spell] or "ENCHANTING" end
+    end
+    return recipeProf[id]
+end
+
+-- true when your skill is below what the recipe is learned at (so you can't know it).
+local function belowRecipeSkill(id)
+    local prof = recipeProfession(id)
+    local need = prof and ns.RECIPE_SKILL and ns.RECIPE_SKILL[id] and ns.RECIPE_SKILL[id][1]
+    if not (need and need > 0) then return false end
+    local p = ns.ProfessionSkill(prof)
+    return p and p.skill < need or false
+end
+
 function ns.KnowsSpell(id)
+    -- A recipe you lack the skill to learn can't be known, whatever the cache
+    -- says (a stale entry kept a red formula "known").
+    if belowRecipeSkill(id) then return false end
     if ns.char and ns.char.learned[id] then return true end
     if C_SpellBook and C_SpellBook.IsSpellKnown then
         local ok, known = pcall(C_SpellBook.IsSpellKnown, id)
@@ -817,13 +846,22 @@ end
 ---------------------------------------------------------------------------
 local function cacheLearned()
     if not (C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs) then return end
+    -- Someone else's profession (a chat link, the guild list, an NPC crafter):
+    -- its recipes aren't yours.
+    for _, f in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsNPCCrafting" }) do
+        local fn = C_TradeSkillUI[f]
+        if fn then
+            local okF, yes = pcall(fn)
+            if okF and clean(yes) then return end
+        end
+    end
     local ok, ids = pcall(C_TradeSkillUI.GetAllRecipeIDs)
     if not ok or type(ids) ~= "table" then return end
     local changed = false
     local learnedNow = {}
     for _, id in ipairs(ids) do
         local ok2, info = pcall(C_TradeSkillUI.GetRecipeInfo, id)
-        if ok2 and type(info) == "table" and clean(info.learned) then
+        if ok2 and type(info) == "table" and clean(info.learned) and not belowRecipeSkill(id) then
             learnedNow[id] = true
             if not ns.char.learned[id] then
                 ns.char.learned[id] = true
@@ -833,6 +871,23 @@ local function cacheLearned()
             -- The game says you don't know it: drop a stale entry.
             ns.char.learned[id] = nil
             changed = true
+        end
+    end
+    -- Drop saved recipes of the open profession that the game now says you don't
+    -- know. Unlearned recipes may be missing from GetAllRecipeIDs, so the loop
+    -- above never sees them (a formula stayed "known" for good).
+    local okP, base = pcall(C_TradeSkillUI.GetBaseProfessionInfo or error)
+    local openLine = okP and type(base) == "table" and clean(base.professionID)
+    if openLine then
+        for id in pairs(ns.char.learned) do
+            local key = not learnedNow[id] and recipeProfession(id)
+            if key and ns.SKILL[key] == openLine then
+                local ok3, info = pcall(C_TradeSkillUI.GetRecipeInfo, id)
+                if ok3 and type(info) == "table" and info.learned == false then
+                    ns.char.learned[id] = nil
+                    changed = true
+                end
+            end
         end
     end
     -- Remember which profession's list we've read, so its unlearned recipes
