@@ -96,6 +96,15 @@ local function pathReagent(snap)
 end
 ns.PathReagent = pathReagent -- the quest reward ranking (Oracle.lua) counts in it too
 
+-- Units of reagent `id` one disenchant gives on average.
+local function expectedOf(pred, id)
+    local n = 0
+    for _, o in ipairs(pred.outcomes) do
+        if o.id == id then n = n + o.chance * (o.lo + o.hi) / 2 end
+    end
+    return n
+end
+
 -- What to do with this item, by what matters to you:
 --   "progress"  disenchant: your Enchanting still needs its reagents
 --   "gold"      disenchant: its reagents sell for more than the vendor pays
@@ -118,23 +127,23 @@ function ns.DESellChoice(id, link, pred, bound, snap)
     local canDE = snap and snap.canDisenchant
     v.need = canDE and pathNeed(pred, snap) or nil
     if v.need then
-        -- Leveling first, unless selling the item (AH or vendor) pays clearly
-        -- more than its reagents are worth: then sell it and buy the reagents,
-        -- you get more of them (only with fresh prices: else disenchanting
-        -- stays the safe advice).
+        -- Counted in the reagent the path needs (Dream Dust...), at today's
+        -- prices: disenchanting gives some of it, plus other reagents you'd
+        -- sell (5% cut) to buy more; selling the item (AH or vendor) buys it
+        -- outright. The bigger count wins. Only with fresh prices: else
+        -- disenchanting stays the safe advice.
         local sale, how = (not ahOld) and net or nil, "ah"
         if v.vendor > (sale or 0) then sale, how = v.vendor, "vendor" end
-        if sale and v.de and not deOld and sale >= 1.5 * v.de and sale - v.de >= 100 then
+        local p = ns.AHPrice(v.need.id)
+        local deN, saleN
+        if sale and v.de and not deOld and p and p > 0 and not ns.AHPriceOld(v.need.id) and ns.PathReagentCounts then
+            deN, saleN = ns.PathReagentCounts(pred, sale, { id = v.need.id, price = p }, snap)
+        end
+        if deN and saleN > deN then
             v.best, v.buyInstead = how, true
-            -- How many of the needed reagent: bought with the sale vs. from disenchanting.
-            local p = ns.AHPrice(v.need.id)
-            local got = 0
-            for _, o in ipairs(pred.outcomes) do
-                if o.id == v.need.id then got = got + o.chance * (o.lo + o.hi) / 2 end
-            end
-            if p and p > 0 and got > 0 then
-                v.buyN, v.deN = math.floor(sale / p), got
-            end
+            -- Shown: what the sale buys vs. what disenchanting gives directly
+            -- (the odds in the tooltip), not the sold-reagents average.
+            v.buyN, v.deN = math.floor(saleN + 0.5), expectedOf(pred, v.need.id)
         else
             v.best = "progress"
         end
