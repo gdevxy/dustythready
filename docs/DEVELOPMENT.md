@@ -142,6 +142,16 @@ Run through this before each release:
     - Footer shows `+N cloth` after looting cloth; buying it at the AH or taking it from the mail does
       not count.
     - Loot a mob that wasn't in the data and drops cloth: next to its siblings it now shows the icon.
+15. **Quest reward oracle**:
+    - Turn in a quest with 2-4 choices: each has a short line under its name, one has a star, and nothing
+      overlaps the item name or RXPGuides' icons. The star looks like a star (else switch the texture to
+      `Interface\\RAIDFRAME\\ReadyCheck-Ready`).
+    - A quest with a single reward shows nothing.
+    - The quest log shows no leftover badges.
+    - Settings > item tooltips off: no badges at all.
+    - `/dusty locale deDE` and `frFR`: the line still fits under the name.
+    - `/dusty oracle` plus shift-clicked items: try 3 greens, a green and a potion, and a character
+      without Enchanting.
 
 ## Updating game data
 

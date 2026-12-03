@@ -1,7 +1,8 @@
 # Changelog
 
-## v1.7.2
+## v1.8.0
 
+- **Quest rewards**: each choice shows its dust or vendor value; a star marks the best.
 - **Disenchant**: weighs other items by the dust your path needs now.
 
 ## v1.7.1

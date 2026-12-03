@@ -51,6 +51,8 @@ for debugging (`/dump DustyThready.Snapshot()`).
   Endgame.lua           ns.Endgame: Mooncloth cooldown per tailor (account-wide), login / ready alerts
   Radar.lua             ns.Radar (Thread Radar logic): Enabled / NpcID / Need / ForNpc, and learning
                         drops on LOOT_READY into DustyThreadyDB.clothLearned (seen mobs, not chances)
+  Oracle.lua            ns.Oracle: ranks quest reward choices by what they are worth to your professions
+                        (disenchant dust your path needs, else vendor price)
   Session.lua           ns.Session: "this session" skill-ups, reagents and cloth gained, disenchant value
                         (footer line); crafts of the same path recipe in a row and the skill they
                         gave (ns.Session.Run: "Last N crafts: +M skill" on Today)
@@ -77,6 +79,7 @@ for debugging (`/dump DustyThready.Snapshot()`).
     Tooltip.lua         item tooltip lines (TooltipDataProcessor)
     Radar.lua           Thread Radar: cloth icons on enemy nameplates (hung off plate.UnitFrame.name,
                         redone on DT_RADAR and plate add / remove) and the unit tooltip line
+    QuestReward.lua     badges on the quest reward window: a line under each choice and a star on the best
     Minimap.lua         minimap button (LibDataBroker launcher + LibDBIcon)
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
     Vendor.lua          "For your next steps" panel docked to the vendor window: supplies your steps

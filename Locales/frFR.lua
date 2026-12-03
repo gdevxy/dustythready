@@ -761,4 +761,8 @@ ns.LOCALES.frFR = {
     ["%s (seen) - %d more if you make %s"] = "%s (vu) - encore %d si vous faites %s",
     ["%s %d%% - sells, you have enough"] = "%s %d%% - se vend, vous en avez assez",
     ["%s (seen) - sells, you have enough"] = "%s (vu) - se vend, vous en avez assez",
+    ["/dusty oracle: shift-click the quest rewards after the command."] = "/dusty oracle : Maj-clic sur les récompenses de quête après la commande.",
+    ["» DE: ~%s %s"] = "» Désenchanter : ~%s %s",
+    ["» DE & sell: ~%s"] = "» Désenchanter & vendre : ~%s",
+    ["Vendor %s"] = "Marchand %s",
 }

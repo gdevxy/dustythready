@@ -36,6 +36,8 @@ Design rules:
 
 Also:
 
+- **Quest rewards**: each choice shows its disenchant or vendor value, and a star marks the best one
+  for your professions.
 - **Item tooltips** show what any green/blue/purple disenchants into, its value vs the vendor, and,
   on reagents, how many your remaining steps still need.
 - **Recipe colours**: Today and the Roadmap know when your recipe turns yellow, adjust the crafts
@@ -85,6 +87,7 @@ Optional: install **Auctionator** for AH prices, profit estimates and shopping l
 | `/dusty minimap` | Show / hide the minimap button |
 | `/dusty reset` | Re-center the window |
 | `/dusty orange` | List the orange recipes you know, cheapest first |
+| `/dusty oracle <items>` | Rank shift-clicked items like quest rewards |
 | `/dusty forget <name>` | Forget a deleted character's materials |
 | `/dusty locale deDE` | Force a language (`frFR`, `enUS`, `auto`) |
 
