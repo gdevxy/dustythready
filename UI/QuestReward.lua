@@ -30,14 +30,21 @@ local function badgeFor(btn)
     text:SetJustifyH("LEFT")
     text:SetWordWrap(false)
     if text.SetMaxLines then text:SetMaxLines(1) end
-    local star = f:CreateTexture(nil, "OVERLAY")
-    star:SetSize(16, 16)
-    star:SetPoint("TOPLEFT", btn, "TOPLEFT", -4, 4)
-    star:SetTexture(STAR)
-    star:SetTexCoord(0, 0.5, 0, 0.5)
-    -- Grey first, then tint: DustyThready's violet says where the star comes from.
-    star:SetDesaturated(true)
-    star:SetVertexColor(unpack(ns.C.violet))
+    -- DustyThready's violet says where the star comes from. A tint can only
+    -- darken, so the gold star goes grey first, then a second copy drawn in
+    -- ADD mode lights it back up.
+    local star = CreateFrame("Frame", nil, f)
+    star:SetSize(18, 18)
+    star:SetPoint("TOPLEFT", btn, "TOPLEFT", -5, 5)
+    for _, mode in ipairs({ "BLEND", "ADD" }) do
+        local t = star:CreateTexture(nil, "OVERLAY")
+        t:SetAllPoints(star)
+        t:SetTexture(STAR)
+        t:SetTexCoord(0, 0.5, 0, 0.5)
+        t:SetDesaturated(true)
+        t:SetVertexColor(unpack(ns.C.violet))
+        t:SetBlendMode(mode)
+    end
     b = { frame = f, text = text, star = star }
     f:Hide()
     badges[btn] = b
