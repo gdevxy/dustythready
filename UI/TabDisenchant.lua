@@ -94,6 +94,7 @@ local function pathReagent(snap)
         end
     end
 end
+ns.PathReagent = pathReagent -- the quest reward ranking (Oracle.lua) counts in it too
 
 -- What to do with this item, by what matters to you:
 --   "progress"  disenchant: your Enchanting still needs its reagents

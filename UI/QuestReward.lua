@@ -1,13 +1,13 @@
 -- DustyThready: Quest Reward Oracle UI. On the Blizzard quest turn-in window,
--- every choice gets one short line (what it is worth to your professions) and
--- the best one gets a star. We only mark: we never pick the reward for you.
+-- the choice worth most to your professions gets a violet star (the item
+-- tooltip says why). We only mark: we never pick the reward for you.
 -- The ranking is in Oracle.lua (ns.RankRewards); this file only draws.
 local _, ns = ...
 
 local STAR = "Interface\\Common\\ReputationStar"
 local THROTTLE = 0.2
 
-local badges = {}        -- reward button -> { frame, text, star }
+local badges = {}        -- reward button -> { frame, star }
 local active = false     -- the turn-in window is showing choices we drew for
 local hooked = false
 local waiting = false    -- a throttled redraw is already scheduled
@@ -26,10 +26,6 @@ local function badgeFor(btn)
     local f = CreateFrame("Frame", nil, btn)
     f:SetAllPoints(btn)
     f:SetFrameLevel(btn:GetFrameLevel() + 2)
-    local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    text:SetJustifyH("LEFT")
-    text:SetWordWrap(false)
-    if text.SetMaxLines then text:SetMaxLines(1) end
     -- DustyThready's violet says where the star comes from. A tint can only
     -- darken, so the gold star goes grey first, then a second copy drawn in
     -- ADD mode lights it back up.
@@ -45,7 +41,7 @@ local function badgeFor(btn)
         t:SetVertexColor(unpack(ns.C.violet))
         t:SetBlendMode(mode)
     end
-    b = { frame = f, text = text, star = star }
+    b = { frame = f, star = star }
     f:Hide()
     badges[btn] = b
     return b
@@ -72,22 +68,19 @@ local function draw()
     local ok, list, best = pcall(ns.RankRewards, links, count)
     if not ok then geterrorhandler()(list) return end
 
+    -- A choice still loading could be the best one: no star until all are known.
     anyPending = false
     for i = 1, count do
-        local btn, e = buttonFor(i), list[i]
-        if btn and e then
-            local b = badgeFor(btn)
-            b.text:ClearAllPoints()
-            b.text:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 44, 2)
-            b.text:SetWidth(math.max(40, (btn:GetWidth() or 147) - 48))
-            b.text:SetText(e.line or "")
-            b.frame:Show()
-            b.star:SetShown(i == best)
-            if e.pending then anyPending = true end
-        end
+        if list[i] and list[i].pending then anyPending = true end
     end
     lastDraw = GetTime()
-
+    if anyPending or not best then return end
+    local btn = buttonFor(best)
+    if btn then
+        local b = badgeFor(btn)
+        b.frame:Show()
+        b.star:Show()
+    end
 end
 
 local function hookHide()

@@ -55,7 +55,7 @@ for debugging (`/dump DustyThready.Snapshot()`).
                         (footer line); crafts of the same path recipe in a row and the skill they
                         gave (ns.Session.Run: "Last N crafts: +M skill" on Today)
   Oracle.lua            ns.RankRewards / ns.RewardLine: ranks quest reward choices by what they are
-                        worth to your professions (disenchant dust your path needs, else vendor price)
+                        worth in the reagent your path needs now (ns.PathReagent), else in gold
   UI/
     Widgets.lua         ns.UI: Panel, Text, Button, Pill, ProgressBar, ItemButton, Scroll, Pool,
                         Segmented, LayoutMats (have/need chips, + mailbox/alts counts)
@@ -79,7 +79,7 @@ for debugging (`/dump DustyThready.Snapshot()`).
     Tooltip.lua         item tooltip lines (TooltipDataProcessor)
     Radar.lua           Thread Radar: cloth icons on enemy nameplates (hung off plate.UnitFrame.name,
                         redone on DT_RADAR and plate add / remove) and the unit tooltip line
-    QuestReward.lua     badges on the quest reward window: a line under each choice and a star on the best
+    QuestReward.lua     a violet star on the best choice of the quest reward window
     Minimap.lua         minimap button (LibDataBroker launcher + LibDBIcon)
     Trade.lua           Enchanting service panel docked to the trade window (uses Service.lua)
     Vendor.lua          "For your next steps" panel docked to the vendor window: supplies your steps

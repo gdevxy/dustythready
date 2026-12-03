@@ -36,7 +36,8 @@ Design rules:
 
 Also:
 
-- **Quest rewards**: each choice shows its disenchant or vendor value, and a star marks the best one
+- **Quest rewards**: a violet star marks the choice worth most to your Enchanting path, counted in the
+  reagent it needs now (disenchant it, or vendor it and buy that reagent)
   for your professions.
 - **Item tooltips** show what any green/blue/purple disenchants into, its value vs the vendor, and,
   on reagents, how many your remaining steps still need.
