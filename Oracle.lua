@@ -29,8 +29,9 @@ end
 -- A nil or uncached link gives { pending = true } (never an error).
 local function evaluate(link, snap)
     local e = { worth = 0, pending = false, guess = false }
-    local info = link and ns.ItemInfo(link)
     local id = link and itemID(link)
+    -- By number: ItemInfo only asks the client to load an uncached item for ids.
+    local info = id and ns.ItemInfo(id)
     if not (info and id) then
         e.pending = true
         e.line = ns.RewardLine(e)
@@ -50,8 +51,8 @@ local function evaluate(link, snap)
         e.worth = math.max(v.vendor or 0, (v.de or 0) * AH_CUT)
     else
         e.worth = v.vendor or 0
-        -- Old prices behind the verdict (v.old): the
-        -- vendor price is only a guess. Vendor prices alone are certain.
+        -- Old prices behind the verdict (v.old): the vendor price is only a guess.
+        -- A vendor price alone is certain.
         if v.old then e.guess = true end
     end
     e.line = ns.RewardLine(e)

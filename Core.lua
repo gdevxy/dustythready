@@ -964,7 +964,7 @@ SlashCmdList.DUSTYTHREADY = function(msg)
     if msg == "oracle" or msg:find("^oracle%s") then
         -- /dusty oracle [item] [item]...: rank shift-clicked items like quest rewards
         local links = {}
-        for link in raw:gmatch("|c%x+|Hitem:.-|h.-|h|r") do table.insert(links, link) end
+        for link in raw:gmatch("|c[^|]*|Hitem:.-|h.-|h|r") do table.insert(links, link) end
         if #links == 0 then
             ns.Say(L["/dusty oracle: shift-click the quest rewards after the command."])
             return
