@@ -50,9 +50,9 @@ local function evaluate(link, snap)
         e.worth = math.max(v.vendor or 0, (v.de or 0) * AH_CUT)
     else
         e.worth = v.vendor or 0
-        -- No verdict (old prices, no Enchanting, cannot disenchant): the
-        -- vendor price is only a guess at what the item is worth to you.
-        if not v.best then e.guess = true end
+        -- Old prices behind the verdict (v.old): the
+        -- vendor price is only a guess. Vendor prices alone are certain.
+        if v.old then e.guess = true end
     end
     e.line = ns.RewardLine(e)
     return e
