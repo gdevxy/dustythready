@@ -97,7 +97,9 @@ function ns.RewardLine(e)
     if e.needN and e.needID then
         return ns.Color("violet", L["» DE: ~%s %s"]:format(ns.Amount(e.needN), ns.ItemName(e.needID)))
     elseif e.v.best == "gold" then
-        return ns.Color("good", L["» DE & sell: ~%s"]:format(ns.Money(e.worth, true)))
+        return ns.Color("good", L["» DE & sell: ~%s"]:format(ns.Money((e.v.de or 0) * AH_CUT, true)))
     end
-    return ns.Color("muted", L["Vendor %s"]:format(ns.Money(e.v.vendor or 0, true)))
+    local vendor = ns.Money(e.v.vendor or 0, true)
+    if e.guess then return ns.Color("muted", L["Vendor ~%s"]:format(vendor)) end
+    return ns.Color("muted", L["Vendor %s"]:format(vendor))
 end

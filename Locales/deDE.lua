@@ -769,4 +769,7 @@ ns.LOCALES.deDE = {
     ["» DE: ~%s %s"] = "» Entzaubern: ~%s %s",
     ["» DE & sell: ~%s"] = "» Entzaubern & verkaufen: ~%s",
     ["Vendor %s"] = "Händler %s",
+    ["Vendor ~%s"] = "Händler ~%s",
+    ["Best: %d"] = "Beste: %d",
+    ["Best: none"] = "Beste: keine",
 }

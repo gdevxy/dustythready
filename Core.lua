@@ -971,9 +971,10 @@ SlashCmdList.DUSTYTHREADY = function(msg)
         end
         local list, best = ns.RankRewards(links)
         for i, e in ipairs(list) do
-            print(("%d. %s  %s"):format(i, links[i], ns.RewardLine(e)))
+            print(("%d. %s  %s  [%s%s]"):format(i, links[i], ns.RewardLine(e),
+                ns.Money(e.worth or 0, true), e.guess and " (guess)" or ""))
         end
-        print(best and ("Best: %d"):format(best) or "Best: none")
+        print(best and L["Best: %d"]:format(best) or L["Best: none"])
         return
     elseif msg == "minimap" then
         ns.db.minimap.hide = not ns.db.minimap.hide

@@ -51,7 +51,9 @@ end
 
 local function draw()
     clear()
-    if not active then return end
+    -- An early OnHide may have cleared `active`: the visible window is the truth.
+    if not (QuestInfoRewardsFrame and QuestInfoRewardsFrame:IsVisible()) then return end
+    active = true
     if not (ns.db and ns.db.tooltip and ns.RankRewards and GetNumQuestChoices) then return end
     local count = GetNumQuestChoices() or 0
     if count < 2 then return end
@@ -65,15 +67,9 @@ local function draw()
         local btn, e = buttonFor(i), list[i]
         if btn and e then
             local b = badgeFor(btn)
-            local name = btn.Name
             b.text:ClearAllPoints()
-            if name then
-                b.text:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -1)
-                b.text:SetWidth(math.max(40, name:GetWidth() or 100))
-            else
-                b.text:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 44, 3)
-                b.text:SetWidth(math.max(40, (btn:GetWidth() or 140) - 48))
-            end
+            b.text:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 44, 2)
+            b.text:SetWidth(math.max(40, (btn:GetWidth() or 147) - 48))
             b.text:SetText(e.line or "")
             b.frame:Show()
             b.star:SetShown(i == best)
@@ -112,6 +108,6 @@ ns:On("GET_ITEM_INFO_RECEIVED", function()
     local wait = math.max(0, THROTTLE - (GetTime() - lastDraw))
     C_Timer.After(wait, function()
         waiting = false
-        if active then draw() end
+        draw()
     end)
 end)
