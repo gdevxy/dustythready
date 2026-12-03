@@ -95,7 +95,8 @@ end
 function ns.RewardLine(e)
     if e.pending or not e.v then return ns.Color("muted", "...") end
     if e.needN and e.needID then
-        return ns.Color("violet", L["» DE: ~%s %s"]:format(ns.Amount(e.needN), ns.ItemName(e.needID)))
+        -- The reagent's icon, not its name: "Dream Dust" doesn't fit under an item name.
+        return ns.Color("violet", L["» DE: ~%s %s"]:format(ns.Amount(e.needN), ns.IconString(ns.ItemIcon(e.needID), 12)))
     elseif e.v.best == "gold" then
         return ns.Color("good", L["» DE & sell: ~%s"]:format(ns.Money((e.v.de or 0) * AH_CUT, true)))
     end
