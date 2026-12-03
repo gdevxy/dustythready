@@ -768,6 +768,7 @@ ns.LOCALES.deDE = {
     ["/dusty oracle: shift-click the quest rewards after the command."] = "/dusty oracle: Shift-klicke die Questbelohnungen nach dem Befehl.",
     ["» DE: ~%s %s"] = "» Entzaubern: ~%s %s",
     ["» Vendor: ~%s %s"] = "» Händler: ~%s %s",
+    ["Vendor price buys ~%s %s"] = "Händlerpreis kauft ~%s %s",
     ["» DE & sell: ~%s"] = "» Entzaubern & verkaufen: ~%s",
     ["Vendor %s"] = "Händler %s",
     ["Vendor ~%s"] = "Händler ~%s",

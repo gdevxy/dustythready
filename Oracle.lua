@@ -33,7 +33,7 @@ end
 -- Sets e.route, e.units, e.needID, e.worth (units in copper, to compare).
 -- How many of the path reagent (`target` = { id, price }) an item ends up as:
 -- deN (disenchanted; nil if you can't) and vendorN (vendored, gold spent on
--- it). Shared by the star and the item tooltip, so they show the same counts.
+-- it). Used to rank quest rewards for the star.
 function ns.PathReagentCounts(pred, vendor, target, snap)
     local p = target.price
     local vendorN = (vendor or 0) / p
