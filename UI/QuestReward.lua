@@ -35,6 +35,9 @@ local function badgeFor(btn)
     star:SetPoint("TOPLEFT", btn, "TOPLEFT", -4, 4)
     star:SetTexture(STAR)
     star:SetTexCoord(0, 0.5, 0, 0.5)
+    -- Grey first, then tint: DustyThready's violet says where the star comes from.
+    star:SetDesaturated(true)
+    star:SetVertexColor(unpack(ns.C.violet))
     b = { frame = f, text = text, star = star }
     f:Hide()
     badges[btn] = b
