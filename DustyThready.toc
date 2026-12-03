@@ -64,3 +64,4 @@ UI\Bank.lua
 UI\Trainer.lua
 UI\ZoneHint.lua
 UI\Radar.lua
+UI\QuestReward.lua

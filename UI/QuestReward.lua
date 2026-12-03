@@ -1,0 +1,115 @@
+-- DustyThready: Quest Reward Oracle UI. On the Blizzard quest turn-in window,
+-- every choice gets one short line (what it is worth to your professions) and
+-- the best one gets a star. We only mark: we never pick the reward for you.
+-- The ranking is in Oracle.lua (ns.RankRewards); this file only draws.
+local _, ns = ...
+
+local STAR = "Interface\Common\ReputationStar"
+local THROTTLE = 0.2
+
+local badges = {}        -- reward button -> { frame, text, star }
+local active = false     -- the turn-in window is showing choices we drew for
+local hooked = false
+local waiting = false    -- a throttled redraw is already scheduled
+local lastDraw = 0
+
+local function buttonFor(i)
+    if not (QuestInfo_GetRewardButton and QuestInfoFrame and QuestInfoFrame.rewardsFrame) then return nil end
+    local ok, btn = pcall(QuestInfo_GetRewardButton, QuestInfoFrame.rewardsFrame, i)
+    return ok and btn or nil
+end
+
+local function badgeFor(btn)
+    local b = badges[btn]
+    if b then return b end
+    local f = CreateFrame("Frame", nil, btn)
+    f:SetAllPoints(btn)
+    f:SetFrameLevel(btn:GetFrameLevel() + 2)
+    local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+    if text.SetMaxLines then text:SetMaxLines(1) end
+    local star = f:CreateTexture(nil, "OVERLAY")
+    star:SetSize(16, 16)
+    star:SetPoint("TOPLEFT", btn, "TOPLEFT", -4, 4)
+    star:SetTexture(STAR)
+    star:SetTexCoord(0, 0.5, 0, 0.5)
+    b = { frame = f, text = text, star = star }
+    f:Hide()
+    badges[btn] = b
+    return b
+end
+
+local function clear()
+    for _, b in pairs(badges) do
+        b.frame:Hide()
+        b.star:Hide()
+    end
+end
+
+local function draw()
+    clear()
+    if not active then return end
+    if not (ns.db and ns.db.tooltip and ns.RankRewards and GetNumQuestChoices) then return end
+    local count = GetNumQuestChoices() or 0
+    if count < 2 then return end
+    local links = {}
+    for i = 1, count do links[i] = GetQuestItemLink("choice", i) end
+    local ok, list, best = pcall(ns.RankRewards, links, count)
+    if not ok then geterrorhandler()(list) return end
+
+    local anyPending = false
+    for i = 1, count do
+        local btn, e = buttonFor(i), list[i]
+        if btn and e then
+            local b = badgeFor(btn)
+            local name = btn.Name
+            b.text:ClearAllPoints()
+            if name then
+                b.text:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -1)
+                b.text:SetWidth(math.max(40, name:GetWidth() or 100))
+            else
+                b.text:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 44, 3)
+                b.text:SetWidth(math.max(40, (btn:GetWidth() or 140) - 48))
+            end
+            b.text:SetText(e.line or "")
+            b.frame:Show()
+            b.star:SetShown(i == best)
+            if e.pending then anyPending = true end
+        end
+    end
+    lastDraw = GetTime()
+    return anyPending
+end
+
+local function hookHide()
+    if hooked or not QuestInfoRewardsFrame then return end
+    hooked = true
+    QuestInfoRewardsFrame:HookScript("OnHide", function()
+        active = false
+        clear()
+    end)
+end
+
+ns:On("QUEST_COMPLETE", function()
+    active = true
+    C_Timer.After(0.05, function()
+        hookHide()
+        draw()
+    end)
+end)
+
+for _, ev in ipairs({ "QUEST_FINISHED", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_GREETING" }) do
+    ns:On(ev, function() active = false; clear() end)
+end
+
+-- Uncached rewards load a moment later: redraw, at most once per THROTTLE.
+ns:On("GET_ITEM_INFO_RECEIVED", function()
+    if not active or waiting then return end
+    waiting = true
+    local wait = math.max(0, THROTTLE - (GetTime() - lastDraw))
+    C_Timer.After(wait, function()
+        waiting = false
+        if active then draw() end
+    end)
+end)
