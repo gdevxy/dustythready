@@ -188,8 +188,9 @@ function ns.DEReason(v)
         return L["Your Enchanting still needs %d %s."]:format(math.ceil(v.need.need), ns.ItemName(v.need.id))
     elseif v.buyInstead and v.buyN and v.buyN >= 1 then
         -- "Sell it: 1g 78s buys ~11 [Dream Dust]"
-        return L["Sell it: %s buys ~%d %s"]:format(
-            money(v.best == "vendor" and v.vendor or v.ah), v.buyN, ns.IconString(ns.ItemIcon(v.need.id), 14))
+        local icon = ns.IconString(ns.ItemIcon(v.need.id), 14)
+        if v.best == "vendor" then return L["Vendor it: %s buys ~%d %s"]:format(money(v.vendor), v.buyN, icon) end
+        return L["Sell on AH: %s buys ~%d %s"]:format(money(v.ah), v.buyN, icon)
     elseif v.path and v.de and (v.best == "vendor" or v.best == "gold" or v.best == "ah") then
         -- In the reagent your path needs now: "41s buys ~3.2 Dream Dust, ..."
         local p, name = v.path.price, ns.ItemName(v.path.id)
@@ -204,7 +205,7 @@ function ns.DEReason(v)
         return L["Selling it on the AH buys ~%s %s, disenchanting ~%s."]:format(
             amount(v.net / p), name, deN)
     elseif v.best == "vendor" and v.buyInstead then
-        return L["The vendor pays %s, its reagents ~%s: sell it, buy them."]:format(money(v.vendor), money(v.de))
+        return L["The vendor pays %s, its reagents ~%s: vendor it, buy the reagents."]:format(money(v.vendor), money(v.de))
     elseif v.best == "ah" and v.buyInstead then
         return L["Sells for %s on the AH, its reagents ~%s: sell it, buy them."]:format(money(v.ah), money(v.de))
     elseif v.best == "ah" then
@@ -320,7 +321,7 @@ local MESSAGES = {
     combat = "Can't disenchant in combat.",
     nolearn = "Learn Enchanting (any trainer) to disenchant.",
     empty = "Nothing to disenchant in your bags.",
-    ah = "Nothing left worth disenchanting: sell the rest (see the Disenchant tab).",
+    ah = "Nothing left worth disenchanting: the Disenchant tab says vendor or AH.",
     -- (English keys: shown through L[] below)
 }
 local lastMessage = 0
