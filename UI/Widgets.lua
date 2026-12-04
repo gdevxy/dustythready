@@ -513,11 +513,12 @@ function UI.LayoutMats(container, pool, mats, width, x0, y0)
         local need = m.need
         local ok = m.have >= need
         nowOk[m.id] = ok
-        if chip.dtFlashAG then
-            -- a reused chip must not carry a half-finished flash
+        if chip.dtFlashAG and chip.dtFlashId ~= m.id then
+            -- a chip reused for another item must not carry a half-finished flash
             if chip.dtFlashAG:IsPlaying() then chip.dtFlashAG:Stop() end
             chip.dtFlashTex:Hide()
         end
+        chip.dtFlashId = m.id
         if ok and prevOk and prevOk[m.id] == false then flashChip(chip) end
         local col = ok and ns.HEX.good or ns.HEX.warn
         local more, lines = "", nil

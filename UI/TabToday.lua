@@ -82,6 +82,7 @@ local function makeProfCard(parent, prof)
         end)
     end)
     af:HookScript("OnEnter", function()
+        if not card.alertTab then return end
         local c = card.alertColor
         if c then card.alertBg:SetVertexColor(c[1] * 0.5, c[2] * 0.5, c[3] * 0.5, 1) end
         hoverTip(af, true)
@@ -381,7 +382,8 @@ local function layoutCard(card, snap)
     card.note:SetPoint("TOPLEFT", 12, -y)
     card.note:SetWidth(width)
     if noteText then
-        local nc = card.alertFrame:IsShown() and C.muted or noteColor or C.good
+        local nc = noteColor or C.good
+        if card.alertFrame:IsShown() and nc ~= C.bad then nc = C.muted end
         card.note:SetTextColor(nc[1], nc[2], nc[3])
         card.note:SetText(noteText)
         y = y + card.note:GetStringHeight() + 6
@@ -587,7 +589,7 @@ local function synergyLines(snap)
                 if #from > 1 then lines.sources = from end
                 table.insert(lines, L["Enchanting is short %s %s: %s."]
                     :format(ns.Color("warn", short), ns.IconString(ns.ItemIcon(key), 14) .. " " .. ns.ItemText(key),
-                        from[1]))
+                        from[1] .. (#from > 1 and ns.Color("muted", " (+" .. (#from - 1) .. ")") or "")))
             end
         end
     end

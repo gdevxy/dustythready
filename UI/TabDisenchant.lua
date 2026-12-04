@@ -519,7 +519,7 @@ local function makeRow(parent)
     r.deAlt = deButton("ghost", 90)             -- possible, not advised
     r.deAlt.tip = L["Not advised, but you can still disenchant it."]
 
-    r.sell = UI.Button(r, L["Vendor"], 96, 26, nil, "primary") -- advice: vendor it
+    r.sell = UI.Button(r, L["Vendor it"], 96, 26, nil, "primary") -- advice: vendor it
     r.sell:SetPoint("RIGHT", -8, 0)
 
     r.value = UI.Text(r, 12, C.text, "CENTER")  -- advice you act on elsewhere ("» Sell on AH")
@@ -617,7 +617,7 @@ local function buildBags(page)
     v.summary.text:SetPoint("RIGHT", -12, 0)
     v.summary.text:SetSpacing(3)
     -- "Sell 5 greens (1g 20s)": every green the advice says to vendor, while a vendor is open.
-    v.sellAll = UI.Button(v.summary, L["Vendor"], 150, 24, nil, "primary")
+    v.sellAll = UI.Button(v.summary, L["Vendor it"], 150, 24, nil, "primary")
     v.sellAll:SetPoint("TOPRIGHT", -10, -10)
     v.sellAll:Hide()
     -- "Bind a key" next to the key hint, while no key is bound.
