@@ -143,6 +143,22 @@ function UI.CraftControl(parent, wide)
         self.btn.text:SetTextColor(on and 1 or C.muted[1], on and 1 or C.muted[2], on and 1 or C.muted[3])
     end
 
+    -- Alpha dip on the button text (0.3 s), created once.
+    function f:PulseLabel()
+        local text = self.btn and self.btn.text
+        if not text or not text.CreateAnimationGroup then return end
+        if not self.pulseAG then
+            local ag = text:CreateAnimationGroup()
+            local down = ag:CreateAnimation("Alpha")
+            down:SetFromAlpha(1) down:SetToAlpha(0.35) down:SetDuration(0.12) down:SetOrder(1)
+            local up = ag:CreateAnimation("Alpha")
+            up:SetFromAlpha(0.35) up:SetToAlpha(1) up:SetDuration(0.18) up:SetOrder(2)
+            self.pulseAG = ag
+        end
+        if self.pulseAG:IsPlaying() then self.pulseAG:Stop() end
+        self.pulseAG:Play()
+    end
+
     -- Returns the width the control takes.
     function f:Update(prof, step, crafts, snap)
         self.prof, self.step = prof, step
@@ -153,6 +169,13 @@ function UI.CraftControl(parent, wide)
             st.label = L["Crafting %d/%d"]:format(prog.done, prog.total)
             st.tip = nil
             st.enabled = false
+            -- Count advanced on the same spell: one short dip-and-return on the label.
+            if self.lastDone and self.lastSpell == prog.spell and prog.done > self.lastDone then
+                self:PulseLabel()
+            end
+            self.lastDone, self.lastSpell = prog.done, prog.spell
+        else
+            self.lastDone, self.lastSpell = nil, nil
         end
         self.btn:SetLabel(st.label)
         self.btn.tip = st.tip

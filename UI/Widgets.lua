@@ -89,6 +89,26 @@ function UI.Pill(parent, color)
         self.text:SetText(t)
         self:SetWidth(self.text:GetStringWidth() + 12)
     end
+    -- Quick pop (1 -> 1.3 -> 1, 0.3 s total); created on first use, restartable.
+    function f:Pop()
+        if not self.dtPop then
+            local ag = self:CreateAnimationGroup()
+            local function scaleStep(from, to, order)
+                local s = ag:CreateAnimation("Scale")
+                if s.SetScaleFrom then
+                    s:SetScaleFrom(from, from) s:SetScaleTo(to, to)
+                else
+                    s:SetScale(to / from, to / from)
+                end
+                s:SetDuration(0.15) s:SetOrder(order)
+            end
+            scaleStep(1, 1.3, 1)
+            scaleStep(1.3, 1, 2)
+            self.dtPop = ag
+        end
+        if self.dtPop:IsPlaying() then self.dtPop:Stop() end
+        self.dtPop:Play()
+    end
     return f
 end
 
@@ -456,15 +476,43 @@ local function inBank(id, have)
 end
 
 -- A row of "have/need" reagent chips, wrapping inside width. Returns height.
+-- One quick green pulse (0.35 s) over a chip; the animation is created once per chip.
+local function flashChip(chip)
+    if not chip.dtFlashAG then
+        local tex = chip:CreateTexture(nil, "OVERLAY")
+        tex:SetTexture(WHITE)
+        tex:SetBlendMode("ADD")
+        tex:SetVertexColor(C.good[1], C.good[2], C.good[3], 0.45)
+        tex:SetAllPoints(chip)
+        tex:Hide()
+        local ag = tex:CreateAnimationGroup()
+        local up = ag:CreateAnimation("Alpha")
+        up:SetFromAlpha(0) up:SetToAlpha(1) up:SetDuration(0.1) up:SetOrder(1)
+        local down = ag:CreateAnimation("Alpha")
+        down:SetFromAlpha(1) down:SetToAlpha(0) down:SetDuration(0.25) down:SetOrder(2)
+        ag:SetScript("OnPlay", function() tex:Show() end)
+        ag:SetScript("OnFinished", function() tex:Hide() end)
+        ag:SetScript("OnStop", function() tex:Hide() end)
+        chip.dtFlashAG = ag
+    end
+    if chip.dtFlashAG:IsPlaying() then chip.dtFlashAG:Stop() end
+    chip.dtFlashAG:Play()
+end
+
 function UI.LayoutMats(container, pool, mats, width, x0, y0)
     local x, y = x0 or 0, y0 or 0
     local rowH = 20
+    local prevOk = container.dtMatOk       -- nil on the first layout: no flash
+    local nowOk = {}
     for _, m in ipairs(mats) do
         local chip = pool:Get()
         chip:SetParent(container)
         chip.btn:SetItem(m.id)
         local need = m.need
         local ok = m.have >= need
+        nowOk[m.id] = ok
+        if ok and prevOk and prevOk[m.id] == false then flashChip(chip)
+        elseif chip.dtFlashAG and chip.dtFlashAG:IsPlaying() then chip.dtFlashAG:Stop() end
         local col = ok and ns.HEX.good or ns.HEX.warn
         local more, lines = "", nil
         if not ok then more, lines = elsewhere(m.id, m.have, need) end
@@ -493,6 +541,7 @@ function UI.LayoutMats(container, pool, mats, width, x0, y0)
         chip:SetPoint("TOPLEFT", container, "TOPLEFT", x, -y)
         x = x + w + 4
     end
+    container.dtMatOk = nowOk
     if #mats == 0 then return 0 end
     return y + rowH - (y0 or 0)
 end

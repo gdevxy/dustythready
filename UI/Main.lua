@@ -262,9 +262,11 @@ function Main:Refresh()
             local col = progress and C.violet or (gold and C.good or C.muted)
             deBtn.badge:SetLabel(tostring(n), col)
             deBtn.badge:Show()
+            if self.lastDECount and n > self.lastDECount and deBtn.badge.Pop then deBtn.badge:Pop() end
         else
             deBtn.badge:Hide()
         end
+        self.lastDECount = n
     end
 
     -- Prices older than 2 days: say how old, in the warn colour.

@@ -707,6 +707,17 @@ local function refresh(page, snap)
     if #list == 0 then
         bag.text:SetText(ns.Color("muted", L["No greens or blues in your bags right now. Loot some, or sew some!"]))
         bag.btn:Hide()
+        -- Bags just got cleared (was non-empty): fade the message in once.
+        if page.bagHadItems and bag.text.CreateAnimationGroup then
+            if not page.bagFadeAG then
+                local ag = bag.text:CreateAnimationGroup()
+                local a = ag:CreateAnimation("Alpha")
+                a:SetFromAlpha(0) a:SetToAlpha(1) a:SetDuration(0.35) a:SetOrder(1)
+                page.bagFadeAG = ag
+            end
+            if page.bagFadeAG:IsPlaying() then page.bagFadeAG:Stop() end
+            page.bagFadeAG:Play()
+        end
     else
         -- What to do with them: disenchant for your Enchanting / for gold, sell, vendor.
         local n = { progress = 0, gold = 0, ah = 0, vendor = 0 }
@@ -733,6 +744,7 @@ local function refresh(page, snap)
         end
         bag.btn:Show()
     end
+    page.bagHadItems = #list > 0
 
     page.scroll:SetContentHeight(top + 10 + sh + 10 + 48 + 4)
 end
