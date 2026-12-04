@@ -148,6 +148,7 @@ local function shortText(q)
 end
 
 local function fillRow(r, e, q, profOpen, combat)
+    if not r.enchant or r.enchant.spell ~= e.spell then r.chips.dtMatOk = nil end -- other recipe: no flash
     r.enchant = e
     r.icon:SetSpellIcon(e.spell)
     r.icon.spellID = e.spell

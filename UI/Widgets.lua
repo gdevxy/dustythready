@@ -484,13 +484,15 @@ local function flashChip(chip)
         tex:SetBlendMode("ADD")
         tex:SetVertexColor(C.good[1], C.good[2], C.good[3], 0.45)
         tex:SetAllPoints(chip)
+        tex:SetAlpha(0)
         tex:Hide()
+        chip.dtFlashTex = tex
         local ag = tex:CreateAnimationGroup()
         local up = ag:CreateAnimation("Alpha")
         up:SetFromAlpha(0) up:SetToAlpha(1) up:SetDuration(0.1) up:SetOrder(1)
         local down = ag:CreateAnimation("Alpha")
         down:SetFromAlpha(1) down:SetToAlpha(0) down:SetDuration(0.25) down:SetOrder(2)
-        ag:SetScript("OnPlay", function() tex:Show() end)
+        ag:SetScript("OnPlay", function() tex:SetAlpha(0) tex:Show() end)
         ag:SetScript("OnFinished", function() tex:Hide() end)
         ag:SetScript("OnStop", function() tex:Hide() end)
         chip.dtFlashAG = ag
@@ -511,8 +513,12 @@ function UI.LayoutMats(container, pool, mats, width, x0, y0)
         local need = m.need
         local ok = m.have >= need
         nowOk[m.id] = ok
-        if ok and prevOk and prevOk[m.id] == false then flashChip(chip)
-        elseif chip.dtFlashAG and chip.dtFlashAG:IsPlaying() then chip.dtFlashAG:Stop() end
+        if chip.dtFlashAG then
+            -- a reused chip must not carry a half-finished flash
+            if chip.dtFlashAG:IsPlaying() then chip.dtFlashAG:Stop() end
+            chip.dtFlashTex:Hide()
+        end
+        if ok and prevOk and prevOk[m.id] == false then flashChip(chip) end
         local col = ok and ns.HEX.good or ns.HEX.warn
         local more, lines = "", nil
         if not ok then more, lines = elsewhere(m.id, m.have, need) end

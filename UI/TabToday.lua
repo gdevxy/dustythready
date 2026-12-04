@@ -430,7 +430,9 @@ local function layoutCard(card, snap)
     card.matsBox:SetPoint("TOPLEFT", 12, -y)
     card.matsBox:SetSize(width, 20)
     card.chips:Release()
-    local h = UI.LayoutMats(card.matsBox, card.chips, ns.Mats(pick, crafts), width, 0, 0)
+    if card.matsBox.dtSpell ~= pick.spell then card.matsBox.dtMatOk = nil end -- other step: no flash
+    card.matsBox.dtSpell = pick.spell
+    local h =UI.LayoutMats(card.matsBox, card.chips, ns.Mats(pick, crafts), width, 0, 0)
     y = y + h + 8
 
     card.craft:ClearAllPoints()
