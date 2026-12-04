@@ -131,7 +131,7 @@ local function makeProfCard(parent, prof)
         if ns.Compact and ns.Compact:IsShown() then ns.Compact:Refresh() end
     end)
     sw:SetScript("OnEnter", function(self)
-        self.text:SetTextColor(C.text[1], C.text[2], C.text[3])
+        if self.setLine then self.text:SetText(self.setLine(true)) end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(L["Craft this one instead."], 1, 1, 1, true)
         if self.cheap then
@@ -144,7 +144,7 @@ local function makeProfCard(parent, prof)
         GameTooltip:Show()
     end)
     sw:SetScript("OnLeave", function(self)
-        self.text:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+        if self.setLine then self.text:SetText(self.setLine(false)) end
         GameTooltip:Hide()
     end)
     sw:Hide()
@@ -406,11 +406,18 @@ local function layoutCard(card, snap)
             card.swap.compare = L["%s now: %s to %d."]:format(stepName(pick),
                 mc > 0 and ns.Money(mc, true) or L["your bags"], pick.to)
         end
-        -- One quiet line: strip the colour codes so the whole line is muted (white on hover).
-        local line = L["Swap to %s"]:format(ns.RecipeText(other, ns.RecipeColor(other.spell, p.skill))) .. cost
-        line = line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-        card.swap.text:SetText(line)
-        card.swap.text:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+        -- One quiet line: wording and cost muted (white on hover), the recipe keeps its difficulty colour.
+        local sw = card.swap
+        local mark = "\1" -- placeholder for the recipe text inside the muted wording
+        local recipeText = ns.RecipeText(other, ns.RecipeColor(other.spell, p.skill))
+        local wording = L["Swap to %s"]:format(mark) .. cost
+        sw.setLine = function(hover)
+            local key = hover and "text" or "muted"
+            local a, b = wording:find(mark, 1, true)
+            if not a then return ns.Color(key, wording) end
+            return ns.Color(key, wording:sub(1, a - 1)) .. recipeText .. ns.Color(key, wording:sub(b + 1))
+        end
+        sw.text:SetText(sw.setLine(false))
         card.swap:SetWidth(math.min(width, card.swap.text:GetStringWidth() + 4))
         card.swap.text:SetWidth(card.swap:GetWidth())
         card.swap:Show()
