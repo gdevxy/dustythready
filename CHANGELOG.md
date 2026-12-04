@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.9.0
+
+- **Today**: one clear call per card, quieter extras.
+- Thread & Dust: one verdict; more sources on hover.
+- **Gold**: live cards first, tips folded away.
+- Shorter, consistent wording on every tab and panel.
+- Icon buttons in the header.
+- Small animations when materials, crafts and bags change.
+
 ## v1.8.1
 
 - Fix: Red Mageweave and Mooncloth bag sizes match WoW Forever (14 and 18 slots).
