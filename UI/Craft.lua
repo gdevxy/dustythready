@@ -69,7 +69,7 @@ local function openPicker(anchor, step, st)
     if picker:IsShown() and picker.anchor == anchor then picker:Hide() return end
     picker.anchor = anchor
     picker.title:SetText(L["Enchant which %s?"]:format(L[st.slot.noun]))
-    picker.hint:SetText(L["Leveling tip: any cheap one works. Enchanting a bag item binds it to you."])
+    picker.hint:SetText(L["Any cheap one works. Enchanting a bag item binds it."])
     picker.rows:Release()
     local y = 8 + picker.title:GetStringHeight() + 3 + picker.hint:GetStringHeight() + 8
     for i, c in ipairs(st.targets) do

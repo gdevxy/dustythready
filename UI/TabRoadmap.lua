@@ -136,7 +136,7 @@ local function choiceLine(step, choice, isMainRow)
     end
     if isMainRow and step == choice.main then
         if choice.reason == "color" then
-            return ns.Color("warn", L["Turned %s: switch to %s (%s, you know it)."]:format(
+            return ns.Color("warn", L["Now %s: craft %s instead (%s)."]:format(
                 ns.DiffText(choice.mainColor) .. "|cff" .. ns.HEX.warn, stepName(choice.step) .. "|cff" .. ns.HEX.warn,
                 ns.DiffText(choice.color or "orange") .. "|cff" .. ns.HEX.warn))
         elseif choice.reason then
@@ -163,7 +163,7 @@ local function fillRow(r, prof, step, snap, isAlt, width, choice)
     if colorLine then r.icon.extra = colorLine .. "\n" .. r.icon.extra end
     local left = ""
     if status == "now" then
-        left = (" |cff%s(%s)|r"):format(ns.HEX.muted, (about and L["about %d left"] or L["%d left"]):format(crafts))
+        left = (" |cff%s(%s)|r"):format(ns.HEX.muted, (about and L["~%d to go"] or L["%d to go"]):format(crafts))
     end
     r.title:SetText(("%s  |cff%s×%d|r%s"):format(name, ns.HEX.gold, step.count, left))
     local textW = r:GetWidth() - 74 - 28 - 8 - 32
@@ -240,7 +240,7 @@ local function sendToAuctionator(prof, totals, order, produced)
     local listName = "DustyThready " .. L[prof == "tailoring" and "Tailoring" or "Enchanting"]
     local ok, err = pcall(A.API.v1.CreateShoppingList, ns.name, listName, terms)
     if ok then
-        ns.Say(L["Shopping list %s created in Auctionator (%d items). Open the AH » Shopping tab."]:format(ns.Color("gold", listName), #terms))
+        ns.Say(L["Shopping list %s made (%d items). Open Auctionator's Shopping tab."]:format(ns.Color("gold", listName), #terms))
     else
         ns.Say(L["couldn't create the list: %s"]:format(tostring(err)))
     end
@@ -273,7 +273,7 @@ local function buildShopping(page)
     end)
     s.send = UI.Button(s, L["Send to Auctionator"], 150, 24, nil, "primary")
     s.send:SetPoint("BOTTOMLEFT", 12, 10)
-    s.send.tip = L["Creates an Auctionator shopping list with everything you're missing (vendor items excluded)."]
+    s.send.tip = L["Auctionator shopping list of what you're missing (vendor items left out)."]
     -- Budget to the cap (Auctionator prices only), above the button.
     s.cost = UI.Text(s, 11, C.text)
     s.cost:SetPoint("BOTTOMLEFT", 12, 42)
@@ -332,8 +332,8 @@ local function build(page)
         ns.Main:Refresh()
     end)
     page.route:SetPoint("LEFT", page.prof, "RIGHT", 12, 0)
-    page.route.buttons[1].tip = L["Levels 20-150 with Strange Dust (what disenchanting armor gives most)."]
-    page.route.buttons[2].tip = L["Levels 20-150 with Lesser Magic Essence (what disenchanting weapons gives most)."]
+    page.route.buttons[1].tip = L["Levels 20-150 with Strange Dust (most common from armor)."]
+    page.route.buttons[2].tip = L["Levels 20-150 with Lesser Magic Essence (most common from weapons)."]
     page.shopBtn = UI.Button(page, L["Shopping list"], 110, 22, function()
         if page.shop:IsShown() then page.shop:Hide() else page.shop:Fill(ns.db.roadmapProf, ns.Snapshot()) page.shop:Show() end
     end)

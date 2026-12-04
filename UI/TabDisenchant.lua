@@ -173,7 +173,7 @@ local function buildBestLabels()
         progress = ns.Color("violet", L["Disenchant"]),
         gold = ns.Color("good", L["Disenchant & sell"]),
         ah = ns.Color("gold", L["Sell on AH"]),
-        vendor = ns.Color("warn", L["Vendor it"]),
+        vendor = ns.Color("warn", L["Vendor"]),
     }
 end
 buildBestLabels()
@@ -204,9 +204,9 @@ function ns.DEReason(v)
         return L["Selling it on the AH buys ~%s %s, disenchanting ~%s."]:format(
             amount(v.net / p), name, deN)
     elseif v.best == "vendor" and v.buyInstead then
-        return L["The vendor pays %s, its reagents ~%s: sell it and buy the reagents."]:format(money(v.vendor), money(v.de))
+        return L["The vendor pays %s, its reagents ~%s: sell it, buy them."]:format(money(v.vendor), money(v.de))
     elseif v.best == "ah" and v.buyInstead then
-        return L["Sells for %s on the AH, its reagents ~%s: sell it and buy the reagents."]:format(money(v.ah), money(v.de))
+        return L["Sells for %s on the AH, its reagents ~%s: sell it, buy them."]:format(money(v.ah), money(v.de))
     elseif v.best == "ah" then
         return L["Sells for %s on the AH (reagents ~%s, vendor %s)."]:format(money(v.ah), money(v.de), money(v.vendor))
     elseif v.best == "gold" then
@@ -216,11 +216,11 @@ function ns.DEReason(v)
     elseif v.best == "vendor" then
         return L["The vendor pays %s."]:format(money(v.vendor))
     elseif v.old and v.age then
-        return L["The AH price is %d days old: open the Auction House to refresh it."]:format(v.age)
+        return L["AH price is %d days old: open the AH to refresh it."]:format(v.age)
     elseif v.old then
-        return L["The AH price is weeks old: open the Auction House to refresh it."]
+        return L["AH price is weeks old: open the AH to refresh it."]
     end
-    return L["No AH prices yet: open the Auction House with Auctionator to decide."]
+    return L["No AH prices yet: scan the AH with Auctionator."]
 end
 
 -- Display order of the verdicts (the "Disenchant next" key takes the first two).
@@ -397,7 +397,7 @@ end
 
 local function makeBindButton(parent)
     local b = UI.Button(parent, L["Bind a key"], 110, 22, nil, "ghost")
-    b.tip = L["Click, then press the key (Shift, Ctrl and Alt combinations work) that should disenchant the next item."]
+    b.tip = L["Click, then press the key to disenchant the next item (Shift, Ctrl, Alt work)."]
     b:SetScript("OnClick", function(self)
         if self.capturing then stopCapture(self) return end
         if InCombatLockdown() then say(L["Can't change key bindings in combat."]) return end
@@ -518,7 +518,7 @@ local function makeRow(parent)
     r.deAlt = deButton("ghost", 90)             -- possible, not advised
     r.deAlt.tip = L["Not advised, but you can still disenchant it."]
 
-    r.sell = UI.Button(r, L["Sell"], 96, 26, nil, "primary") -- advice: vendor it
+    r.sell = UI.Button(r, L["Vendor"], 96, 26, nil, "primary") -- advice: vendor it
     r.sell:SetPoint("RIGHT", -8, 0)
 
     r.value = UI.Text(r, 12, C.text, "CENTER")  -- advice you act on elsewhere ("» Sell on AH")
@@ -526,7 +526,7 @@ local function makeRow(parent)
     r.value:SetWidth(96)
 
     r.keep = UI.Button(r, L["Hide"], 44, 20, nil, "ghost")
-    r.keep.tip = L["Not selling or disenchanting this one: hide it from the list (undo in the Cheat sheet view)."]
+    r.keep.tip = L["Hide this one from the list (undo in Cheat sheet)."]
     return r
 end
 
@@ -598,7 +598,7 @@ local function sectionTitle(key, n, extra)
     elseif key == "ah" then
         return ns.Color("gold", L["Sell on the Auction House: worth more than its reagents"])
     elseif key == "vendor" then
-        return ns.Color("warn", L["Sell to a vendor: the reagents aren't worth it"])
+        return ns.Color("warn", L["Vendor: the reagents aren't worth it"])
     end
     return ns.Color("muted", L["Not sure yet: scan the Auction House with Auctionator"])
 end
@@ -616,7 +616,7 @@ local function buildBags(page)
     v.summary.text:SetPoint("RIGHT", -12, 0)
     v.summary.text:SetSpacing(3)
     -- "Sell 5 greens (1g 20s)": every green the advice says to vendor, while a vendor is open.
-    v.sellAll = UI.Button(v.summary, L["Sell"], 150, 24, nil, "primary")
+    v.sellAll = UI.Button(v.summary, L["Vendor"], 150, 24, nil, "primary")
     v.sellAll:SetPoint("TOPRIGHT", -10, -10)
     v.sellAll:Hide()
     -- "Bind a key" next to the key hint, while no key is bound.
@@ -715,7 +715,7 @@ local function refreshBags(v, snap)
             main = r.sell
             local open = merchantOpen()
             r.sell:SetAlpha(open and 1 or 0.45)
-            r.sell.tip = open and L["Sell it to this vendor."] or L["Open a vendor to sell it here with one click."]
+            r.sell.tip = open and L["Vendor it here."] or L["Open a vendor to use this button."]
             local bag, slot, sid = e.bag, e.slot, e.id
             r.sell:SetScript("OnClick", function() sellItem(bag, slot, sid) end)
             layoutRow(r, main, canDE)
@@ -737,7 +737,7 @@ local function refreshBags(v, snap)
 
     if #list == 0 then
         v.empty:SetText(L["Nothing to disenchant right now."] .. "\n\n" ..
-            L["%sGreen and blue armor or weapons|r you loot or sew will show up here, with what they'll turn into."]:format("|cff" .. ns.HEX.gold))
+            L["%sGreen and blue gear|r you loot or sew shows up here, with what it turns into."]:format("|cff" .. ns.HEX.gold))
         v.empty:Show()
         v.sellAll:Hide()
         v.bind:Hide()
@@ -782,9 +782,9 @@ local function refreshBags(v, snap)
         local old = 0
         for _, e in ipairs(g.items) do if e.value.old then old = old + 1 end end
         if old == g.n then
-            table.insert(lines, ns.Color("muted", L["%s have old AH prices: open the Auction House to refresh them."]:format(count(g.n))))
+            table.insert(lines, ns.Color("muted", L["%s have old AH prices: open the AH to refresh them."]:format(count(g.n))))
         else
-            table.insert(lines, ns.Color("muted", L["%s need AH prices to decide: open the Auction House with Auctionator."]:format(count(g.n))))
+            table.insert(lines, ns.Color("muted", L["%s need AH prices: scan the AH with Auctionator."]:format(count(g.n))))
         end
     end
     if not snap.canDisenchant then
@@ -799,7 +799,7 @@ local function refreshBags(v, snap)
             table.insert(lines, L["Press %s to disenchant the next item: %s"]:format(ns.Color("gold", key), ns.ItemText(nextE.id)))
         else
             table.insert(lines, ns.Color("muted", L["Tip: bind a key to"] .. " ") .. ns.Color("gold", L["Disenchant next item"]) ..
-                ns.Color("muted", " " .. L["(Options > Keybindings > AddOns > DustyThready) and just press it after crafting."]))
+                ns.Color("muted", " " .. L["(Options > Keybindings > AddOns) and press it after crafting."]))
         end
     end
     -- One click for the vendor rows, greens only (a blue may be an upgrade you
@@ -814,10 +814,10 @@ local function refreshBags(v, snap)
     local showSell = #greens > 0 and merchantOpen()
     v.sellAll:SetShown(showSell)
     if showSell then
-        v.sellAll:SetLabel(#greens == 1 and L["Sell 1 green (%s)"]:format(money(total))
-            or L["Sell %d greens (%s)"]:format(#greens, money(total)))
+        v.sellAll:SetLabel(#greens == 1 and L["Vendor 1 green (%s)"]:format(money(total))
+            or L["Vendor %d greens (%s)"]:format(#greens, money(total)))
         v.sellAll:SetWidth(math.max(150, v.sellAll.text:GetStringWidth() + 24))
-        v.sellAll.tip = L["Sells every green in the Sell to a vendor group to this vendor. Blues stay: sell them one by one."]
+        v.sellAll.tip = L["Vendors every green in the Vendor group. Blues stay: vendor them one by one."]
         v.sellAll:SetScript("OnClick", function() sellAll(greens) end)
     end
     v.bind:SetShown(showBind) -- hiding it also cancels a key capture (OnHide)
@@ -861,7 +861,7 @@ local function buildSheet(page)
         ns.Color("gold", L["Green weapons"]) .. ": " .. L["20% dust · 75% essence · 5% shard"] .. "\n" ..
         ns.Color("violet", L["Blue"]) .. ": " .. L["always a shard (tiny chance of Nexus Crystal at 51+)"] .. "     " ..
         ns.Color("violet", L["Purple"]) .. ": " .. L["shards up to 50, Nexus Crystal above"] .. "\n" ..
-        ns.Color("muted", L["Rows use the item's REQUIRED level, not item level. You can disenchant anything from Enchanting 1."]))
+        ns.Color("muted", L["Rows use the REQUIRED level, not item level. Disenchant anything from Enchanting 1."]))
 
     local header = {}
     v.rows = {}
