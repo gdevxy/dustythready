@@ -17,7 +17,19 @@ local function alertLine(card, text, color)
     card.alertBg:SetVertexColor(color[1] * 0.3, color[2] * 0.3, color[3] * 0.3, 0.9)
     card.alertEdge:SetVertexColor(color[1], color[2], color[3], 1)
     card.alert:SetTextColor(color[1], color[2], color[3])
+    card.alertColor = color
     card.alertFrame:Show()
+end
+
+-- One-line "click" tooltip for the strips (hover brightening is done by the callers).
+local function hoverTip(f, on)
+    if on then
+        GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["Click: open the Where tab."], 1, 1, 1, true)
+        GameTooltip:Show()
+    else
+        GameTooltip:Hide()
+    end
 end
 
 local function makeProfCard(parent, prof)
@@ -69,6 +81,16 @@ local function makeProfCard(parent, prof)
             if card.alertTab then ns.Main:Select(card.alertTab) end
         end)
     end)
+    af:HookScript("OnEnter", function()
+        local c = card.alertColor
+        if c then card.alertBg:SetVertexColor(c[1] * 0.5, c[2] * 0.5, c[3] * 0.5, 1) end
+        hoverTip(af, true)
+    end)
+    af:HookScript("OnLeave", function()
+        local c = card.alertColor
+        if c then card.alertBg:SetVertexColor(c[1] * 0.3, c[2] * 0.3, c[3] * 0.3, 0.9) end
+        hoverTip(af, false)
+    end)
     card.alertFrame = af
 
     -- "Next up"
@@ -95,7 +117,7 @@ local function makeProfCard(parent, prof)
     card.note = UI.Text(card, 11, C.good)
     card.note:SetSpacing(2)
 
-    -- "Or: Lesser Mana Oil  Swap": the other good recipe for this skill, one click away.
+    -- "Swap to Lesser Mana Oil": the other good recipe for this skill, one click away.
     local sw = CreateFrame("Button", nil, card)
     sw:SetHeight(16)
     sw.text = UI.Text(sw, 11, C.muted)
@@ -109,11 +131,11 @@ local function makeProfCard(parent, prof)
         if ns.Compact and ns.Compact:IsShown() then ns.Compact:Refresh() end
     end)
     sw:SetScript("OnEnter", function(self)
-        self.text:SetAlpha(0.8)
+        self.text:SetTextColor(C.text[1], C.text[2], C.text[3])
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(L["Craft this one instead."], 1, 1, 1, true)
         if self.cheap then
-            GameTooltip:AddLine(L["The cheapest orange recipe you know, per skill point: mats in your bags are free, the rest at AH prices."],
+            GameTooltip:AddLine(L["Cheapest orange you know, per skill point (mats in your bags count as free)."],
                 C.muted[1], C.muted[2], C.muted[3], true)
             if self.compare then GameTooltip:AddLine(self.compare, 1, 1, 1, true) end
             GameTooltip:AddLine(L["Type /dusty orange to see them all."], C.muted[1], C.muted[2], C.muted[3], true)
@@ -122,7 +144,7 @@ local function makeProfCard(parent, prof)
         GameTooltip:Show()
     end)
     sw:SetScript("OnLeave", function(self)
-        self.text:SetAlpha(1)
+        self.text:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
         GameTooltip:Hide()
     end)
     sw:Hide()
@@ -160,7 +182,15 @@ local function makeMissingStrip(parent, prof)
     f.text = UI.Text(f, 12, C.text)
     f.text:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 10, -2)
     f.text:SetSpacing(2)
-    ns.EnableNpcLinks(f)
+    ns.EnableNpcLinks(f) -- sets only the hyperlink scripts, so OnEnter/OnLeave below don't clash
+    f:HookScript("OnEnter", function(self)
+        self:SetBackdropBorderColor(C.violet[1], C.violet[2], C.violet[3], 1)
+        hoverTip(self, true)
+    end)
+    f:HookScript("OnLeave", function(self)
+        self:SetBackdropBorderColor(C.edge[1], C.edge[2], C.edge[3], 1)
+        hoverTip(self, false)
+    end)
     -- Click: the Where tab (unless the click was on an NPC link, which shows the map).
     f:SetScript("OnMouseUp", function()
         C_Timer.After(0, function()
@@ -205,7 +235,7 @@ local function choiceNote(ch)
     if ch.reason == "learned" then
         return L["You don't know %s yet: %s works too, and you know it."]:format(stepName(main), stepName(pick)), C.warn
     elseif ch.reason == "color" then
-        return L["Turned %s: switch to %s (%s, you know it)."]:format(ns.DiffText(ch.mainColor),
+        return L["Now %s: craft %s instead (%s)."]:format(ns.DiffText(ch.mainColor),
             stepName(pick), ns.DiffText(ch.color or "orange")), C.warn
     elseif ch.reason == "bags" then
         return L["Better today: %s gets you to %d with what you have."]:format(stepName(pick), pick.to), C.good
@@ -328,8 +358,9 @@ local function layoutCard(card, snap)
     card.recipeName:SetPoint("RIGHT", card, "RIGHT", -12, 0)
 
     local crafts = choice.crafts or ns.RemainingCrafts(pick, p.skill)
-    card.recipeName:SetText(("%s  |cff%s%s×%d|r"):format(ns.RecipeText(pick, choice.color), ns.HEX.gold, choice.about and (L["about"] .. " ") or "", crafts))
-    local sub = L["skill %d » %d"]:format(math.max(pick.from, p.skill), pick.to)
+    card.recipeName:SetText(("%s  |cff%s%s|r"):format(ns.RecipeText(pick, choice.color), ns.HEX.gold,
+        (choice.about and L["~%d to go"] or L["%d to go"]):format(crafts)))
+    local sub = L["skill %d-%d"]:format(math.max(pick.from, p.skill), pick.to)
     local de = prof == "tailoring" and ns.StepDE(pick)
     if de then
         table.insert(more, ns.Color("violet", L["disenchants » ~%d %s"]:format(math.floor(de.perCraft * crafts + 0.5), ns.ItemName(de.reagent))))
@@ -350,7 +381,7 @@ local function layoutCard(card, snap)
     card.note:SetPoint("TOPLEFT", 12, -y)
     card.note:SetWidth(width)
     if noteText then
-        local nc = noteColor or C.good
+        local nc = card.alertFrame:IsShown() and C.muted or noteColor or C.good
         card.note:SetTextColor(nc[1], nc[2], nc[3])
         card.note:SetText(noteText)
         y = y + card.note:GetStringHeight() + 6
@@ -365,8 +396,8 @@ local function layoutCard(card, snap)
         local cost = ""
         if choice.cheap and choice.cheap.step == other and choice.cheap.cov then
             local c = choice.cheap.cov.cost or 0
-            cost = "  " .. ns.Color("muted", (c > 0 and L["%s to %d"]:format(ns.Money(c, true), other.to)
-                or L["in your bags to %d"]:format(other.to)))
+            cost = "  " .. (c > 0 and L["%s to %d"]:format(ns.Money(c, true), other.to)
+                or L["in your bags to %d"]:format(other.to))
         end
         card.swap.cheap = cost ~= ""
         card.swap.compare = nil
@@ -375,8 +406,11 @@ local function layoutCard(card, snap)
             card.swap.compare = L["%s now: %s to %d."]:format(stepName(pick),
                 mc > 0 and ns.Money(mc, true) or L["your bags"], pick.to)
         end
-        card.swap.text:SetText(L["Or:"] .. " " .. ns.RecipeText(other, ns.RecipeColor(other.spell, p.skill))
-            .. cost .. "  " .. ns.Color("gold", L["Swap"]))
+        -- One quiet line: strip the colour codes so the whole line is muted (white on hover).
+        local line = L["Swap to %s"]:format(ns.RecipeText(other, ns.RecipeColor(other.spell, p.skill))) .. cost
+        line = line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        card.swap.text:SetText(line)
+        card.swap.text:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
         card.swap:SetWidth(math.min(width, card.swap.text:GetStringWidth() + 4))
         card.swap.text:SetWidth(card.swap:GetWidth())
         card.swap:Show()
@@ -540,9 +574,11 @@ local function synergyLines(snap)
                         break
                     end
                 end
+                -- The card keeps the first source; the tooltip on the card lists them all.
+                if #from > 1 then lines.sources = from end
                 table.insert(lines, L["Enchanting is short %s %s: %s."]
                     :format(ns.Color("warn", short), ns.IconString(ns.ItemIcon(key), 14) .. " " .. ns.ItemText(key),
-                        table.concat(from, L[", or "])))
+                        from[1]))
             end
         end
     end
@@ -575,6 +611,15 @@ local function build(page)
     syn.body:SetPoint("TOPLEFT", syn.title, "BOTTOMLEFT", 0, -8)
     syn.body:SetPoint("RIGHT", syn, "RIGHT", -12, 0)
     syn.body:SetSpacing(4)
+    syn:EnableMouse(true)
+    syn:HookScript("OnEnter", function(self)
+        if not self.sources then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["Where to get it"], 1, 1, 1)
+        for _, src in ipairs(self.sources) do GameTooltip:AddLine(src, 1, 1, 1, true) end
+        GameTooltip:Show()
+    end)
+    syn:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
     local bag = UI.Panel(c, C.panel, C.edge)
     page.bag = bag
@@ -582,7 +627,7 @@ local function build(page)
     bag.text:SetPoint("LEFT", 12, 0)
     bag.text:SetPoint("RIGHT", -150, 0)
     bag.text:SetJustifyV("MIDDLE")
-    bag.btn = UI.Button(bag, L["Open Disenchanter"], 130, 24, function() ns.Main:Select("disenchant") end, "primary")
+    bag.btn = UI.Button(bag, L["Disenchant tab"], 130, 24, function() ns.Main:Select("disenchant") end, "primary")
     bag.btn:SetPoint("RIGHT", -12, 0)
 end
 
@@ -640,6 +685,7 @@ local function refresh(page, snap)
     for i = (lines.plain or 0) + 1, #lines do lines[i] = ns.Color("violet", "-") .. " " .. lines[i] end
     syn.body:SetWidth(w - 24)
     syn.body:SetText(table.concat(lines, "\n"))
+    syn.sources = lines.sources
     local sh = 38 + syn.body:GetStringHeight() + 8
     syn:SetHeight(sh)
     if #lines == 0 then sh = -10 end -- nothing to say: no empty card
@@ -678,7 +724,7 @@ local function refresh(page, snap)
         else
             bag.text:SetText(L["In your bags: %s"]:format(table.concat(parts, "  ·  ")))
         end
-        bag.btn:SetShown(snap.canDisenchant)
+        bag.btn:Show()
     end
 
     page.scroll:SetContentHeight(top + 10 + sh + 10 + 48 + 4)
