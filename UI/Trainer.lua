@@ -1,4 +1,4 @@
--- DustyThready: "For your path" panel, docked to the right of the trainer
+-- DustyThready: "For your next steps" panel, docked to the right of the trainer
 -- window. At a Tailoring or Enchanting trainer it lists what this trainer
 -- teaches that your path needs: the rank to train now (ns.TrainingNeed) and
 -- the path recipes (alternatives included) you can learn now, earliest step
@@ -379,7 +379,7 @@ local function build()
     p.title:SetPoint("TOPLEFT", PAD, -9)
     p.title:SetPoint("RIGHT", p.close, "LEFT", -6, 0)
     p.title:SetWordWrap(false)
-    p.title:SetText(L["For your path"])
+    p.title:SetText(L["For your next steps"])
 
     p.caps = UI.Text(p, 10, C.muted)
     p.caps:SetPoint("TOPLEFT", PAD, -27)

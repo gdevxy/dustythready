@@ -3,7 +3,7 @@
 -- still need (thread, vials, dye...), minus what you have (bags + bank) and
 -- what you'll sew yourself, and buys it all in one click. Patterns and
 -- formulas on your path get their own Buy button and are never part of
--- "Buy all" (some are limited stock).
+-- the cap button (some are limited stock).
 -- No secure frames here; it hangs off MerchantFrame, never our main window.
 local _, ns = ...
 local L = ns.L
@@ -218,7 +218,7 @@ local function build()
     p.caps:SetWidth(W - 2 * PAD)
 
     p.step = UI.Button(p, L["Buy for this step"], W - 2 * PAD, 26, nil, "primary")
-    p.all = UI.Button(p, L["Buy all"], W - 2 * PAD, 22, nil, "ghost")
+    p.all = UI.Button(p, L["Buy to the cap"], W - 2 * PAD, 22, nil, "ghost")
     p.note = UI.Text(p, 10, C.muted)
     p.note:SetWidth(W - 2 * PAD)
     p.note:SetSpacing(2)
@@ -289,7 +289,7 @@ local function fill(p)
             p.all:SetPoint("TOPLEFT", PAD, -y)
             p.all:Show()
             local afford = total <= money
-            p.all:SetLabel(L["Everything to the cap (%s)"]:format(ns.Money(total, true)))
+            p.all:SetLabel(L["Buy to the cap (%s)"]:format(ns.Money(total, true)))
             p.all.tip = afford and L["Buys everything listed above from this vendor."]
                 or L["You have %s: not enough for all of it."]:format(ns.Money(money, true))
             setEnabledLook(p.all, afford and not buying)
