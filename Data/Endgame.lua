@@ -24,7 +24,7 @@ ns.ENDGAME_CRAFTS = {
     { prof = "tailoring", skill = 260, spell = 18405, out = 14046, name = "Runecloth Bag",
       mats = { { 14048, 5 }, { 8170, 2 }, { 14341, 1 } }, why = "14-slot bag: what every level 50+ player wants." },
     { prof = "tailoring", skill = 255, spell = 18445, out = 14155, name = "Mooncloth Bag",
-      mats = { { 14048, 4 }, { 14342, 1 }, { 14341, 1 } }, why = "16-slot bag. Turns one Mooncloth into a lot of gold." },
+      mats = { { 14048, 4 }, { 14342, 1 }, { 14341, 1 } }, why = "18-slot bag. Turns one Mooncloth into a lot of gold." },
     { prof = "enchanting", skill = 300, spell = 25129, out = 20749, name = "Brilliant Wizard Oil",
       mats = { { 14344, 2 }, { 4625, 3 }, { 18256, 1 } }, why = "Raid casters burn these every week." },
     { prof = "enchanting", skill = 300, spell = 25130, out = 20748, name = "Brilliant Mana Oil",

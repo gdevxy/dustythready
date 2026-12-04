@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.8.1
+
+- Fix: Red Mageweave and Mooncloth bag sizes match WoW Forever (14 and 18 slots).
+
 ## v1.8.0
 
 - **Quest rewards**: a star marks the best choice for your Enchanting path.

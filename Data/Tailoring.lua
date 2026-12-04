@@ -45,7 +45,7 @@ ns.TAILORING = {
       mats = { { 14047, 5 } }, tip = "~311 runecloth bolts needed up to 280. Start stockpiling." },
     { from = 215, to = 225, spell = 12079, name = "Red Mageweave Bag", out = 10051, count = 17,
       mats = { { 4339, 5 }, { 2604, 2 }, { 8343, 2 } },
-      tip = "12-slot bags: use them, bank them, or sell them.",
+      tip = "14-slot bags: use them, bank them, or sell them.",
       alts = { { from = 215, to = 225, spell = 18402, name = "Runecloth Belt", out = 13856, count = 10,
                  mats = { { 14048, 3 }, { 14341, 1 } } } } },
     { from = 225, to = 240, spell = 18402, name = "Runecloth Belt", out = 13856, count = 24,

@@ -548,7 +548,7 @@ ns.LOCALES.deDE = {
     ["Yellow all the way; make a couple extra if short."] = "Durchgehend gelb; mach ein paar mehr, wenn es nicht reicht.",
     ["Only Artisan trainers teach this."] = "Nur Fachmann-Lehrer bringen das bei.",
     ["~311 runecloth bolts needed up to 280. Start stockpiling."] = "Bis 280 brauchst du ~311 Runenstoffballen. Fang an zu sammeln.",
-    ["12-slot bags: use them, bank them, or sell them."] = "Taschen mit 12 Plätzen: benutzen, einlagern oder verkaufen.",
+    ["14-slot bags: use them, bank them, or sell them."] = "Taschen mit 14 Plätzen: benutzen, einlagern oder verkaufen.",
     ["Green! Disenchants into high-level dust."] = "Grün! Ergibt hochstufigen Staub.",
     ["New in Forever. Pattern from Pexmit (Mount Hyjal) or the Horde quest \"Threading a Solution\"."] = "Neu in Forever. Muster bei Pexmit (Hyjal) oder aus der Horde-Quest \"Threading a Solution\".",
     ["Pattern is a world drop: check the Auction House. Loom recipes from Mishta (Silithus) also work 285-300."] = "Das Muster ist ein Weltdrop: schau ins Auktionshaus. Webstuhl-Rezepte von Mishta (Silithus) gehen auch für 285-300.",
@@ -570,7 +570,7 @@ ns.LOCALES.deDE = {
 
     -- Data: money ideas (Data\Gold.lua, Data\Endgame.lua)
     ["10-slot bag: alts and new players buy these daily."] = "Tasche mit 10 Plätzen: Twinks und neue Spieler kaufen sie täglich.",
-    ["12-slot bag at a price people can afford."] = "Tasche mit 12 Plätzen zu einem bezahlbaren Preis.",
+    ["14-slot bag at a price people can afford."] = "Tasche mit 14 Plätzen zu einem bezahlbaren Preis.",
     ["Low-level mages, priests and warlocks live on wands."] = "Niedrigstufige Magier, Priester und Hexenmeister leben von Zauberstäben.",
     ["Twink and leveling wand, steady seller."] = "Zauberstab für Twinks und Leveler, verkauft sich stetig.",
     ["Same buyers, higher level."] = "Gleiche Käufer, höhere Stufe.",
@@ -579,7 +579,7 @@ ns.LOCALES.deDE = {
     ["Raid consumable: steady weekly demand."] = "Schlachtzug-Verbrauchsgut: stetige Nachfrage jede Woche.",
     ["Every Mooncloth recipe needs it. One per tailor every 4 days: craft it on cooldown."] = "Jedes Mondstoff-Rezept braucht ihn. Einer pro Schneider alle 4 Tage: stell ihn her, sobald er bereit ist.",
     ["14-slot bag: what every level 50+ player wants."] = "Tasche mit 14 Plätzen: das will jeder ab Stufe 50.",
-    ["16-slot bag. Turns one Mooncloth into a lot of gold."] = "Tasche mit 16 Plätzen. Macht aus einem Mondstoff viel Gold.",
+    ["18-slot bag. Turns one Mooncloth into a lot of gold."] = "Tasche mit 18 Plätzen. Macht aus einem Mondstoff viel Gold.",
     ["Raid casters burn these every week."] = "Zauberwirker im Schlachtzug verbrauchen sie jede Woche.",
     ["Healers' raid oil: steady demand."] = "Das Schlachtzugöl der Heiler: stetige Nachfrage.",
     ["Everlook, Winterspring (limited stock)"] = "Ewige Warte, Winterquell (begrenzter Vorrat)",

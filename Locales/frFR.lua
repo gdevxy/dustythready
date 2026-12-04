@@ -546,7 +546,7 @@ ns.LOCALES.frFR = {
     ["Yellow all the way; make a couple extra if short."] = "Jaune tout du long ; faites-en quelques-uns de plus s'il en manque.",
     ["Only Artisan trainers teach this."] = "Seuls les maîtres Artisan l'enseignent.",
     ["~311 runecloth bolts needed up to 280. Start stockpiling."] = "~311 rouleaux d'étoffe runique nécessaires jusqu'à 280. Commencez à stocker.",
-    ["12-slot bags: use them, bank them, or sell them."] = "Sacs de 12 emplacements : utilisez-les, stockez-les ou vendez-les.",
+    ["14-slot bags: use them, bank them, or sell them."] = "Sacs de 14 emplacements : utilisez-les, stockez-les ou vendez-les.",
     ["Green! Disenchants into high-level dust."] = "Vert ! Donne de la poussière de haut niveau.",
     ["New in Forever. Pattern from Pexmit (Mount Hyjal) or the Horde quest \"Threading a Solution\"."] = "Nouveau dans Forever. Patron chez Pexmit (mont Hyjal) ou via la quête de la Horde \"Threading a Solution\".",
     ["Pattern is a world drop: check the Auction House. Loom recipes from Mishta (Silithus) also work 285-300."] = "Le patron est un butin aléatoire : voyez l'hôtel des ventes. Les recettes de métier à tisser de Mishta (Silithus) marchent aussi de 285 à 300.",
@@ -568,7 +568,7 @@ ns.LOCALES.frFR = {
 
     -- Data: money ideas (Data\Gold.lua, Data\Endgame.lua)
     ["10-slot bag: alts and new players buy these daily."] = "Sac de 10 emplacements : rerolls et nouveaux joueurs en achètent chaque jour.",
-    ["12-slot bag at a price people can afford."] = "Sac de 12 emplacements à un prix abordable.",
+    ["14-slot bag at a price people can afford."] = "Sac de 14 emplacements à un prix abordable.",
     ["Low-level mages, priests and warlocks live on wands."] = "Mages, prêtres et démonistes de bas niveau vivent de leurs baguettes.",
     ["Twink and leveling wand, steady seller."] = "Baguette pour twinks et montée de niveau, vente régulière.",
     ["Same buyers, higher level."] = "Mêmes acheteurs, niveau supérieur.",
@@ -577,7 +577,7 @@ ns.LOCALES.frFR = {
     ["Raid consumable: steady weekly demand."] = "Consommable de raid : demande régulière chaque semaine.",
     ["Every Mooncloth recipe needs it. One per tailor every 4 days: craft it on cooldown."] = "Toutes les recettes à l'Étoffe lunaire en ont besoin. Une par couturier tous les 4 jours : fabriquez-la dès que possible.",
     ["14-slot bag: what every level 50+ player wants."] = "Sac de 14 emplacements : ce que veut tout joueur niveau 50+.",
-    ["16-slot bag. Turns one Mooncloth into a lot of gold."] = "Sac de 16 emplacements. Transforme une Étoffe lunaire en beaucoup d'or.",
+    ["18-slot bag. Turns one Mooncloth into a lot of gold."] = "Sac de 18 emplacements. Transforme une Étoffe lunaire en beaucoup d'or.",
     ["Raid casters burn these every week."] = "Les lanceurs de sorts en raid en consomment chaque semaine.",
     ["Healers' raid oil: steady demand."] = "L'huile de raid des soigneurs : demande régulière.",
     ["Everlook, Winterspring (limited stock)"] = "Long-guet, Berceau-de-l'Hiver (stock limité)",

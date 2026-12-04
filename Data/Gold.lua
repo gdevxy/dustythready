@@ -7,7 +7,7 @@ ns.GOLD_CRAFTS = {
     { prof = "tailoring", skill = 125, spell = 3813, out = 4245, name = "Small Silk Pack",
       mats = { { 4305, 3 }, { 4234, 2 }, { 2321, 3 } }, why = "10-slot bag: alts and new players buy these daily." },
     { prof = "tailoring", skill = 215, spell = 12079, out = 10051, name = "Red Mageweave Bag",
-      mats = { { 4339, 5 }, { 2604, 2 }, { 8343, 2 } }, why = "12-slot bag at a price people can afford." },
+      mats = { { 4339, 5 }, { 2604, 2 }, { 8343, 2 } }, why = "14-slot bag at a price people can afford." },
     -- Wands: casters level with them.
     { prof = "enchanting", skill = 110, spell = 14807, out = 11288, name = "Greater Magic Wand",
       mats = { { 4470, 1 }, { 10938, 2 } }, why = "Low-level mages, priests and warlocks live on wands." },
