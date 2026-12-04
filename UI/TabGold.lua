@@ -24,6 +24,9 @@ local function makeCard(parent)
     f.body:SetSpacing(4)
     f.btn = UI.Button(f, "", 120, 22, nil, "primary")
     f.btn:SetPoint("TOPRIGHT", -12, -12)
+    f.tog = UI.Button(f, "", 70, 22, nil, "ghost")
+    f.tog:SetPoint("TOPRIGHT", -12, -12)
+    f.tog:Hide()
     return f
 end
 
@@ -64,8 +67,8 @@ local function cards(snap)
             if n.gold > 0 then table.insert(parts, ns.Color("good", L["disenchant %d for gold"]:format(n.gold))) end
             if n.ah > 0 then table.insert(parts, ns.Color("gold", L["sell %d on the AH"]:format(n.ah))) end
             if n.vendor > 0 then table.insert(parts, ns.Color("warn", L["vendor %d"]:format(n.vendor))) end
-            body = L["In your bags: %s"]:format(table.concat(parts, "  ·  ")) .. "\n" ..
-                L["The Disenchant tab says why for each item."]
+            body = table.concat(parts, "\n") .. "\n" ..
+                ns.Color("muted", L["The Disenchant tab says why for each item."])
         else
             body = L["%d items in your bags could be disenchanted. Scan the AH with Auctionator to see what they're worth."]:format(#list)
         end
@@ -92,7 +95,27 @@ local function cards(snap)
             end })
     end
 
-    -- 3. Surplus dust: what you have beyond what your Enchanting path still needs
+    -- 3. Farm cloth at your level
+    do
+        local best
+        for _, f in ipairs(ns.CLOTH_FARMS) do
+            if snap.level >= f.lo - 2 and snap.level <= f.hi + 8 then best = f end
+        end
+        best = best or ns.CLOTH_FARMS[#ns.CLOTH_FARMS]
+        local spots = {}
+        for _, s in ipairs(best.spots) do
+            if s[3] == "N" or s[3] == snap.faction then table.insert(spots, ns.Color("gold", ns.ZoneName(s[1])) .. " (" .. L[s[2]] .. ")") end
+            if #spots >= 3 then break end
+        end
+        local p = ns.AHPrice(best.cloth)
+        table.insert(out, { icon = ns.ItemIcon(best.cloth), title = L["Quest where the cloth drops"],
+            lead = L["At level %d you loot %s%s. You need it, and so does everyone else."]:format(snap.level, ns.ItemName(best.cloth),
+                p and (" " .. L["(~%s a stack)"]:format(ns.Money(p * 20, true))) or ""),
+            body = L["Try: %s."]:format(table.concat(spots, ", ")),
+            btn = L["All spots"], click = function() ns.Main:Select("places") end })
+    end
+
+    -- 4. Surplus dust: what you have beyond what your Enchanting path still needs
     do
         local lines = {}
         for _, id in ipairs(DUSTS) do
@@ -115,7 +138,7 @@ local function cards(snap)
             body = #lines > 0 and table.concat(lines, "\n") or L["No dust or essence in your bags yet."] })
     end
 
-    -- 4. Crafts that sell
+    -- 5. Crafts that sell
     do
         local lines = {}
         for _, craft in ipairs(ns.GOLD_CRAFTS) do
@@ -140,7 +163,7 @@ local function cards(snap)
             body = table.concat(lines, "\n") })
     end
 
-    -- 5. Bolts or cloth?
+    -- 6. Bolts or cloth?
     do
         local lines = {}
         for _, b in ipairs(ns.BOLTS) do
@@ -157,36 +180,23 @@ local function cards(snap)
             body = #lines > 0 and table.concat(lines, "\n") or L["Open the Auction House with Auctionator once to get cloth prices."] })
     end
 
-    -- 6. Farm cloth at your level
+    -- Tips: static advice, one card, collapsed unless the player opened it
     do
-        local best
-        for _, f in ipairs(ns.CLOTH_FARMS) do
-            if snap.level >= f.lo - 2 and snap.level <= f.hi + 8 then best = f end
-        end
-        best = best or ns.CLOTH_FARMS[#ns.CLOTH_FARMS]
-        local spots = {}
-        for _, s in ipairs(best.spots) do
-            if s[3] == "N" or s[3] == snap.faction then table.insert(spots, ns.Color("gold", ns.ZoneName(s[1])) .. " (" .. L[s[2]] .. ")") end
-            if #spots >= 3 then break end
-        end
-        local p = ns.AHPrice(best.cloth)
-        table.insert(out, { icon = ns.ItemIcon(best.cloth), title = L["Quest where the cloth drops"],
-            lead = L["At level %d you loot %s%s. You need it, and so does everyone else."]:format(snap.level, ns.ItemName(best.cloth),
-                p and (" " .. L["(~%s a stack)"]:format(ns.Money(p * 20, true))) or ""),
-            body = L["Try: %s."]:format(table.concat(spots, ", ")),
-            btn = L["All spots"], click = function() ns.Main:Select("places") end })
+        local open = ns.db and ns.db.goldTipsOpen
+        table.insert(out, { icon = 133784, title = L["Little habits, real gold"],
+            lead = L["What experienced sellers do without thinking."],
+            body = open and table.concat({
+                "- " .. L["Post reagents in the stack sizes people craft with (5, 10, 20)."],
+                "- " .. L["Undercut by a copper, not by half. Don't crash your own market."],
+                "- " .. L["Buy threads, dyes, vials and seeds from vendors. Never from the AH."],
+                "- " .. L["Before you vendor anything, hover it: DustyThready shows its disenchant value."],
+                "- " .. L["Bags and wands sell best in the evening, when alts and new players are online."],
+            }, "\n") or "",
+            toggle = open and L["Hide"] or L["Show"], click = function()
+                if ns.db then ns.db.goldTipsOpen = (not ns.db.goldTipsOpen) or nil end
+                if ns.Main then ns.Main:Refresh() end
+            end })
     end
-
-    -- 7. Habits
-    table.insert(out, { icon = 133784, title = L["Little habits, real gold"],
-        lead = L["What experienced sellers do without thinking."],
-        body = table.concat({
-            "- " .. L["Post reagents in the stack sizes people craft with (5, 10, 20)."],
-            "- " .. L["Undercut by a copper, not by half. Don't crash your own market."],
-            "- " .. L["Buy threads, dyes, vials and seeds from vendors. Never from the AH."],
-            "- " .. L["Before you vendor anything, hover it: DustyThready shows its disenchant value."],
-            "- " .. L["Bags and wands sell best in the evening, when alts and new players are online."],
-        }, "\n") })
     return out
 end
 
@@ -216,12 +226,16 @@ local function refresh(page, snap)
         f.body:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -(top0 + 10))
         f.body:SetWidth(w - 24)
         f.body:SetText(d.body or "")
-        if d.btn then
+        f.btn:Hide()
+        f.tog:Hide()
+        if d.toggle then
+            f.tog:SetLabel(d.toggle)
+            f.tog:SetScript("OnClick", d.click)
+            f.tog:Show()
+        elseif d.btn then
             f.btn:SetLabel(d.btn)
             f.btn:SetScript("OnClick", d.click)
             f.btn:Show()
-        else
-            f.btn:Hide()
         end
         local top = math.max(34, 12 + f.title:GetStringHeight() + 3 + f.lead:GetStringHeight())
         local h = top + 10 + f.body:GetStringHeight() + 14
