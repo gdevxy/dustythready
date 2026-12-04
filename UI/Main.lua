@@ -88,11 +88,30 @@ function Main:Build()
     close:SetPoint("TOPRIGHT", -4, -4)
     close:SetScript("OnClick", function() f:Hide() end)
 
-    local gear = UI.Button(header, L["Settings"], 70, 20, function() self:ToggleSettings() end, "ghost")
-    gear:SetPoint("RIGHT", close, "LEFT", -6, 0)
-    local compact = UI.Button(header, L["Compact"], 70, 20, function() self:EnterCompact() end, "ghost")
-    compact:SetPoint("RIGHT", gear, "LEFT", -6, 0)
-    compact.tip = L["Compact view: just your next crafts"]
+    -- Small icon buttons: tooltip carries the label.
+    local function iconButton(normal, pushed, tip, onClick)
+        local b = CreateFrame("Button", nil, header)
+        b:SetSize(20, 20)
+        b:SetNormalTexture(normal)
+        if pushed then b:SetPushedTexture(pushed) end
+        b:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
+        b.tip = tip
+        b:SetScript("OnClick", onClick)
+        b:SetScript("OnEnter", function(s)
+            GameTooltip:SetOwner(s, "ANCHOR_TOP")
+            GameTooltip:AddLine(s.tip, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        return b
+    end
+    local gear = iconButton("Interface\\Buttons\\UI-OptionsButton", nil, L["Settings"],
+        function() self:ToggleSettings() end)
+    gear:SetPoint("RIGHT", close, "LEFT", -4, 0)
+    local compact = iconButton("Interface\\Buttons\\UI-Panel-SmallerButton-Up",
+        "Interface\\Buttons\\UI-Panel-SmallerButton-Down", L["Compact view: just your next crafts"],
+        function() self:EnterCompact() end)
+    compact:SetPoint("RIGHT", gear, "LEFT", -4, 0)
 
     -- Tab bar
     local bar = CreateFrame("Frame", nil, f)
@@ -151,7 +170,6 @@ function Main:Build()
         self:Refresh()
     end)
     f:SetScript("OnHide", function()
-        PlaySound(SOUNDKIT and SOUNDKIT.IG_SPELLBOOK_CLOSE or 830)
         if self.settings then self.settings:Hide() end
         if ns.DEOverlay then ns.DEOverlay:Detach() end
     end)
