@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.9.1
+
+- French and German texts reworded to sound natural.
+- Fix: a few German and French lines that said the wrong thing.
+
 ## v1.9.0
 
 - **Today**: one clear call per card, quieter extras.
