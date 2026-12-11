@@ -142,8 +142,10 @@ local function addLines(tooltip, id, link, data)
             -- The vendor price in the reagent your path needs now: "Vendor price
             -- buys ~11 [Dream Dust]". Only the vendor side: the disenchant side
             -- is the odds above (a sold-essences average there reads as nonsense).
-            -- Not when the advice below already says it in that reagent.
-            local target = not (v.buyInstead or v.path) and ns.PathReagent and ns.PathReagent(ns.Snapshot())
+            -- Not when the advice below already says it in that reagent, nor when
+            -- the item gives a dust your path needs (now or later): that dust is
+            -- judged in itself, never in today's reagent.
+            local target = not (v.buyInstead or v.path or v.need) and ns.PathReagent and ns.PathReagent(ns.Snapshot())
             if target and (v.vendor or 0) > 0 then
                 tooltip:AddLine("   " .. L["Vendor price buys ~%s %s"]:format(
                     ns.Amount(v.vendor / target.price), ns.IconString(ns.ItemIcon(target.id), 14)))

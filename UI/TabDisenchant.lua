@@ -61,19 +61,152 @@ function ns.ItemAHAge(id, link)
     return ns.PriceAge(id)
 end
 
--- The reagent of this item that your Enchanting path still needs most
--- (beyond what you already have): { id, need } or nil.
-local function pathNeed(pred, snap)
-    local e = snap and snap.enchanting
-    if not (pred and e and e.skill) or e.skill >= 300 then return nil end
-    local best
+-- Units of reagent `id` one disenchant gives on average.
+local function expectedOf(pred, id)
+    local n = 0
     for _, o in ipairs(pred.outcomes) do
-        if o.chance >= 0.15 then
-            local need = ns.RemainingNeed("enchanting", e.skill, o.id) - ns.Count(o.id)
-            if need > 0 and (not best or need > best.need) then best = { id = o.id, need = need } end
+        if o.id == id then n = n + o.chance * (o.lo + o.hi) / 2 end
+    end
+    return n
+end
+
+local MIN_CHANCE = 0.15 -- an outcome rarer than this doesn't count toward a dust
+
+-- The prices behind one item's advice: { ah, net, ahOld, ahAge, de, deOld, vendor, bound }.
+local function priceFacts(id, link, pred, bound)
+    local f = { de = pred and pred.ev, vendor = (pred and pred.sell) or 0, bound = bound and true or false }
+    if not bound then f.ah = ns.ItemAHPrice(id, link) end
+    f.net = f.ah and f.ah * AH_CUT
+    f.ahAge = f.ah and ns.ItemAHAge(id, link)
+    f.ahOld = f.ah and ns.IsOldAge(f.ahAge) or false
+    f.deOld = (f.de and pred.old) and true or false
+    return f
+end
+
+-- Sell the item (AH or vendor) and buy dust `dustID`, or disenchant it?
+-- Counted in that dust at the last AH prices. Returns how ("ah"/"vendor"),
+-- deN, saleN; nil when the prices can't decide (disenchanting stays the safe advice).
+local function saleVsDE(f, pred, dustID, snap)
+    local sale, how = (not f.ahOld) and f.net or nil, "ah"
+    if f.vendor > (sale or 0) then sale, how = f.vendor, "vendor" end
+    local p = ns.AHPrice(dustID)
+    if not (sale and f.de and not f.deOld and p and p > 0 and not ns.AHPriceOld(dustID) and ns.PathReagentCounts) then
+        return nil
+    end
+    local deN, saleN = ns.PathReagentCounts(pred, sale, { id = dustID, price = p }, snap)
+    if not deN then return nil end
+    return how, deN, saleN
+end
+
+-- The Enchanting level where dust `id` is next used, or nil when the step
+-- you're on (or one you can already do) uses it: "needed now".
+function ns.DustNeedWhen(id, skill)
+    for _, s in ipairs(ns.Steps("enchanting")) do
+        if skill < s.to then
+            for _, m in ipairs(s.mats) do
+                if m[1] == id then
+                    if s.from > skill then return s.from end
+                    return nil
+                end
+            end
         end
     end
-    return best
+end
+
+---------------------------------------------------------------------------
+-- The dust plan: your bags as one pile. Each dust the path still needs
+-- (beyond what you hold) is claimed by the bag items that give the most of
+-- it, until their expected yield covers the need. Items whose sale buys more
+-- of that dust don't count (they'll be sold). Everything else is judged like
+-- dust you no longer need. Shared by every caller of DESellChoice.
+-- nil (no Enchanting, no Disenchant, skill 300) or
+-- { need = {[dust] = missing after what you hold}, pile = {[dust] = what the
+--   claimed bag items give}, slot = {["bag:slot"] = dust}, link = {[link] = dust} }
+---------------------------------------------------------------------------
+local planCache, planAt, planSkill
+local function dropPlan() planCache = nil end
+ns:On("BAG_UPDATE_DELAYED", dropPlan)
+ns:On("AUCTION_HOUSE_CLOSED", dropPlan)
+
+function ns.DustPlan(snap)
+    snap = snap or ns.Snapshot()
+    local e = snap.enchanting
+    if not (e and e.skill and snap.canDisenchant) or e.skill >= 300 then return nil end
+    local now = GetTime and GetTime() or 0
+    if planCache and planSkill == e.skill and now - planAt < 10 then return planCache end
+
+    local plan = { need = {}, pile = {}, slot = {}, link = {} }
+    local cands, order = {}, {}
+    -- Dusts in path order (the earliest step first claims the bags first).
+    for _, s in ipairs(ns.Steps("enchanting")) do
+        if e.skill < s.to then
+            for _, m in ipairs(s.mats) do
+                local id = m[1]
+                if plan.need[id] == nil then
+                    plan.need[id] = ns.RemainingNeed("enchanting", e.skill, id) - ns.Count(id)
+                    plan.pile[id] = 0
+                    cands[id] = {}
+                    table.insert(order, id)
+                end
+            end
+        end
+    end
+    for _, b in ipairs(ns.ScanBags()) do
+        for _, o in ipairs(b.pred.outcomes) do
+            if o.chance >= MIN_CHANCE and cands[o.id] and plan.need[o.id] > 0 then
+                table.insert(cands[o.id], { b = b, n = expectedOf(b.pred, o.id) * (b.count or 1) })
+            end
+        end
+    end
+    local claimed, sold = {}, {}
+    for _, id in ipairs(order) do
+        local list = cands[id]
+        table.sort(list, function(x, y) return x.n > y.n end)
+        for _, c in ipairs(list) do
+            if plan.pile[id] >= plan.need[id] then break end
+            local b = c.b
+            local key = b.bag .. ":" .. b.slot
+            if not claimed[key] and not sold[key .. "|" .. id] then
+                local f = priceFacts(b.id, b.link, b.pred, ns.IsItemBound(b.link or b.id, b.bag, b.slot))
+                local _, deN, saleN = saleVsDE(f, b.pred, id, snap)
+                if deN and saleN > deN then
+                    sold[key .. "|" .. id] = true
+                else
+                    claimed[key] = true
+                    plan.slot[key] = id
+                    if b.link then plan.link[b.link] = id end
+                    for _, o in ipairs(b.pred.outcomes) do
+                        if plan.pile[o.id] then
+                            plan.pile[o.id] = plan.pile[o.id] + o.chance * (o.lo + o.hi) / 2 * (b.count or 1)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    planCache, planAt, planSkill = plan, now, e.skill
+    return plan
+end
+
+-- The dust of this item your path still needs: { id, need, at } or nil.
+-- A bag item the plan claimed keeps its dust; any other item feeds what the
+-- pile leaves uncovered (the dust with the most still missing).
+local function pathNeed(pred, snap, link, slotKey)
+    local plan = pred and ns.DustPlan(snap)
+    if not plan then return nil end
+    local id = (slotKey and plan.slot[slotKey]) or (not slotKey and link and plan.link[link])
+    if not id then
+        local most
+        for _, o in ipairs(pred.outcomes) do
+            local n = plan.need[o.id]
+            if o.chance >= MIN_CHANCE and n then
+                local left = n - plan.pile[o.id]
+                if left > 0 and (not most or left > most) then id, most = o.id, left end
+            end
+        end
+    end
+    if not id then return nil end
+    return { id = id, need = plan.need[id], at = ns.DustNeedWhen(id, snap.enchanting.skill) }
 end
 
 -- The reagent your Enchanting path needs right now (the key reagent of the
@@ -96,15 +229,6 @@ local function pathReagent(snap)
 end
 ns.PathReagent = pathReagent -- the quest reward ranking (Oracle.lua) counts in it too
 
--- Units of reagent `id` one disenchant gives on average.
-local function expectedOf(pred, id)
-    local n = 0
-    for _, o in ipairs(pred.outcomes) do
-        if o.id == id then n = n + o.chance * (o.lo + o.hi) / 2 end
-    end
-    return n
-end
-
 -- What to do with this item, by what matters to you:
 --   "progress"  disenchant: your Enchanting still needs its reagents
 --   "gold"      disenchant: its reagents sell for more than the vendor pays
@@ -112,33 +236,25 @@ end
 --   "vendor"    the vendor pays more than its reagents are worth
 --   nil         no prices to decide, or the AH price the advice needs is
 --               older than 2 days (old = true, age = days or nil): scan the AH
--- Returns { best, ah, net, de, vendor, bound, need = {id, need}, buyInstead, old, age }.
+-- Returns { best, ah, net, de, vendor, bound, need = {id, need, at}, buyInstead, old, age }.
 -- The AH price counts the 5% cut; soulbound items never get an AH price.
--- Shared by the Disenchant tab, Today, Gold and the tooltip: they all agree.
-function ns.DESellChoice(id, link, pred, bound, snap)
+-- slotKey ("bag:slot", optional): the bag copy, so the dust plan knows which
+-- copies it counted on. Shared by the Disenchant tab, Today, Gold, quest
+-- rewards and the tooltip: they all agree.
+function ns.DESellChoice(id, link, pred, bound, snap, slotKey)
     snap = snap or ns.Snapshot()
-    local v = { de = pred and pred.ev, vendor = (pred and pred.sell) or 0, bound = bound and true or false }
-    if not bound then v.ah = ns.ItemAHPrice(id, link) end
-    local net = v.ah and v.ah * AH_CUT
-    v.net = net
-    local ahAge = v.ah and ns.ItemAHAge(id, link)
-    local ahOld = v.ah and ns.IsOldAge(ahAge) or false
-    local deOld = (v.de and pred.old) and true or false
+    local f = priceFacts(id, link, pred, bound)
+    local v = { de = f.de, vendor = f.vendor, bound = f.bound, ah = f.ah, net = f.net }
+    local net, ahAge, ahOld, deOld = f.net, f.ahAge, f.ahOld, f.deOld
     local canDE = snap and snap.canDisenchant
-    v.need = canDE and pathNeed(pred, snap) or nil
+    v.need = canDE and pathNeed(pred, snap, link, slotKey) or nil
     if v.need then
-        -- Counted in the reagent the path needs (Dream Dust...), at today's
-        -- prices: disenchanting gives some of it, plus other reagents you'd
-        -- sell (5% cut) to buy more; selling the item (AH or vendor) buys it
-        -- outright. The bigger count wins. Only with fresh prices: else
-        -- disenchanting stays the safe advice.
-        local sale, how = (not ahOld) and net or nil, "ah"
-        if v.vendor > (sale or 0) then sale, how = v.vendor, "vendor" end
-        local p = ns.AHPrice(v.need.id)
-        local deN, saleN
-        if sale and v.de and not deOld and p and p > 0 and not ns.AHPriceOld(v.need.id) and ns.PathReagentCounts then
-            deN, saleN = ns.PathReagentCounts(pred, sale, { id = v.need.id, price = p }, snap)
-        end
+        -- Counted in that dust (now or later), at the last AH prices:
+        -- disenchanting gives some of it, plus other reagents you'd sell (5%
+        -- cut) to buy more; selling the item (AH or vendor) buys it outright.
+        -- The bigger count wins. Only with fresh prices: else disenchanting
+        -- (keeping the dust) stays the safe advice.
+        local how, deN, saleN = saleVsDE(f, pred, v.need.id, snap)
         if deN and saleN > deN then
             v.best, v.buyInstead = how, true
             -- Shown: what the sale buys vs. what disenchanting gives directly
@@ -185,7 +301,9 @@ local amount = ns.Amount -- "12", "3.5", "2"
 -- One plain sentence saying why (shared with the item tooltip).
 function ns.DEReason(v)
     if v.best == "progress" then
-        return L["Your Enchanting still needs %d %s."]:format(math.ceil(v.need.need), ns.ItemName(v.need.id))
+        local n, name = math.ceil(v.need.need), ns.ItemName(v.need.id)
+        if v.need.at then return L["%d %s needed at %d."]:format(n, name, v.need.at) end
+        return L["%d %s needed now."]:format(n, name)
     elseif v.buyInstead and v.buyN and v.buyN >= 1 then
         -- "Sell it: 1g 78s buys ~11 [Dream Dust]"
         local icon = ns.IconString(ns.ItemIcon(v.need.id), 14)
@@ -246,7 +364,7 @@ function ns.DEQueue()
         e.locked = (cinfo and ns.clean(cinfo.isLocked)) and true or false
         e.bound = ns.IsItemBound(e.link or e.id, e.bag, e.slot, cinfo)
         if e.bound and e.link then boundLinks[e.link] = true end
-        e.value = ns.DESellChoice(e.id, e.link, e.pred, e.bound, snap)
+        e.value = ns.DESellChoice(e.id, e.link, e.pred, e.bound, snap, e.bag .. ":" .. e.slot)
     end
     table.sort(list, function(a, b)
         local oa, ob = orderOf(a.value), orderOf(b.value)

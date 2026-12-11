@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.10.0
+
+- Disenchant advice keeps dust your path needs later, not just now.
+- Your whole bag counts toward each dust; extras go to sale.
+- Advice says at which skill the dust is needed.
+- Quest rewards weigh later dust at its own price.
+
 ## v1.9.1
 
 - French and German texts reworded to sound natural.

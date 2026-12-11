@@ -92,6 +92,10 @@ local function evaluate(link, snap, target)
     -- price through the prediction.
     if not pred then v.vendor = info.sellPrice or 0 end
     e.v = v
+    -- A reward whose dust your path needs (now or later) is counted in that
+    -- dust at its own price, never turned into today's reagent.
+    local own = v.need and ns.AHPrice(v.need.id)
+    if target and own and own > 0 then target = { id = v.need.id, price = own } end
     if target then
         inPathReagent(e, pred, v, target, snap)
     elseif v.best == "progress" and v.need then

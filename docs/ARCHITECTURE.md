@@ -55,7 +55,8 @@ for debugging (`/dump DustyThready.Snapshot()`).
                         (footer line); crafts of the same path recipe in a row and the skill they
                         gave (ns.Session.Run: "Last N crafts: +M skill" on Today)
   Oracle.lua            ns.RankRewards / ns.RewardLine: ranks quest reward choices by what they are
-                        worth in the reagent your path needs now (ns.PathReagent), else in gold
+                        worth in the dust they feed (own price), else in the reagent your path
+                        needs now (ns.PathReagent), else in gold
   UI/
     Widgets.lua         ns.UI: Panel, Text, Button, Pill, ProgressBar, ItemButton, Scroll, Pool,
                         Segmented, LayoutMats (have/need chips, + mailbox/alts counts)
@@ -65,8 +66,9 @@ for debugging (`/dump DustyThready.Snapshot()`).
     MapPin.lua          NPC links (ns.NpcLink, ns.EnableNpcLinks) and the world-map pin (ns.ShowNpcOnMap)
     TabToday.lua        profession cards + "Thread & Dust" synergy card + bag teaser
     TabRoadmap.lua      step list, route switch, shopping list popover (+ Auctionator export)
-    TabDisenchant.lua   bag scan, AH / disenchant / vendor verdict, secure one-click disenchant
-                        overlay, "Disenchant next" binding button, cheat sheet
+    TabDisenchant.lua   bag scan, AH / disenchant / vendor verdict (ns.DESellChoice), the dust plan
+                        (ns.DustPlan: bags as one pile against every dust the path still needs,
+                        now or later), secure one-click disenchant overlay, "Disenchant next" binding button, cheat sheet
     TabPlaces.lua       "Where": next stops, trainers, recipes, supplies, cloth farms
     TabGold.lua         money cards
     TabEndgame.lua      "Endgame" (only shown at 250+): Mooncloth cooldowns, top crafts, patterns
