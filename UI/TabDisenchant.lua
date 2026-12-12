@@ -301,9 +301,11 @@ local amount = ns.Amount -- "12", "3.5", "2"
 -- One plain sentence saying why (shared with the item tooltip).
 function ns.DEReason(v)
     if v.best == "progress" then
-        local n, name = math.ceil(v.need.need), ns.ItemName(v.need.id)
-        if v.need.at then return L["%d %s needed at %d."]:format(n, name, v.need.at) end
-        return L["%d %s needed now."]:format(n, name)
+        -- The dust's icon, not its name: the tooltip lists it just above, and
+        -- the line has to fit the tooltip's width ("86 [icon] for Enchanting 275").
+        local n, icon = math.ceil(v.need.need), ns.IconString(ns.ItemIcon(v.need.id), 14)
+        if v.need.at then return L["%d %s for Enchanting %d"]:format(n, icon, v.need.at) end
+        return L["%d %s needed now"]:format(n, icon)
     elseif v.buyInstead and v.buyN and v.buyN >= 1 then
         -- "Sell it: 1g 78s buys ~11 [Dream Dust]"
         local icon = ns.IconString(ns.ItemIcon(v.need.id), 14)

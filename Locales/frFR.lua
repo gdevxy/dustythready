@@ -575,8 +575,8 @@ ns.LOCALES.frFR = {
     ["+55 healing"] = "+55 aux soins",
     -- Disenchant advice
     ["Disenchant & sell"] = "Désenchanter et vendre",
-    ["%d %s needed now."] = "%d %s nécessaires maintenant.",
-    ["%d %s needed at %d."] = "%d %s nécessaires à %d.",
+    ["%d %s needed now"] = "%d %s nécessaires maintenant",
+    ["%d %s for Enchanting %d"] = "%d %s pour Enchantement %d",
     ["Sells for %s on the AH (reagents ~%s, vendor %s)."] = "Se vend %s à l'HV (composants ~%s, marchand %s).",
     ["Its reagents sell for ~%s, the vendor pays %s."] = "Ses composants se vendent ~%s, le marchand paie %s.",
     ["The vendor pays %s, its reagents only ~%s."] = "Le marchand paie %s, ses composants seulement ~%s.",
