@@ -89,7 +89,10 @@ function ns.ShowEnchantTooltip(owner, spell, anchor)
         local where = f.where and L[f.where] or ""
         if f.npc then where = where ~= "" and (f.npc .. ", " .. where) or f.npc end
         GameTooltip:AddLine(ns.Color("gold", L[f.src] .. ":") .. " " .. where, 1, 1, 1, true)
-        if f.rep and not f.unsure then muted(GameTooltip, L[f.rep]) end
+        if f.rep then
+            local _, name, need, have = ns.RepCheck(f.rep)
+            GameTooltip:AddLine(L["Needs %s %s: you're %s."]:format(name, need, have), C.text[1], C.text[2], C.text[3], true)
+        end
         if f.skill then muted(GameTooltip, L["skill %d"]:format(f.skill)) end
     end
     if hasCoords(f.npc) then muted(GameTooltip, L["Click to show on your map."]) end

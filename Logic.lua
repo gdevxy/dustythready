@@ -104,6 +104,49 @@ function ns.MissingRecipe(step)
     return item, ns.RecipeSource(item)
 end
 
+-- Vendor reputation gate { faction, standing, npc, name }: nil when your
+-- standing is enough, else a line saying what's needed and where you are.
+-- A faction you haven't met yet counts as Neutral.
+-- Reputation bar hues, a bit brighter to read on the dark panel:
+-- red, red, orange, yellow, then greens turning teal as you climb.
+local STANDING_HEX = { "ff5a4d", "ff5a4d", "ff8c33", "ffd633", "5ad95a", "4dd98c", "4dcccc", "66b3ff" }
+local function standingLabel(n)
+    local label = _G["FACTION_STANDING_LABEL" .. n] or tostring(n)
+    return "|cff" .. (STANDING_HEX[n] or "ffffff") .. label .. "|r"
+end
+
+-- faction and name may be { Alliance = ..., Horde = ... }.
+local function forSide(v)
+    if type(v) == "table" then return v[UnitFactionGroup("player") or ""] end
+    return v
+end
+
+-- met, faction name, needed standing label, your standing label.
+function ns.RepCheck(rep)
+    local id = forSide(rep.faction)
+    local name, standing
+    if id and C_Reputation and C_Reputation.GetFactionDataByID then
+        local ok, d = pcall(C_Reputation.GetFactionDataByID, id)
+        if ok and type(d) == "table" then name, standing = d.name, d.reaction end
+    elseif id and GetFactionInfoByID then
+        local ok, n, _, s = pcall(GetFactionInfoByID, id)
+        if ok then name, standing = n, s end
+    end
+    standing = (type(standing) == "number" and standing > 0) and standing or 4
+    if not name or name == "" then name = L[forSide(rep.name) or ""] end
+    return standing >= rep.standing, name, standingLabel(rep.standing), standingLabel(standing)
+end
+
+function ns.RepNeed(rep)
+    if not rep then return nil end
+    local met, name, need, have = ns.RepCheck(rep)
+    if met then return nil end
+    if rep.npc then
+        return L["%s needs %s %s: you're %s."]:format(ns.NpcLink(rep.npc, L[rep.npc]), name, need, have)
+    end
+    return L["Needs %s %s: you're %s."]:format(name, need, have)
+end
+
 ---------------------------------------------------------------------------
 -- Disenchant prediction
 -- Returns nil if it can't be disenchanted (or isn't cached yet), else

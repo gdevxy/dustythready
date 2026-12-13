@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.10.2
+
+- Reputation recipes show the standing needed and yours.
+- **Roadmap** warns when a pattern vendor needs reputation you lack.
+
 ## v1.10.1
 
 - Shorter disenchant reason in tooltips.

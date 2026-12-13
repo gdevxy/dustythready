@@ -63,7 +63,9 @@ ns.TAILORING = {
                  mats = { { 14048, 7 }, { 14227, 2 }, { 8170, 4 }, { 14341, 1 } }, pattern = 14504 } } },
     { from = 280, to = 300, spell = 18449, name = "Runecloth Shoulders", out = 13867, count = 58,
       mats = { { 14048, 7 }, { 14227, 2 }, { 8170, 4 }, { 14341, 1 } }, pattern = 14504,
-      tip = "Pattern is a world drop: check the Auction House. Loom recipes from Mishta (Silithus) also work 285-300.",
+      tip = "Other way: Mishta (Silithus) sells different patterns for 285-300.",
+      -- Mishta's patterns: gloves at Cenarion Circle Friendly, cord and footpads at Honored.
+      rep = { faction = 609, standing = 5, npc = "Mishta", name = "Cenarion Circle" },
       alts = { { from = 280, to = 300, spell = 18450, name = "Wizardweave Turban", out = 14130, count = 58,
                  mats = { { 14048, 6 }, { 11176, 4 }, { 7910, 1 }, { 14341, 1 } },
                  tip = "Rare pattern: grab it if you see it on the AH." },

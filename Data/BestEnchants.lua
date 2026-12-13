@@ -269,10 +269,13 @@ ns.BEST_ENCHANTS = {
 -- One row per spell ID used above.
 -- src = "Vendor" | "Drop" | "Rep" | "Trainer" | "Quest"; npc = key in ns.NPC_COORDS (map link).
 -- unsure = true when Forever's exact source could not be confirmed.
+-- rep = { faction = ID (or per player faction), standing = 5 Friendly / 6 Honored / 7 Revered, name = fallback }
 local MF = "Merchant's Favor quartermaster (Alynsia for Alliance, Beneris for Horde)"
+local MF_REP = { faction = { Alliance = 2586, Horde = 2587 }, standing = 6,
+    name = { Alliance = "Azeroth Commerce Authority", Horde = "Durotar Supply and Logistics" } }
 ns.BEST_FORMULAS = {
     [1219587] = { effect = 7667, name = "Enchant Cloak - Agility", short = "Agility", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
+        where = MF, rep = MF_REP },
     [20015] = { effect = 1889, name = "Enchant Cloak - Superior Defense", short = "+70 Armor", skill = 285, src = "Vendor", npc = "Lorelae Wintersong",
         where = "Moonglade (or Gordok Mage-Lords, Dire Maul)" },
     [20025] = { effect = 1891, name = "Enchant Chest - Greater Stats", short = "+4 all stats", skill = 300, src = "Drop", unsure = true,
@@ -286,13 +289,13 @@ ns.BEST_FORMULAS = {
     [1248599] = { effect = 7656, name = "Enchant Bracer - Superior Agility", short = "Agility", skill = 295, src = "Drop",
         where = "Thuzadin Acolytes, Stratholme" },
     [23802] = { effect = 2566, name = "Enchant Bracer - Healing Power", short = "healing", skill = 300, src = "Rep",
-        where = "Argent Dawn quartermasters, Eastern Plaguelands", rep = "Argent Dawn, Revered" },
+        where = "Argent Dawn quartermasters, Eastern Plaguelands", rep = { faction = 529, standing = 7, name = "Argent Dawn" } },
     [20011] = { effect = 1886, name = "Enchant Bracer - Superior Stamina", short = "+9 Stamina", skill = 300, src = "Drop", unsure = true,
         where = "World drop, check the AH" },
     [1220624] = { effect = 7665, name = "Enchant Bracer - Greater Spellpower", short = "spell power", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
+        where = MF, rep = MF_REP },
     [1248640] = { effect = 2563, name = "Enchant Gloves - Superior Strength", short = "Strength", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
+        where = MF, rep = MF_REP },
     [25080] = { effect = 2564, name = "Enchant Gloves - Superior Agility", short = "+15 Agility", skill = 300, src = "Drop", unsure = true,
         where = "Rare drop, check the AH" },
     [25079] = { effect = 2617, name = "Enchant Gloves - Healing Power", short = "+30 healing", skill = 300, src = "Drop", unsure = true,
@@ -300,9 +303,9 @@ ns.BEST_FORMULAS = {
     [25073] = { effect = 2614, name = "Enchant Gloves - Shadow Power", short = "+20 shadow damage", skill = 300, src = "Drop", unsure = true,
         where = "Ahn'Qiraj raid drop, check the AH" },
     [1248645] = { effect = 8213, name = "Enchant Gloves - Natural Power", short = "nature damage", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
+        where = MF, rep = MF_REP },
     [1213626] = { effect = 7647, name = "Enchant Gloves - Arcane Power", short = "arcane damage", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
+        where = MF, rep = MF_REP },
     [25078] = { effect = 2616, name = "Enchant Gloves - Fire Power", short = "+20 fire damage", skill = 300, src = "Drop", unsure = true,
         where = "Ahn'Qiraj raid drop, check the AH" },
     [25074] = { effect = 2615, name = "Enchant Gloves - Frost Power", short = "+20 frost damage", skill = 300, src = "Drop", unsure = true,
@@ -320,10 +323,9 @@ ns.BEST_FORMULAS = {
     [22749] = { effect = 2504, name = "Enchant Weapon - Spell Power", short = "+30 spell damage", skill = 300, src = "Drop",
         where = "Molten Core trash" },
     [1219580] = { effect = 7662, name = "Enchant 2H Weapon - Spellblasting", short = "spell damage", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
-    -- UNSURE: Wowhead lists Meilosh as the vendor but no reputation level for Forever.
-    [23800] = { effect = 2564, name = "Enchant Weapon - Agility", short = "+15 Agility", skill = 290, src = "Rep", unsure = true,
-        where = "Meilosh, Timbermaw Hold, Felwood", rep = "Timbermaw Hold, Honored" },
+        where = MF, rep = MF_REP },
+    [23800] = { effect = 2564, name = "Enchant Weapon - Agility", short = "+15 Agility", skill = 290, src = "Rep",
+        where = "Meilosh, Timbermaw Hold, Felwood", rep = { faction = 576, standing = 6, name = "Timbermaw Hold" } },
     [20031] = { effect = 1897, name = "Enchant Weapon - Superior Striking", short = "+5 weapon damage", skill = 300, src = "Drop",
         where = "Spirestone Warlords, Lower Blackrock Spire" },
     [20017] = { effect = { 929, 1886 }, name = "Enchant Shield - Greater Stamina", short = "+7 Stamina", skill = 265, src = "Vendor", npc = "Mythrin'dir",
@@ -332,5 +334,5 @@ ns.BEST_FORMULAS = {
         where = "Scarlet Warders, Eastern Plaguelands" },
     -- Off-hand item enchant (held in the off hand): not an INVTYPE_SHIELD enchant, so it stays out of the trade picks.
     [1219579] = { locs = { INVTYPE_HOLDABLE = true }, name = "Enchant Off-Hand - Wisdom", short = "mana and spirit", skill = 300, src = "Rep",
-        where = MF, rep = "Merchant's Favor, Honored" },
+        where = MF, rep = MF_REP },
 }

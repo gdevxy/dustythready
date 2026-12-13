@@ -113,6 +113,8 @@ local function notesFor(prof, step, snap)
         end
     end
     if step.tip then table.insert(notes, ns.Color("muted", L[step.tip])) end
+    local repNeed = ns.RepNeed(step.rep)
+    if repNeed then table.insert(notes, repNeed) end
     return table.concat(notes, "\n")
 end
 
