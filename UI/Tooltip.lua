@@ -106,10 +106,19 @@ local function recipeLine(id)
                 text = ns.Color("muted", L["Not needed anymore (you're past %d)"]:format(best.step.to))
             elseif skill and skill >= best.step.from then
                 text = ns.Color("warn", L["Needed now"]) .. (" (%s %d-%d)"):format(prof, best.step.from, best.step.to)
-            elseif best.alt then
-                text = L["Optional at %d (%s path, alternative)"]:format(best.step.from, prof)
             else
-                text = L["Needed at %d (%s path)"]:format(best.step.from, prof)
+                -- The formula can often be learned before the path uses it
+                -- (Greater Stamina: learned at 265, used from 270).
+                local req = ns.RECIPE_SKILL and ns.RECIPE_SKILL[best.step.spell]
+                local learnAt = req and req[1]
+                if not learnAt or learnAt > best.step.from then learnAt = best.step.from end
+                if skill and skill >= learnAt then
+                    text = ns.Color("warn", L["Learn it now"]) .. " (" .. L["%s path, used at %d"]:format(prof, best.step.from) .. ")"
+                elseif best.alt then
+                    text = L["Optional at %d (%s path, alternative)"]:format(learnAt, prof)
+                else
+                    text = L["Needed at %d (%s path)"]:format(learnAt, prof)
+                end
             end
         end
     end

@@ -403,6 +403,8 @@ ns.LOCALES.frFR = {
     ["Needed now"] = "Nécessaire maintenant",
     ["Optional at %d (%s path, alternative)"] = "Facultatif à %d (parcours %s, alternative)",
     ["Needed at %d (%s path)"] = "Nécessaire à %d (parcours %s)",
+    ["Learn it now"] = "À apprendre maintenant",
+    ["%s path, used at %d"] = "parcours %s, utilisé dès %d",
     ["Disenchants into:"] = "Se désenchante en :",
     ["%s still needs %d (you have %d)"] = "%s en demande encore %d (vous en avez %d)",
 

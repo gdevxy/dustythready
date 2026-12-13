@@ -403,6 +403,8 @@ ns.LOCALES.deDE = {
     ["Needed now"] = "Jetzt nötig",
     ["Optional at %d (%s path, alternative)"] = "Optional bei %d (Weg %s, Alternative)",
     ["Needed at %d (%s path)"] = "Nötig bei %d (Weg %s)",
+    ["Learn it now"] = "Jetzt lernen",
+    ["%s path, used at %d"] = "Weg %s, genutzt ab %d",
     ["Disenchants into:"] = "Entzaubert zu:",
     ["%s still needs %d (you have %d)"] = "%s braucht noch %d (du hast %d)",
 

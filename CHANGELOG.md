@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.10.1
+
+- Shorter disenchant reason in tooltips.
+- Fix: formula tooltips show the skill to learn it, and say when you can.
+
 ## v1.10.0
 
 - Disenchant advice keeps dust your path needs later, not just now.
