@@ -1008,15 +1008,15 @@ SlashCmdList.DUSTYTHREADY = function(msg)
         ns:RequestRefresh()
         return
     elseif msg == "orange" then
-        -- Every orange recipe you know and its mats cost to the guide step's end.
+        -- Every orange or yellow recipe you know and its mats cost to the guide step's end.
         for _, prof in ipairs({ "tailoring", "enchanting" }) do
             local p = ns.ProfessionSkill(prof:upper())
             local list = p and ns.KnownOranges(prof, p.skill) or {}
             local pname = L[prof == "tailoring" and "Tailoring" or "Enchanting"]
             if p and #list == 0 then
-                ns.Say(L["%s: no orange recipe you know right now."]:format(pname))
+                ns.Say(L["%s: no orange or yellow recipe you know right now."]:format(pname))
             elseif p then
-                ns.Say(L["%s: orange recipes you know, cheapest per skill point first:"]:format(pname))
+                ns.Say(L["%s: orange and yellow recipes you know, cheapest per skill point first:"]:format(pname))
                 for _, e in ipairs(list) do
                     local txt
                     if e.noMats then
@@ -1028,7 +1028,7 @@ SlashCmdList.DUSTYTHREADY = function(msg)
                     else
                         txt = L["no AH price for %s"]:format(e.noPrice and ns.ItemName(e.noPrice) or "?")
                     end
-                    print("   " .. ns.DiffText("orange", ns.SpellName(e.spell)) .. ": " .. txt)
+                    print("   " .. ns.DiffText(e.color or "orange", ns.SpellName(e.spell)) .. ": " .. txt)
                 end
             end
         end

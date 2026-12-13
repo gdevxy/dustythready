@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.10.4
+
+- **Today**: Swap also offers a cheaper yellow recipe you know.
+- **Roadmap**: cheaper Enchanting route from 270 to 285.
+
 ## v1.10.3
 
 - **Cheat sheet**: quality colours and material icons for your level.

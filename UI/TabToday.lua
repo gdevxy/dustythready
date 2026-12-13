@@ -136,7 +136,7 @@ local function makeProfCard(parent, prof)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(L["Craft this one instead."], 1, 1, 1, true)
         if self.cheap then
-            GameTooltip:AddLine(L["Cheapest orange you know, per skill point (mats in your bags count as free)."],
+            GameTooltip:AddLine(L["Cheapest recipe you know per skill point, yellow misses counted (mats in your bags count as free)."],
                 C.muted[1], C.muted[2], C.muted[3], true)
             if self.compare then GameTooltip:AddLine(self.compare, 1, 1, 1, true) end
             GameTooltip:AddLine(L["Type /dusty orange to see them all."], C.muted[1], C.muted[2], C.muted[3], true)
@@ -246,9 +246,9 @@ local function choiceNote(ch)
     elseif ch.cheap and ch.cheap.step == pick and ch.cheap.cov then
         local c = ch.cheap.cov.cost or 0
         if c > 0 then
-            return L["Cheapest orange you know: %s in mats to %d."]:format(ns.Money(c, true), pick.to), C.good
+            return L["Cheapest you know: %s in mats to %d."]:format(ns.Money(c, true), pick.to), C.good
         end
-        return L["Cheapest orange you know: your bags cover it to %d."]:format(pick.to), C.good
+        return L["Cheapest you know: your bags cover it to %d."]:format(pick.to), C.good
     end
     if ch.grey then
         local nxt = ch.steps and ch.steps[ch.idx + 1]
@@ -394,7 +394,7 @@ local function layoutCard(card, snap)
     if other then
         card.swap:ClearAllPoints()
         card.swap:SetPoint("TOPLEFT", 12, -y)
-        -- The cheapest orange you know: what its missing mats cost to where it ends.
+        -- The cheapest recipe you know: what its missing mats cost to where it ends.
         local cost = ""
         if choice.cheap and choice.cheap.step == other and choice.cheap.cov then
             local c = choice.cheap.cov.cost or 0

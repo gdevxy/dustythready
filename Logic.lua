@@ -512,6 +512,8 @@ local function recipeStep(main, spell, skill, to)
     local t = ns.RECIPE_SKILL and ns.RECIPE_SKILL[spell]
     if not t then return nil end
     to = min(to, t[4])
+    -- Yellow now: price it only while it stays yellow (green costs ~4 crafts a point).
+    if t[2] and t[3] and skill >= t[2] and t[3] > skill then to = min(to, t[3]) end
     if to <= skill then return nil end
     local mats = ns.EnchantMats and ns.EnchantMats(spell) or {}
     if #mats == 0 then return nil end
@@ -526,34 +528,66 @@ local function orangeNow(spell, skill)
     return t and (t[1] == 0 or skill >= t[1]) and ns.RecipeColor(spell, skill) == "orange" or false
 end
 
--- Every orange recipe you know in a profession, cheapest per skill point first (unpriced last):
--- { spell, step, perPoint, cov, noPrice = item ID without an AH price, noMats = true }.
+-- Still gives skill most of the time: "orange", "yellow", or nil.
+local function skillUpColor(spell, skill)
+    if orangeNow(spell, skill) then return "orange" end
+    return ns.RecipeColor(spell, skill) == "yellow" and "yellow" or nil
+end
+
+-- Fills e.perPoint, e.cov (missing mats at AH, per point), e.value (all mats at AH,
+-- per point, bags included; nil if a price is unknown), e.count (mats per point),
+-- or e.noPrice. Yellow points count their misses (EstimateCrafts).
+local function priceEntry(prof, e, skill)
+    local s = e.step
+    local points = s.to - max(skill, s.from)
+    if points <= 0 then return e end
+    local crafts = (ns.EstimateCrafts(prof, s, skill))
+    e.perPoint, e.cov = costPerPoint(prof, s, skill)
+    local value, count = 0, 0
+    for _, m in ipairs(ns.Mats(s, crafts)) do
+        if not isVendor(m.id) then
+            local p = ns.AHPrice(m.id)
+            if p and value then value = value + p * m.need else value = nil end
+            count = count + m.need
+            if not e.perPoint and not m.ok and not p and not e.noPrice then e.noPrice = m.id end
+        end
+    end
+    e.value = value and value / points
+    e.count = count / points
+    return e
+end
+
+-- Cheaper per skill point: missing mats first (bags are free), then what all
+-- the mats are worth, then how many it eats. Unpriced last.
+local function cheaper(a, b)
+    if (a.perPoint ~= nil) ~= (b.perPoint ~= nil) then return a.perPoint ~= nil end
+    if a.perPoint and a.perPoint ~= b.perPoint then return a.perPoint < b.perPoint end
+    if a.value and b.value and a.value ~= b.value then return a.value < b.value end
+    if a.count and b.count and a.count ~= b.count then return a.count < b.count end
+    return a.spell < b.spell
+end
+
+-- Every orange or yellow recipe you know in a profession, cheapest per skill point
+-- first (unpriced last): { spell, color, step, perPoint, cov, value, count,
+-- noPrice = item ID without an AH price, noMats = true }.
 -- `main` = the guide's step for your skill; `to` = where to price up to.
 local function knownOranges(prof, main, skill, to)
     local list = {}
     local pool = (prof == "enchanting" and ns.ENCHANT_SKILL) or (prof == "tailoring" and ns.TAILOR_SKILL)
     if not pool then return list end
     for spell in pairs(pool) do
-        if orangeNow(spell, skill) and knownForSure(prof, { spell = spell }) then
-            local e = { spell = spell, step = recipeStep(main, spell, skill, to) }
+        local color = skillUpColor(spell, skill)
+        if color and knownForSure(prof, { spell = spell }) then
+            local e = { spell = spell, color = color, step = recipeStep(main, spell, skill, to) }
             if e.step then
-                e.perPoint, e.cov = costPerPoint(prof, e.step, skill)
-                if not e.perPoint then
-                    for _, m in ipairs(ns.Mats(e.step, (ns.EstimateCrafts(prof, e.step, skill)))) do
-                        if not m.ok and not isVendor(m.id) and not ns.AHPrice(m.id) then e.noPrice = m.id break end
-                    end
-                end
+                priceEntry(prof, e, skill)
             else
                 e.noMats = true
             end
             table.insert(list, e)
         end
     end
-    table.sort(list, function(a, b)
-        if (a.perPoint ~= nil) ~= (b.perPoint ~= nil) then return a.perPoint ~= nil end
-        if a.perPoint and a.perPoint ~= b.perPoint then return a.perPoint < b.perPoint end
-        return a.spell < b.spell
-    end)
+    table.sort(list, cheaper)
     return list
 end
 
@@ -564,11 +598,14 @@ function ns.KnownOranges(prof, skill)
     return knownOranges(prof, main, skill, main.to)
 end
 
--- The cheapest orange recipe you know, per skill point, up to `to`.
--- Returns nil or { step, perPoint, cov }. `skip` = spells not to offer.
-local function cheapestOrange(prof, main, skill, to, skip)
+-- The cheapest orange (or yellow) recipe you know, per skill point, up to `to`.
+-- Returns nil or { step, perPoint, cov }. `skip` = spells not to offer;
+-- `cur` = the recipe on show: a yellow one is offered only when it beats it.
+local function cheapestOrange(prof, main, skill, to, skip, cur)
     for _, e in ipairs(knownOranges(prof, main, skill, to)) do
-        if e.perPoint and not skip[e.spell] then return e end
+        if e.perPoint and not skip[e.spell] and (e.color == "orange" or not cur or cheaper(e, cur)) then
+            return e
+        end
     end
     return nil
 end
@@ -578,7 +615,8 @@ end
 --   reason = nil | "learned" | "color" | "bags" | "cost",
 --   crafts, about, color (of step), mainColor, mainCov, cov,
 --   grey = true when the guide's recipe is grey and nothing better is known,
---   cheap = { step, perPoint, cov } when other (or step) is the cheapest orange you know }
+--   cheap = { step, perPoint, cov } when other (or step) is the cheapest orange
+--           (or better yellow) recipe you know }
 function ns.ChooseStep(prof, skill)
     if not skill then return nil end
     local main, idx, steps = ns.CurrentStep(prof, skill)
@@ -599,13 +637,14 @@ function ns.ChooseStep(prof, skill)
     end
     local function finish()
         local picked = ns.char and ns.char.pick and ns.char.pick[prof]
-        -- Nothing else on offer: the cheapest other orange recipe you know
-        -- (its cost shows, so you can compare). The one you swapped to stays while
-        -- it is orange, even if another got cheaper since.
+        -- Nothing else on offer: the cheapest other orange recipe you know, or a
+        -- yellow one that beats what's shown (its cost shows, so you can compare).
+        -- The one you swapped to stays while it is orange or yellow, even if
+        -- another got cheaper since.
         if not res.other then
             local skip = { [main.spell] = true, [res.step.spell] = true }
             local c
-            if picked and not skip[picked] and orangeNow(picked, skill)
+            if picked and not skip[picked] and skillUpColor(picked, skill)
                 and knownForSure(prof, { spell = picked }) then
                 local s = recipeStep(main, picked, skill, res.step.to)
                 if s then
@@ -613,7 +652,10 @@ function ns.ChooseStep(prof, skill)
                     c = { step = s, perPoint = cpp, cov = cov }
                 end
             end
-            if not c then c = cheapestOrange(prof, main, skill, res.step.to, skip) end
+            if not c then
+                local cur = priceEntry(prof, { spell = res.step.spell, step = res.step }, skill)
+                c = cheapestOrange(prof, main, skill, res.step.to, skip, cur)
+            end
             if c then
                 res.other, res.cheap = c.step, c
                 -- what the shown recipe costs to the same point, for the Swap tooltip
