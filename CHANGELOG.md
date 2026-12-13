@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.10.3
+
+- **Cheat sheet**: quality colours and material icons for your level.
+
 ## v1.10.2
 
 - Reputation recipes show the standing needed and yours.

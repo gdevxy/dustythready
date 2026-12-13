@@ -977,12 +977,7 @@ local function buildSheet(page)
     v.intro:SetPoint("TOPLEFT", 0, 0)
     v.intro:SetPoint("RIGHT", c, "RIGHT", 0, 0)
     v.intro:SetSpacing(3)
-    v.intro:SetText(
-        ns.Color("gold", L["Green armor"]) .. ": " .. L["75% dust · 20% essence · 5% shard"] .. "     " ..
-        ns.Color("gold", L["Green weapons"]) .. ": " .. L["20% dust · 75% essence · 5% shard"] .. "\n" ..
-        ns.Color("violet", L["Blue"]) .. ": " .. L["always a shard (tiny chance of Nexus Crystal at 51+)"] .. "     " ..
-        ns.Color("violet", L["Purple"]) .. ": " .. L["shards up to 50, Nexus Crystal above"] .. "\n" ..
-        ns.Color("muted", L["Rows use the REQUIRED level, not item level. Disenchant anything from Enchanting 1."]))
+    -- Text is set in refreshSheet: the icons follow the row for your level.
 
     local header = {}
     v.rows = {}
@@ -1042,7 +1037,31 @@ local function buildSheet(page)
     return v
 end
 
+-- Item quality colour (2 green, 3 blue, 4 purple), as the game shows it.
+local QUALITY_HEX = { [2] = "1eff00", [3] = "0070dd", [4] = "a335ee" }
+local function qualityText(q, text)
+    local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+    local hex = (c and c.hex) or ("|cff" .. QUALITY_HEX[q])
+    return hex .. text .. "|r"
+end
+
+local function sheetIntro(row)
+    local function icon(id) return ns.IconString(ns.ItemIcon(id), 14) end
+    local function odds(o)
+        return math.floor(o.dust * 100 + 0.5) .. "% " .. icon(row.dust[1]) .. "  ·  " ..
+            math.floor(o.essence * 100 + 0.5) .. "% " .. icon(row.essence[1]) .. "  ·  " ..
+            math.floor(o.shard * 100 + 0.5) .. "% " .. icon(row.shard)
+    end
+    local crystal = icon(20725)
+    return qualityText(2, L["Green armor"]) .. ": " .. odds(ns.DE_ODDS.armor) .. "          " ..
+        qualityText(2, L["Green weapons"]) .. ": " .. odds(ns.DE_ODDS.weapon) .. "\n" ..
+        qualityText(3, L["Blue"]) .. ": " .. icon(row.shard) .. " " .. L["always a shard (tiny chance of Nexus Crystal at 51+)"] .. "     " ..
+        qualityText(4, L["Purple"]) .. ": " .. icon(row.shard) .. " " .. L["shards up to 50, Nexus Crystal above"] .. " " .. crystal .. "\n" ..
+        ns.Color("muted", L["Rows use the REQUIRED level, not item level. Disenchant anything from Enchanting 1."])
+end
+
 local function refreshSheet(v, snap)
+    v.intro:SetText(sheetIntro(ns.DERowFor(snap.level or 1)))
     for _, f in ipairs(v.rows) do
         local mine = snap.level >= f.row.lo - 4 and snap.level <= f.row.hi + 4
         if mine then
